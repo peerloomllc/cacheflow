@@ -31,7 +31,8 @@
     --accent:#a8d08d; --accent-dim:#6a9e52; --accent-glow:rgba(168,208,141,0.12);
     --red:#e07070; --red-dim:#a84f4f; --red-glow:rgba(224,112,112,0.10);
     --gold:#d4a843; --btc:#f7931a; --btc-glow:rgba(247,147,26,0.10);
-    --text:#e8ede8; --text-muted:#7a8a7a; --text-dim:#4a5a4a;
+    --text:#e8ede8; --text-muted:#9aab9a; --text-dim:#7d917d;
+    --radius:6px;
     --mono:'DM Mono',monospace; --serif:'DM Serif Display',serif; --sans:'DM Sans',sans-serif;
   }
   [data-theme="light"] {
@@ -40,7 +41,7 @@
     --accent:#3d7a22; --accent-dim:#5a9e3a; --accent-glow:rgba(61,122,34,0.10);
     --red:#c0392b; --red-dim:#a83226; --red-glow:rgba(192,57,43,0.08);
     --gold:#b8860b; --btc:#e67e00; --btc-glow:rgba(230,126,0,0.08);
-    --text:#1a1e1a; --text-muted:#5a6a5a; --text-dim:#8a9a8a;
+    --text:#1a1e1a; --text-muted:#4a5a4a; --text-dim:#5f705f;
     --radius:6px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -62,17 +63,17 @@
   .fc-row-out{animation:slideOut .3s ease forwards;overflow:hidden;pointer-events:none}
 
   /* ── BTC TICKER BAR ── */
-  .btc-bar{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;flex-direction:column;align-items:center;padding:6px 32px 4px;border-bottom:1px solid var(--border);background:var(--bg)}
-  .btc-bar-left{display:flex;align-items:center;gap:12px}
-  .btc-logo{font-size:19px;color:var(--btc)}
-  .btc-price-label{font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
-  .btc-price-val{font-family:var(--mono);font-size:19px;font-weight:500;color:var(--btc)}
+  .btc-bar{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:5px 36px;border-bottom:1px solid var(--border);background:var(--bg)}
+  .btc-bar-left{display:flex;align-items:center;gap:10px}
+  .btc-logo{font-size:16px;color:var(--btc)}
+  .btc-price-label{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim)}
+  .btc-price-val{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--btc)}
   .btc-price-val.loading{color:var(--text-dim);animation:pulse 1.5s ease-in-out infinite}
-  .btc-bar-right{font-family:var(--mono);font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;margin-top:2px}
+  .btc-bar-right{font-family:var(--mono);font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:8px}
   @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 
   /* ── PWA INSTALL REMINDER ── */
-  #pwa-reminder{display:none;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:15px;color:var(--text-muted)}
+  #pwa-reminder{display:none;position:fixed;left:0;right:0;z-index:52;align-items:center;justify-content:center;gap:10px;padding:7px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:14px;color:var(--text-muted)}
   #pwa-reminder.show{display:flex}
   #pwa-reminder strong{color:var(--text);font-weight:500}
   #pwa-reminder .pwa-r-btn{font-family:var(--mono);font-size:14px;padding:4px 10px;border-radius:var(--radius);border:1px solid var(--accent-dim);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap;transition:all .15s}
@@ -119,7 +120,7 @@
   .lock-progress.active{display:block}
 
   /* ── TOAST ── */
-  .toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%) translateY(8px);z-index:1000;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transform:translateY(-8px);transition:all .2s;pointer-events:none}
+  .toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%) translateY(8px);z-index:1000;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transition:opacity .2s, transform .2s;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .toast.success{border-color:var(--accent-dim);color:var(--accent)}
   .toast.error{border-color:var(--red-dim);color:var(--red)}
@@ -129,31 +130,34 @@
   #donate-modal.hidden{display:none}
 
   /* ── HEADER ── */
-  header{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid var(--border);padding:28px 48px 24px;display:flex;align-items:flex-end;justify-content:space-between;background:var(--bg)}
-  .header-left h1{font-family:var(--serif);font-size:40px;font-weight:400;letter-spacing:-.5px;line-height:1}
+  header{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid var(--border);padding:14px 36px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+  .header-left h1{font-family:var(--serif);font-size:32px;font-weight:400;letter-spacing:-.5px;line-height:1}
   .header-left h1 span{color:var(--accent);font-style:italic}
-  .header-left .subtitle{margin-top:6px;font-family:var(--mono);font-size:15px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
-  .header-right{display:flex;align-items:flex-end;gap:16px}
+  .header-left .subtitle{margin-top:4px;font-family:var(--mono);font-size:13px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
+  .header-right{display:flex;align-items:center;gap:16px}
   .balance-display{text-align:right}
-  .balance-label{font-family:var(--mono);font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
-  .balance-value{font-family:var(--serif);font-size:40px;letter-spacing:-1px;color:var(--accent);text-shadow:0 0 40px rgba(168,208,141,.3);transition:all .4s}
+  .balance-top-row{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+  .balance-label{font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+  .balance-value{font-family:var(--serif);font-size:32px;line-height:1.05;letter-spacing:-1px;color:var(--accent);text-shadow:0 0 40px rgba(168,208,141,.3);transition:all .4s}
   .balance-value.negative{color:var(--red);text-shadow:0 0 40px rgba(224,112,112,.3)}
   .balance-value.sats{color:var(--btc);text-shadow:0 0 40px rgba(247,147,26,.3)}
-  .fs-unit-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
-  .fs-unit-toggle .unit-btn{font-family:var(--mono);font-size:14px;letter-spacing:1px;padding:4px 10px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .15s}
-  .fs-unit-toggle .unit-btn.active{background:rgba(247,147,26,.15);color:var(--btc)}
+  .fs-unit-toggle{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+  .fs-unit-toggle .unit-btn{font-family:var(--mono);font-size:12px;letter-spacing:1px;padding:4px 9px;border:none;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .15s}
+  .fs-unit-toggle .unit-btn.active{background:var(--accent-glow);color:var(--accent);font-weight:500}
+  .fs-unit-toggle #display-unit-sats.active{background:rgba(247,147,26,.15);color:var(--btc)}
   .fs-unit-toggle .unit-btn[disabled]{opacity:.35;cursor:not-allowed}
   body[data-display-unit="sats"] .s-value.income{color:var(--btc)}
-  .balance-sub-lines{margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 6px;text-align:right;justify-items:end;align-items:center}
-  .balance-sub-lines .sub-label{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);align-self:center}
-  .balance-sub-lines .sub-value{font-family:var(--mono);font-size:22px;letter-spacing:-.3px;color:var(--text-muted);transition:all .3s}
+  .balance-sub-lines{margin-top:4px;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+  .balance-sub-pair{display:inline-flex;align-items:baseline;gap:5px}
+  .balance-sub-lines .sub-label{font-family:var(--mono);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim)}
+  .balance-sub-lines .sub-value{font-family:var(--mono);font-size:17px;letter-spacing:-.3px;color:var(--text-muted);transition:all .3s}
   .balance-sub-lines .sub-value.editable{cursor:pointer}
   .balance-sub-lines .sub-value.editable:hover{text-decoration:underline;text-decoration-style:dashed;text-underline-offset:3px;text-decoration-color:var(--text-dim)}
   .balance-sub-lines .sub-value.negative{color:var(--red)}
   .balance-sub-lines .btc-label{color:var(--btc)}
   .balance-sub-lines .btc-value{color:var(--btc)}
-  .balance-edit-input{background:var(--surface2);border:1px solid var(--accent-dim);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:22px;padding:2px 8px;outline:none;width:140px;text-align:right}
-  .btc-balance-edit-input{background:var(--surface2);border:1px solid var(--btc);border-radius:4px;color:var(--btc);font-family:var(--mono);font-size:22px;padding:2px 8px;outline:none;width:140px;text-align:right}
+  .balance-edit-input{background:var(--surface2);border:1px solid var(--accent-dim);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:17px;padding:2px 8px;outline:none;width:130px;text-align:right}
+  .btc-balance-edit-input{background:var(--surface2);border:1px solid var(--btc);border-radius:4px;color:var(--btc);font-family:var(--mono);font-size:17px;padding:2px 8px;outline:none;width:130px;text-align:right}
   /* ── SUMMARY BAR (inside Dashboard view) ── */
   .summary-bar{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin-bottom:16px;overflow:hidden}
   .summary-item{padding:16px 32px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;cursor:help}
@@ -281,8 +285,12 @@
      spacing to Quick Add is untouched. The bare 16px target meant a near-miss
      landed on .tx-toolbar, which has no handler, so nothing happened at all. */
   .toggle-switch{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;color:var(--text-dim);cursor:pointer;padding:12px 0;margin:-12px 0;border-radius:4px;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .toggle-switch.on{color:var(--accent)}
   .toggle-switch:active{background:var(--accent-glow)}
   .toggle-switch:focus-visible{outline:1px solid var(--accent-dim);outline-offset:-1px}
+  .filter-active{border-color:var(--accent) !important;background:var(--accent-glow) !important;color:var(--text) !important}
+  .filter-clear-btn{background:var(--surface);border:1px solid var(--accent-dim);color:var(--accent);font-family:var(--mono);font-size:13px;padding:5px 9px;border-radius:3px;cursor:pointer;white-space:nowrap;line-height:1.2}
+  .filter-clear-btn:hover{background:var(--accent-glow)}
   .toggle-track{width:28px;height:14px;border-radius:7px;background:var(--border);position:relative;transition:background .2s}
   .toggle-track.on{background:var(--accent-dim)}
   .toggle-knob{width:10px;height:10px;border-radius:50%;background:var(--text-dim);position:absolute;top:2px;left:2px;transition:all .2s}
@@ -299,6 +307,7 @@
   .enabled-toggle{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;color:var(--text-dim);cursor:pointer;padding:6px 0}
 
   /* ── FORECAST TABLE ── */
+  .forecast-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .forecast-table{width:100%;border-collapse:collapse}
   .forecast-table th{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:10px 14px;text-align:right;border-bottom:1px solid var(--border);background:var(--surface2)}
   .forecast-table th:first-child{text-align:left}
@@ -319,7 +328,7 @@
   #settings-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
   #settings-modal.hidden{display:none}
   .settings-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:760px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px;animation:fadeUp .2s ease}
-  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px;align-items:start;grid-template-areas:"theme      pw" "currency   sync" "categories export" "history    history"}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px;align-items:start;grid-template-areas:"theme      pw" "currency   sync" "categories export" "history    history" "danger     danger"}
   .ga-theme{grid-area:theme}
   .ga-currency{grid-area:currency}
   .ga-pw{grid-area:pw}
@@ -327,6 +336,7 @@
   .ga-sync{grid-area:sync}
   .ga-export{grid-area:export}
   .ga-history{grid-area:history}
+  .ga-danger{grid-area:danger;padding-top:14px;border-top:1px solid var(--border)}
   @media(max-width:700px){
     .settings-grid{grid-template-columns:1fr;grid-template-areas:none;gap:14px}
     .settings-grid > *{grid-area:auto}
@@ -384,30 +394,34 @@
   .bar-btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
   .bar-btn-privacy{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .bar-btn-privacy:hover{border-color:var(--accent);color:var(--accent)}
-  .bar-btn-privacy.on{background:rgba(168,208,141,0.12);border-color:var(--accent);color:var(--accent)}
+  .bar-btn-privacy.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
   .bar-btn-primary{background:var(--accent);color:var(--bg);font-weight:500}
   .bar-btn-primary:hover{background:#bfe0a0}
 
   /* ── PRIVACY MODE - blur monetary values ── */
   body[data-privacy="on"] .balance-value,
-  body[data-privacy="on"] .balance-sub-lines .sub-value,
+  body[data-privacy="on"] .balance-sub-lines .sub-value:not(:has(input)),
   body[data-privacy="on"] .summary-bar .s-value,
   body[data-privacy="on"] .runway-days,
   body[data-privacy="on"] .runway-detail,
+  body[data-privacy="on"] .budget-remain,
+  body[data-privacy="on"] .budget-row-foot,
+  body[data-privacy="on"] .budget-bar,
   body[data-privacy="on"] .profit-row-gross,
   body[data-privacy="on"] .profit-row-net,
   body[data-privacy="on"] .profit-row-legend,
   body[data-privacy="on"] .profit-bar,
-  body[data-privacy="on"] .chart-card .chart-body,
+  body[data-privacy="on"] .chart-card .chart-body canvas,
   body[data-privacy="on"] .mtd-total,
   body[data-privacy="on"] .month-group-header > span:last-child,
   body[data-privacy="on"] .tx-amount,
   body[data-privacy="on"] .tx-eq,
   body[data-privacy="on"] .rec-section-total,
-  body[data-privacy="on"] .rec-table td.r,
   body[data-privacy="on"] .rec-table td.rec-amt-cell,
+  body[data-privacy="on"] #fc-chart svg,
   body[data-privacy="on"] .forecast-table tbody td:not(:first-child),
-  body[data-privacy="on"] .fc-tooltip{
+  body[data-privacy="on"] .fc-tooltip,
+  body[data-privacy="on"] .privacy-amt{
     filter:blur(8px);
     transition:filter .25s ease;
     user-select:none;
@@ -458,8 +472,10 @@
   .rec-table{width:100%;border-collapse:collapse;table-layout:fixed}
   .rec-table th{font-family:var(--mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
   .rec-table th.sortable{cursor:pointer;user-select:none}
-  .rec-table th.sortable:hover{color:var(--text-muted)}
+  .rec-table th.sortable:hover{color:var(--text)}
+  .rec-table th.sortable.sorted{color:var(--accent)}
   .sort-arrow{font-size:11px;margin-left:2px}
+  .sort-hint{font-size:10px;margin-left:3px;opacity:.45}
   .rec-table th.r{text-align:right}
   .rec-table td{font-family:var(--mono);font-size:16px;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
   .rec-table td.r{text-align:right}
@@ -490,31 +506,39 @@
 
   /* ── RESPONSIVE ── */
   @media(max-width:600px){
-    header{flex-direction:column;align-items:center;gap:6px;padding:8px 16px 8px;text-align:center}
+    header{flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:6px 14px 6px;text-align:center}
     .header-left{display:none}
-    .header-right{justify-content:center}
-    .balance-display{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .header-right{justify-content:center;width:100%}
+    .balance-display{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
+    .balance-top-row{justify-content:center;gap:8px}
     .balance-label{display:none}
-    .balance-value{font-size:26px;line-height:1.05}
-    .fs-unit-toggle{margin-top:2px}
-    .fs-unit-toggle .unit-btn{padding:2px 8px;font-size:12px}
-    .balance-sub-lines{margin-top:4px;gap:1px 6px;justify-items:center}
-    .balance-sub-lines .sub-label{font-size:11px;letter-spacing:1px}
-    .balance-sub-lines .sub-value{font-size:16px}
+    .balance-value{font-size:24px;line-height:1.05}
+    .fs-unit-toggle .unit-btn{padding:4px 9px;font-size:11px}
+    .balance-sub-lines{margin-top:2px;justify-content:center;gap:10px}
+    .balance-sub-lines .sub-label{font-size:11px;letter-spacing:.8px}
+    .balance-sub-lines .sub-value{font-size:14px}
     .summary-bar{grid-template-columns:1fr 1fr 1fr}
     .summary-item{padding:8px 4px;gap:1px}
     .s-label{font-size:10px;letter-spacing:1px}
     .s-value{font-size:18px}
-    .tx-toolbar{padding:10px 12px}
+    .tx-toolbar{padding:8px 10px;gap:6px}
     .tx-toolbar-left{width:100%;justify-content:center}
     .tx-toolbar>div:last-child{width:100%;justify-content:center}
-    .tx-filter-row{justify-content:center}
-    .tx-filter-row #tx-search{flex-basis:100% !important}
+    .horizon-btn{min-width:34px;height:34px;font-size:18px}
+    .collapse-all-btn{padding:6px 10px;min-height:34px;font-size:12px}
+    .tx-btn{min-height:34px;padding:6px 11px}
+    .chart-type-btn{padding:7px 14px;font-size:11px}
+    .rec-toggle{width:34px;height:18px;border-radius:9px}
+    .rec-toggle-knob{width:14px;height:14px;top:2px;left:2px}
+    .rec-toggle.on .rec-toggle-knob{left:18px}
+    .tx-filter-row{padding:6px 10px !important;gap:6px !important;justify-content:space-between}
+    .tx-filter-row #tx-search{flex:1 1 100% !important}
+    .tx-filter-row #tx-cat-filter{flex:1 1 auto !important;max-width:none !important;min-width:0}
     .tab-nav{padding:0}
-    .tab-btn{padding:10px 8px;font-size:12px;letter-spacing:.5px}
+    .tab-btn{padding:9px 8px;font-size:12px;letter-spacing:.5px}
     .tab-nav .tab-btn:first-child{padding-left:4px}
     .tab-nav .tab-btn:last-child{padding-right:4px}
-    .view{padding:16px 12px 60px}
+    .view{padding:14px 12px 60px}
     .tx-row{grid-template-columns:1fr auto auto;grid-template-areas:"name paid skip" "amt amt amt";column-gap:6px;row-gap:3px;padding:8px 12px}
     .tx-row > :nth-child(1){grid-area:name;min-width:0}
     .tx-row > :nth-child(2){grid-area:amt;text-align:center}
@@ -522,14 +546,20 @@
     .tx-row > :nth-child(4){grid-area:skip}
     .tx-eq{font-size:15px;text-align:center}
     .tx-amount{text-align:center}
-    .inline-form{gap:8px;padding:10px 12px}
-    .inline-form .form-field{min-width:calc(50% - 8px)}
-    .inline-form .form-field.toggle-field{flex:1 1 calc(50% - 8px) !important;min-width:0}
-    .form-actions{width:100%;justify-content:center;gap:12px}
-    .form-actions .form-btn{flex:1 1 0;max-width:200px;text-align:center}
+    .inline-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;align-items:end}
+    .inline-form .form-field{min-width:0;width:100%}
+    .inline-form .form-field:first-child{grid-column:1 / -1}
+    .inline-form .form-field.toggle-field{min-width:0}
+    .form-actions{grid-column:1 / -1;width:100%;justify-content:center;gap:10px;margin-left:0;margin-top:2px}
+    .form-actions .form-btn{flex:1 1 0;max-width:200px;text-align:center;min-height:38px}
     .settings-card{max-width:calc(100vw - 32px);padding:24px 20px}
     .lock-card,.pwa-gate-card{max-width:calc(100vw - 32px);padding:24px 20px}
-    .forecast-table th,.forecast-table td{padding:8px 8px;font-size:15px}
+    .forecast-table th,.forecast-table td{padding:8px 10px;font-size:14px;white-space:nowrap}
+    .forecast-table th:first-child,.forecast-table td:first-child{position:sticky;left:0;z-index:2;box-shadow:2px 0 6px -2px rgba(0,0,0,.35)}
+    .forecast-table tr:nth-child(even) td:first-child{background:var(--surface2)}
+    .forecast-table tr:nth-child(odd) td:first-child{background:var(--surface)}
+    .forecast-table tr.current-month td:first-child{background:var(--surface2)}
+    .forecast-table tr.negative-balance td:first-child{background:var(--surface2)}
     .save-bar{padding:10px 12px;justify-content:center;gap:8px;flex-wrap:nowrap}
     .save-hint{display:none}
     .btn-group{flex-wrap:nowrap;flex-shrink:0;gap:6px}
@@ -571,9 +601,9 @@
     .rec-table tr.rec-editing td:nth-child(6){order:6}
     .rec-table tr.rec-editing td:nth-child(7){order:7}
     .rec-table tr.rec-editing td:nth-child(8){order:8;justify-content:center;gap:12px;margin-top:8px}
-    .rec-table tr.rec-editing td:nth-child(8) .form-btn{font-size:22px !important;padding:8px 20px !important;margin-right:0 !important}
-    .edit-panel .form-actions{justify-content:center;gap:12px;margin-top:4px}
-    .edit-panel .form-btn{font-size:22px;padding:8px 20px}
+    .rec-table tr.rec-editing td:nth-child(8) .form-btn{font-size:15px !important;padding:8px 16px !important;margin-right:0 !important}
+    .edit-panel .form-actions{justify-content:center;gap:10px;margin-top:4px}
+    .edit-panel .form-btn{font-size:15px;padding:8px 16px}
     .rec-table tr.rec-editing td:nth-child(2)::before{content:"Name"}
     .rec-table tr.rec-editing td:nth-child(3)::before{content:"Category"}
     .rec-table tr.rec-editing td:nth-child(4)::before{content:"Frequency"}
@@ -583,15 +613,16 @@
     .rec-table tr.rec-editing td:not(:first-child):not(:last-child){flex-direction:column;align-items:stretch}
     .rec-table tr.rec-editing td:not(:first-child):not(:last-child)::before{margin:0 0 3px 0;font-size:14px}
     .rec-table tr.rec-editing .rec-inline-input,
-    .rec-table tr.rec-editing .rec-inline-select{width:100%;font-size:16px;padding:5px 22px 5px 8px;text-align:left;height:32px}
-    .btc-bar{padding:4px 12px 3px;gap:2px}
+    .rec-table tr.rec-editing .rec-inline-select{width:100%;font-size:16px;padding:5px 22px 5px 8px;text-align:left;height:34px}
+    .btc-bar{padding:4px 12px;gap:6px}
     .btc-price-label{display:none}
     .btc-bar-right{font-size:11px;margin-top:0}
     .runway-days{font-size:45px}
     #tour-tooltip{width:calc(100vw - 32px);max-width:340px}
-    .rec-table tr:not(.rec-editing) td.rec-amt-cell{flex-direction:column;align-items:flex-end;gap:6px}
-    .rec-table td.rec-amt-cell .env-progress{margin-top:0}
-    .rec-table td.rec-amt-cell .env-progress-bar{min-width:140px}
+    .rec-table tr:not(.rec-editing) td.rec-amt-cell:has(.env-progress){order:4;flex:1 1 100%;flex-direction:column;align-items:stretch;gap:4px;margin-top:4px;text-align:left}
+    .rec-table tr:not(.rec-editing) td:nth-child(8){order:3}
+    .rec-table td.rec-amt-cell .env-progress{margin-top:0;width:100%;text-align:left}
+    .rec-table td.rec-amt-cell .env-progress-bar{width:100%;min-width:0}
     .rec-table td.rec-amt-cell .env-progress-text{font-size:12px}
   }
   /* Phone landscape: short height - hide the BTC ticker, compress the header
@@ -795,16 +826,16 @@
     <div class="header-right">
       <div class="balance-display">
         <div class="balance-label">Total Balance</div>
-        <div class="balance-value" id="combinedDisplay">—</div>
-        <div class="fs-unit-toggle" title="Denominate values in fiat or sats">
-          <button class="unit-btn active" id="display-unit-fiat" onclick="setDisplayUnit('fiat')">FIAT</button>
-          <button class="unit-btn" id="display-unit-sats" onclick="setDisplayUnit('sats')">SATS</button>
+        <div class="balance-top-row">
+          <div class="balance-value" id="combinedDisplay">—</div>
+          <div class="fs-unit-toggle" title="Denominate values in fiat or sats">
+            <button class="unit-btn active" id="display-unit-fiat" onclick="setDisplayUnit('fiat')">FIAT</button>
+            <button class="unit-btn" id="display-unit-sats" onclick="setDisplayUnit('sats')">SATS</button>
+          </div>
         </div>
         <div class="balance-sub-lines">
-          <span class="sub-label">Cash</span>
-          <span class="sub-value editable" id="balanceDisplay">—</span>
-          <span class="sub-label btc-label">₿</span>
-          <span class="sub-value editable btc-value" id="btcBalanceDisplay">—</span>
+          <span class="balance-sub-pair"><span class="sub-label">Cash</span><span class="sub-value editable" id="balanceDisplay">—</span></span>
+          <span class="balance-sub-pair" id="btcSubPair"><span class="sub-label btc-label">₿</span><span class="sub-value editable btc-value" id="btcBalanceDisplay">—</span></span>
         </div>
       </div>
     </div>
@@ -869,7 +900,7 @@
       </div>
 
       <div class="settings-section ga-export">
-        <div class="settings-section-label">Export / Import / Clear</div>
+        <div class="settings-section-label">Export / Import</div>
         <div style="display:flex;gap:8px">
           <button class="settings-btn" onclick="exportJSON()" style="flex:1">Export JSON</button>
           <button class="settings-btn" onclick="document.getElementById('import-backup-file').click()" style="flex:1">Import JSON</button>
@@ -885,16 +916,19 @@
         </label>
         <div id="export-encrypt-panel"></div>
         <div id="backup-import-preview"></div>
-        <div style="margin-top:6px">
-          <button class="settings-btn danger" onclick="clearAllData()">Clear All Data</button>
-        </div>
-        <div class="settings-help">Export saves a backup. Mask amounts replaces every figure with *** so the file can be shared safely, but it can no longer be restored. Encrypt asks for a password and locks the file with it; Import prompts for that password when you restore it. Clear permanently removes all data.</div>
+        <div class="settings-help">Export saves a backup. Mask amounts replaces every figure with *** so the file can be shared safely, but it can no longer be restored. Encrypt asks for a password and locks the file with it; Import prompts for that password when you restore it.</div>
       </div>
 
       <div class="settings-section ga-history">
         <div class="settings-section-label">History Retention</div>
         <select class="settings-input" id="settings-history-retention" onchange="setHistoryRetention(this.value)"></select>
         <div class="settings-help" style="margin-top:6px">How long paid &amp; received transactions are kept for the &ldquo;Show paid&rdquo; view and Month-to-Date totals. Entries older than this are permanently removed on the next save. Recurring schedules and one-off items are unaffected.</div>
+      </div>
+
+      <div class="settings-section ga-danger">
+        <div class="settings-section-label" style="color:var(--red)">Danger Zone</div>
+        <button class="settings-btn danger" onclick="clearAllData()">Clear All Data</button>
+        <div class="settings-help" style="text-align:center">Permanently removes all local data and resets the app.</div>
       </div>
     </div>
 
@@ -1151,8 +1185,14 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.15.0';
 const CHANGELOG = [
+  { version: '1.15.0', items: [
+    'Calculation fixes: recurring items past their end date no longer inflate Dashboard, Recurring or Forecast totals, month-end schedules no longer skip short months, overdue unpaid items now show up in the Forecast and non-USD currencies now convert cleanly when editing amounts',
+    'More accurate Bitcoin and envelope math: fixed Bitcoin income totals on Transactions, Profitability sats conversion, Cash Runway fiat alignment, 100% envelope spend showing as over budget and Forecast double-counting with envelopes',
+    'Privacy and masked export upgrades: Privacy mode now blurs the Budgets card, Forecast chart, hover tooltips, import previews and payment toasts while keeping chart legends and edit buttons sharp. Masked JSON exports now also hide sync metadata and are rejected by Cache Import',
+    'Desktop and mobile layout polish: slimmer fixed header with automatic sticky offset tracking, horizontally scrollable Forecast table with a pinned Month column, cleaner Quick Add and inline edit forms, sharper active states and contrast, fluid Recurring columns and a separate Danger Zone in Settings'
+  ]},
   { version: '1.14.1', items: [
     'Fonts and charts are now built into the app, so opening it no longer contacts Google Fonts or an outside server. Everything looks and works the same'
   ]},
@@ -1822,18 +1862,32 @@ function hideLockScreen() {
   if (!btcFetchedAt) startBtcTicker();
 }
 
+let _stickyObserver = null;
 function setStickyOffsets() {
   const btcBar = document.getElementById('btcBar');
+  const pwaRem = document.getElementById('pwa-reminder');
   const header = document.querySelector('#app > header');
   const tabNav = document.querySelector('.tab-nav');
+  if (!btcBar || !header || !tabNav) return;
   const bH = btcBar.offsetHeight;
+  const pH = (pwaRem && pwaRem.classList.contains('show')) ? pwaRem.offsetHeight : 0;
+  if (pwaRem) pwaRem.style.top = bH + 'px';
   const hH = header.offsetHeight;
   const tH = tabNav.offsetHeight;
-  header.style.top = bH + 'px';
-  tabNav.style.top = (bH + hH) + 'px';
-  const stickyTop = bH + hH + tH;
+  header.style.top = (bH + pH) + 'px';
+  tabNav.style.top = (bH + pH + hH) + 'px';
+  const stickyTop = bH + pH + hH + tH;
   document.documentElement.style.setProperty('--sticky-top', stickyTop + 'px');
-  document.querySelectorAll('.view').forEach(v => v.style.paddingTop = (stickyTop + 24) + 'px');
+  document.querySelectorAll('.view').forEach(v => v.style.paddingTop = (stickyTop + 20) + 'px');
+  if (!_stickyObserver && typeof ResizeObserver !== 'undefined') {
+    _stickyObserver = new ResizeObserver(() => {
+      if (document.getElementById('app').style.display !== 'none') setStickyOffsets();
+    });
+    _stickyObserver.observe(btcBar);
+    _stickyObserver.observe(header);
+    _stickyObserver.observe(tabNav);
+    if (pwaRem) _stickyObserver.observe(pwaRem);
+  }
 }
 window.addEventListener('resize', () => { if (document.getElementById('app').style.display !== 'none') setStickyOffsets(); });
 
@@ -2110,9 +2164,21 @@ function fmtSatsCompact(n) {
 
 function fmtFiat(n) {
   const v = n * fxRate;
-  const abs = Math.abs(v);
-  const str = Math.round(abs).toLocaleString('en-US');
-  return (v < 0 ? '-' : '') + csym() + str;
+  const rounded = Math.round(Math.abs(v));
+  const str = rounded.toLocaleString('en-US');
+  return (v < 0 && rounded > 0 ? '-' : '') + csym() + str;
+}
+
+function toDisplayFiat(usd) {
+  return fxRate === 1 ? usd : Math.round(usd * fxRate * 100) / 100;
+}
+
+function fromDisplayFiat(val) {
+  return fxRate === 1 ? val : val / fxRate;
+}
+
+function recIsActive(r, refDateStr) {
+  return !!(r && r.enabled && (!r.endDate || r.endDate >= (refDateStr || toDateStr(new Date()))));
 }
 
 function fmtMoney(n) {
@@ -2195,14 +2261,11 @@ const ONEOFF_WINDOW_MONTHS = (ONEOFF_WINDOW_DAYS * 2) / 30.4375;
 function forEachWindowedOneoff(fn) {
   if (!appData.oneoffs || appData.oneoffs.length === 0) return;
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const ms = ONEOFF_WINDOW_DAYS * 24 * 60 * 60 * 1000;
-  const winStart = today.getTime() - ms;
-  const winEnd = today.getTime() + ms;
+  const winStartStr = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() - ONEOFF_WINDOW_DAYS));
+  const winEndStr = toDateStr(new Date(today.getFullYear(), today.getMonth(), today.getDate() + ONEOFF_WINDOW_DAYS));
   for (const o of appData.oneoffs) {
     if (!o || !o.date) continue;
-    const t = new Date(o.date + 'T00:00:00').getTime();
-    if (t < winStart || t > winEnd) continue;
+    if (o.date < winStartStr || o.date > winEndStr) continue;
     if (oneoffIsInEnvelope(o)) continue; // consumed by an envelope budget - counted via that envelope, not separately
     const raw = parseFloat(o.amount) || 0;
     const fiatAmt = o.unit === 'sats' ? satsToFiat(raw) : raw;
@@ -2211,16 +2274,23 @@ function forEachWindowedOneoff(fn) {
 }
 
 function advanceDate(dateStr, frequency) {
-  const d = new Date(dateStr + 'T00:00:00');
+  const [y, m, day] = dateStr.split('-').map(Number);
+  const addMonths = (n) => {
+    const targetMonth = (m - 1) + n;
+    const lastDay = new Date(y, targetMonth + 1, 0).getDate();
+    return new Date(y, targetMonth, Math.min(day, lastDay));
+  };
+  let d;
   switch (frequency) {
-    case 'weekly': d.setDate(d.getDate() + 7); break;
-    case 'biweekly': d.setDate(d.getDate() + 14); break;
-    case 'monthly': d.setMonth(d.getMonth() + 1); break;
-    case 'quarterly': d.setMonth(d.getMonth() + 3); break;
-    case 'semiannual': d.setMonth(d.getMonth() + 6); break;
-    case 'annual': d.setFullYear(d.getFullYear() + 1); break;
+    case 'weekly': d = new Date(y, m - 1, day + 7); break;
+    case 'biweekly': d = new Date(y, m - 1, day + 14); break;
+    case 'monthly': d = addMonths(1); break;
+    case 'quarterly': d = addMonths(3); break;
+    case 'semiannual': d = addMonths(6); break;
+    case 'annual': d = addMonths(12); break;
+    default: d = new Date(y, m - 1, day); break;
   }
-  return d.toISOString().slice(0, 10);
+  return toDateStr(d);
 }
 
 function toDateStr(d) {
@@ -2233,6 +2303,9 @@ function getUpcomingTransactions(daysAhead) {
   const endDate = new Date(today);
   endDate.setDate(endDate.getDate() + daysAhead);
   const items = [];
+  const paidRecKeys = new Set(
+    (appData.history || []).filter(h => h && h.recurringId && h.dueDate).map(h => h.recurringId + '|' + h.dueDate)
+  );
 
   appData.recurring.filter(r => r.enabled && !recIsEnvelope(r)).forEach(r => {
     let due = r.nextDue;
@@ -2240,18 +2313,20 @@ function getUpcomingTransactions(daysAhead) {
     while (due && new Date(due + 'T00:00:00') <= endDate) {
       if (rEnd && new Date(due + 'T00:00:00') > rEnd) break;
       const ov = findOverride(r.id, due);
-      items.push({
-        type: 'recurring',
-        recurringId: r.id,
-        originalDate: due,
-        name: ov && ov.name != null ? ov.name : r.name,
-        amount: ov && ov.amount != null ? parseFloat(ov.amount) || 0 : parseFloat(r.amount) || 0,
-        direction: r.direction,
-        unit: r.unit || (r.direction === 'btc-income' ? 'sats' : 'fiat'),
-        frequency: r.frequency,
-        date: ov && ov.date ? ov.date : due,
-        category: ov && ov.category != null ? ov.category : r.category
-      });
+      if (!(ov && ov.skipped) && !paidRecKeys.has(r.id + '|' + due)) {
+        items.push({
+          type: 'recurring',
+          recurringId: r.id,
+          originalDate: due,
+          name: ov && ov.name != null ? ov.name : r.name,
+          amount: ov && ov.amount != null ? parseFloat(ov.amount) || 0 : parseFloat(r.amount) || 0,
+          direction: r.direction,
+          unit: r.unit || (r.direction === 'btc-income' ? 'sats' : 'fiat'),
+          frequency: r.frequency,
+          date: ov && ov.date ? ov.date : due,
+          category: ov && ov.category != null ? ov.category : r.category
+        });
+      }
       due = advanceDate(due, r.frequency);
     }
   });
@@ -2268,7 +2343,8 @@ function getUpcomingTransactions(daysAhead) {
         unit: o.unit || 'fiat',
         frequency: null,
         date: o.date,
-        category: o.category
+        category: o.category,
+        envelopeId: o.envelopeId || null
       });
     }
   });
@@ -2348,24 +2424,27 @@ function renderAll() {
 }
 
 function buildProfitabilityDashboard() {
-  const incomeItems = appData.recurring.filter(r => r.direction === 'income' && r.enabled);
+  const incomeItems = appData.recurring.filter(r => r.direction === 'income' && recIsActive(r));
   if (incomeItems.length === 0) return '';
 
   let html = '<div class="chart-card" style="margin-bottom:16px">';
   html += '<div class="chart-card-header"><div class="chart-card-title">Income Profitability</div>';
   html += '<div class="chart-card-sub">Net return per income source after linked recurring expenses (monthly)</div></div>';
 
-  const anyLinked = appData.recurring.some(r => r.direction === 'expense' && r.incomeSourceId);
+  const incomeIds = new Set(incomeItems.map(inc => inc.id));
+  const anyLinked = appData.recurring.some(r => r.direction === 'expense' && recIsActive(r) && r.incomeSourceId && incomeIds.has(r.incomeSourceId));
   if (!anyLinked) {
     html += '<div class="profit-empty-dash">No expenses linked yet. Edit a recurring expense and choose an income source to link it.</div>';
     html += '</div>';
     return html;
   }
 
+  const privOn = !!(appData.settings && appData.settings.privacyMode);
   html += '<div class="profit-rows">';
   incomeItems.forEach((inc, incIdx) => {
-    const grossMo = normalizeToMonthly(parseFloat(inc.amount) || 0, inc.frequency);
-    const linked = appData.recurring.filter(e => e.direction === 'expense' && e.enabled && e.incomeSourceId === inc.id);
+    const rawGrossMo = normalizeToMonthly(parseFloat(inc.amount) || 0, inc.frequency);
+    const grossMo = recIsSats(inc) ? satsToFiat(rawGrossMo) : rawGrossMo;
+    const linked = appData.recurring.filter(e => e.direction === 'expense' && recIsActive(e) && e.incomeSourceId === inc.id);
     const linkedMo = linked.reduce((s, e) => {
       const mo = normalizeToMonthly(parseFloat(e.amount) || 0, e.frequency);
       return s + (e.unit === 'sats' ? satsToFiat(mo) : mo);
@@ -2390,12 +2469,14 @@ function buildProfitabilityDashboard() {
         const emo = e.unit === 'sats' ? satsToFiat(rawMo) : rawMo;
         const pct = grossMo > 0 ? (emo / grossMo) * 100 : 0;
         const color = CHART_PALETTE[(incIdx * 3 + i) % CHART_PALETTE.length];
-        const titleAmt = e.unit === 'sats' ? (fmtSats(rawMo) + ' sats/mo (~' + fmtMoney(emo) + ')') : (fmtMoney(emo) + '/mo');
-        html += '<div class="profit-bar-seg" style="width:' + pct.toFixed(2) + '%;background:' + color + '" title="' + escAttr(e.name) + ': ' + titleAmt + '"></div>';
+        const titleAmt = e.unit === 'sats' ? (fmtSats(Math.round(rawMo)) + ' sats/mo (~' + fmtMoney(emo) + ')') : (fmtMoney(emo) + '/mo');
+        const tipText = escAttr(e.name) + ': ' + titleAmt;
+        html += '<div class="profit-bar-seg" style="width:' + pct.toFixed(2) + '%;background:' + color + '" data-privacy-title="' + tipText + '"' + (privOn ? '' : ' title="' + tipText + '"') + '></div>';
       });
       if (net > 0) {
         const netPctWidth = (net / grossMo) * 100;
-        html += '<div class="profit-bar-seg profit-bar-net" style="width:' + netPctWidth.toFixed(2) + '%" title="Net: ' + fmtMoney(net) + '/mo"></div>';
+        const netTip = 'Net: ' + fmtMoney(net) + '/mo';
+        html += '<div class="profit-bar-seg profit-bar-net" style="width:' + netPctWidth.toFixed(2) + '%" data-privacy-title="' + netTip + '"' + (privOn ? '' : ' title="' + netTip + '"') + '></div>';
       }
     }
     html += '</div>';
@@ -2407,7 +2488,7 @@ function buildProfitabilityDashboard() {
       linked.forEach((e, i) => {
         const rawMo = normalizeToMonthly(parseFloat(e.amount) || 0, e.frequency);
         const amtTxt = e.unit === 'sats'
-          ? (fmtSats(rawMo) + ' sats (~' + fmtMoney(satsToFiat(rawMo)) + ')')
+          ? (fmtSats(Math.round(rawMo)) + ' sats (~' + fmtMoney(satsToFiat(rawMo)) + ')')
           : fmtMoney(rawMo);
         const color = overBudget ? 'var(--red)' : CHART_PALETTE[(incIdx * 3 + i) % CHART_PALETTE.length];
         legendHtml +=
@@ -2430,18 +2511,18 @@ function buildProfitabilityDashboard() {
 }
 
 function budgetsCardHtml() {
-  const envelopes = (appData.recurring || []).filter(r => r.enabled && recIsEnvelope(r));
+  const envelopes = (appData.recurring || []).filter(r => recIsActive(r) && recIsEnvelope(r));
   if (envelopes.length === 0) return '';
   let h = '<div class="chart-card budgets-card" style="margin-bottom:16px">';
   h += '<div class="chart-card-header"><div class="chart-card-title">Budgets</div>';
   h += '<div class="chart-card-sub">Spent this calendar month</div></div>';
   h += '<div class="budgets-list">';
-  envelopes.sort((a, b) => (b.amount || 0) - (a.amount || 0)).forEach(r => {
+  envelopes.sort((a, b) => envelopeBudget(b) - envelopeBudget(a)).forEach(r => {
     const budget = envelopeBudget(r);
     const spent = envelopeSpent(r);
     const remaining = budget - spent;
-    const pct = budget > 0 ? (spent / budget) * 100 : 0;
-    const over = pct >= 100;
+    const pct = budget > 0 ? (spent / budget) * 100 : (spent > 0 ? 100 : 0);
+    const over = spent > budget;
     const fillPct = Math.min(100, pct);
     const color = over ? 'var(--red)' : 'var(--accent)';
     const remainCls = over ? 'budget-remain over' : 'budget-remain';
@@ -2501,7 +2582,7 @@ function renderDashboard() {
   const expenseByCategory = {};
   let monthlyIncome = 0, monthlyExpense = 0;
 
-  appData.recurring.filter(r => r.enabled).forEach(r => {
+  appData.recurring.filter(r => recIsActive(r)).forEach(r => {
     const rawMonthly = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
     // Sats-denominated recurring (direction expense/income with unit:sats) converts to fiat-equivalent
     // for the dashboard's by-category breakdowns. btc-income and btc-buy retain their existing handling.
@@ -2549,8 +2630,22 @@ function renderDashboard() {
   const mtdExpenseByCategory = _mtdSel.cats;
   let mtdExpenseTotal = _mtdSel.total;
 
-  // ── Cash runway ──
-  const netMonthly = monthlyIncome - monthlyExpense;
+  // ── Summary bar totals (fiat-only, sats items excluded - matches fiat checking balance) ──
+  let summaryIncome = 0, summaryExpense = 0;
+  appData.recurring.filter(r => recIsActive(r)).forEach(r => {
+    if (recIsSats(r)) return;
+    const mo = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
+    if (r.direction === 'income') summaryIncome += mo;
+    else if (r.direction === 'expense' || r.direction === 'btc-buy') summaryExpense += mo;
+  });
+  forEachWindowedOneoff((o, mo) => {
+    if (o.unit === 'sats') return;
+    if (o.direction === 'income') summaryIncome += mo;
+    else if (o.direction === 'expense') summaryExpense += mo;
+  });
+
+  // ── Cash runway (fiat checking balance vs. fiat net cash flow) ──
+  const netMonthly = summaryIncome - summaryExpense;
   let runwayDays = null;
   let runwayClass = '';
   if (netMonthly < 0 && appData.balance > 0) {
@@ -2559,19 +2654,6 @@ function renderDashboard() {
     if (runwayDays <= 30) runwayClass = 'danger';
     else if (runwayDays <= 90) runwayClass = 'warning';
   }
-
-  // ── Summary bar totals (fiat-only, sats-recurring excluded - matches prior summary-bar semantics) ──
-  let summaryIncome = 0, summaryExpense = 0;
-  appData.recurring.filter(r => r.enabled).forEach(r => {
-    if (recIsSats(r)) return;
-    const mo = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
-    if (r.direction === 'income') summaryIncome += mo;
-    else if (r.direction === 'expense' || r.direction === 'btc-buy') summaryExpense += mo;
-  });
-  forEachWindowedOneoff((o, mo) => {
-    if (o.direction === 'income') summaryIncome += mo;
-    else if (o.direction === 'expense') summaryExpense += mo;
-  });
 
   // ── Build HTML ──
   let html = '';
@@ -2684,9 +2766,8 @@ function curMonthKey() {
 function computeMtdByMonth() {
   const byMonth = {};
   (appData.history || []).forEach(h => {
-    const eff = h.dueDate || h.paidAt;
-    if (!eff) return;
-    const mk = eff.slice(0, 7);
+    const mk = h.dueDate ? h.dueDate.slice(0, 7) : (h.paidAt ? toDateStr(new Date(h.paidAt)).slice(0, 7) : null);
+    if (!mk) return;
     let fiatAmount = 0;
     let cat;
     if (h.unit === 'sats') {
@@ -3140,13 +3221,13 @@ function chartTypeToggleHtml(key) {
 // ── RECURRING PAGE ──────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-let recCollapsed = { income: true, expense: true, btc: true };
+let recCollapsed = { income: false, expense: false, btc: true };
 let recEditingId = null;
 let recSortCol = null;
 let recSortAsc = true;
 
 function sortHeader(col, label) {
-  if (recSortCol !== col) return label;
+  if (recSortCol !== col) return label + ' <span class="sort-hint">\u21c5</span>';
   return label + ' <span class="sort-arrow">' + (recSortAsc ? '\u25b2' : '\u25bc') + '</span>';
 }
 
@@ -3157,7 +3238,9 @@ function getSortedItems(items) {
   return [...items].sort((a, b) => {
     let va = a[col], vb = b[col];
     if (col === 'amount') {
-      va = parseFloat(va) || 0; vb = parseFloat(vb) || 0;
+      const na = parseFloat(va) || 0, nb = parseFloat(vb) || 0;
+      va = recIsSats(a) ? satsToFiat(na) : na;
+      vb = recIsSats(b) ? satsToFiat(nb) : nb;
       return asc ? va - vb : vb - va;
     }
     va = (va || '').toString().toLowerCase();
@@ -3256,7 +3339,7 @@ function oneoffIsInEnvelope(o) {
 }
 
 function recSectionTotal(items) {
-  return items.filter(r => r.enabled).reduce((s, r) => {
+  return items.filter(r => recIsActive(r)).reduce((s, r) => {
     const mo = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
     return s + (recIsSats(r) ? satsToFiat(mo) : mo);
   }, 0);
@@ -3288,15 +3371,16 @@ function rebuildRecSection(dir) {
   html += '</div>';
   if (items.length) {
     html += '<div class="rec-table-wrap"><table class="rec-table">';
-    html += '<colgroup><col style="width:40px"><col style="width:170px"><col style="width:160px"><col style="width:120px"><col style="width:200px"><col style="width:140px"><col style="width:140px"><col style="width:180px"></colgroup>';
+    html += '<colgroup><col style="width:4%"><col style="width:20%"><col style="width:16%"><col style="width:11%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:11%"></colgroup>';
     html += '<thead><tr>';
     html += '<th></th>';
-    html += '<th class="sortable" onclick="sortRecSection(\'' + dir + '\',\'name\')">' + sortHeader('name', 'Name') + '</th>';
-    html += '<th class="sortable" onclick="sortRecSection(\'' + dir + '\',\'category\')">' + sortHeader('category', 'Category') + '</th>';
-    html += '<th class="sortable" onclick="sortRecSection(\'' + dir + '\',\'frequency\')">' + sortHeader('frequency', 'Frequency') + '</th>';
-    html += '<th class="sortable r" onclick="sortRecSection(\'' + dir + '\',\'amount\')">' + sortHeader('amount', 'Amount') + '</th>';
-    html += '<th class="sortable" onclick="sortRecSection(\'' + dir + '\',\'nextDue\')">' + sortHeader('nextDue', 'Start Date') + '</th>';
-    html += '<th class="sortable" onclick="sortRecSection(\'' + dir + '\',\'endDate\')">' + sortHeader('endDate', 'End Date') + '</th>';
+    const sc = (c) => recSortCol === c ? ' sorted' : '';
+    html += '<th class="sortable' + sc('name') + '" onclick="sortRecSection(\'' + dir + '\',\'name\')">' + sortHeader('name', 'Name') + '</th>';
+    html += '<th class="sortable' + sc('category') + '" onclick="sortRecSection(\'' + dir + '\',\'category\')">' + sortHeader('category', 'Category') + '</th>';
+    html += '<th class="sortable' + sc('frequency') + '" onclick="sortRecSection(\'' + dir + '\',\'frequency\')">' + sortHeader('frequency', 'Frequency') + '</th>';
+    html += '<th class="sortable r' + sc('amount') + '" onclick="sortRecSection(\'' + dir + '\',\'amount\')">' + sortHeader('amount', 'Amount') + '</th>';
+    html += '<th class="sortable' + sc('nextDue') + '" onclick="sortRecSection(\'' + dir + '\',\'nextDue\')">' + sortHeader('nextDue', 'Start Date') + '</th>';
+    html += '<th class="sortable' + sc('endDate') + '" onclick="sortRecSection(\'' + dir + '\',\'endDate\')">' + sortHeader('endDate', 'End Date') + '</th>';
     html += '<th></th>';
     html += '</tr></thead><tbody data-rec-tbody-' + dir + '>';
     getSortedItems(items).forEach(r => { html += buildRecRow(r); });
@@ -3393,8 +3477,9 @@ function buildRecRow(r) {
         '<button type="button" class="rec-unit-btn' + (isSats ? ' active btc' : '') + '" onclick="event.stopPropagation();setRecEditUnit(\'' + r.id + '\',\'sats\')">&#8383;</button>' +
         '</div>';
     }
+    const editAmtVal = r.amount ? (isSats ? r.amount : toDisplayFiat(r.amount)) : '';
     html += '<td class="r"><div class="rec-amt-edit-wrap">' +
-      '<input class="rec-inline-input rec-inline-amount" id="rec-amt-' + r.id + '" type="number" step="' + editStep + '" min="0" value="' + (r.amount || '') + '" onkeydown="if(event.key===\'Enter\')saveRecEdit(\'' + r.id + '\');if(event.key===\'Escape\')cancelRecEdit()">' +
+      '<input class="rec-inline-input rec-inline-amount" id="rec-amt-' + r.id + '" type="number" step="' + editStep + '" min="0" value="' + editAmtVal + '" onkeydown="if(event.key===\'Enter\')saveRecEdit(\'' + r.id + '\');if(event.key===\'Escape\')cancelRecEdit()">' +
       unitCtl +
       '</div></td>';
   } else {
@@ -3402,8 +3487,8 @@ function buildRecRow(r) {
     if (recIsEnvelope(r) && amt > 0) {
       const budget = envelopeBudget(r);
       const spent = envelopeSpent(r);
-      const pct = budget > 0 ? (spent / budget) * 100 : 0;
-      const over = pct >= 100;
+      const pct = budget > 0 ? (spent / budget) * 100 : (spent > 0 ? 100 : 0);
+      const over = spent > budget;
       const fillPct = Math.min(100, pct);
       const color = over ? 'var(--red)' : 'var(--accent)';
       cellInner += '<div class="env-progress">';
@@ -3465,9 +3550,18 @@ function toggleRecCollapse(dir) {
   }
 }
 
+let recEditSnapshot = null;
+
 function startRecEdit(id) {
   const prevId = recEditingId;
+  if (prevId && prevId !== id && recEditSnapshot && recEditSnapshot.id === prevId) {
+    const prevR = appData.recurring.find(x => x.id === prevId);
+    if (prevR) Object.assign(prevR, recEditSnapshot);
+    recEditSnapshot = null;
+  }
   recEditingId = id;
+  const r = appData.recurring.find(x => x.id === id);
+  recEditSnapshot = r ? { ...r } : null;
   if (prevId && prevId !== id) swapRecRow(prevId);
   swapRecRow(id);
   const nameEl = document.getElementById('rec-name-' + id);
@@ -3477,8 +3571,13 @@ function startRecEdit(id) {
 async function cancelRecEdit() {
   const id = recEditingId;
   recEditingId = null;
+  const snap = recEditSnapshot;
+  recEditSnapshot = null;
   if (!id) return;
   const r = appData.recurring.find(x => x.id === id);
+  if (r && snap && snap.id === id) {
+    Object.assign(r, snap);
+  }
   if (r && !r.name && !r.amount) {
     const dir = r.direction;
     const sectionKey = dir.startsWith('btc-') ? 'btc' : dir;
@@ -3503,13 +3602,14 @@ async function saveRecEdit(id) {
   const catEl = document.getElementById('rec-cat-' + id);
   if (nameEl) r.name = nameEl.value.trim();
   if (freqEl) r.frequency = freqEl.value;
-  if (amtEl) r.amount = recIsSats(r) ? (parseInt(amtEl.value, 10) || 0) : (parseFloat(amtEl.value) || 0);
+  if (amtEl) r.amount = recIsSats(r) ? (parseInt(amtEl.value, 10) || 0) : fromDisplayFiat(parseFloat(amtEl.value) || 0);
   if (dueEl) r.nextDue = dueEl.value;
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
   const incLinkEl = document.getElementById('rec-inclink-' + id);
   if (incLinkEl) r.incomeSourceId = incLinkEl.value || null;
   recEditingId = null;
+  recEditSnapshot = null;
   const sectionKey = r.direction.startsWith('btc-') ? 'btc' : r.direction;
   if (recSortCol) {
     rebuildRecSection(sectionKey);
@@ -3528,19 +3628,21 @@ function setRecEditKind(id, kind) {
   if (!r) return;
   if (!recCanBeEnvelope(r)) return;
   if ((r.kind || 'fixed') === kind) return;
-  // Persist any in-progress edits before re-rendering
+  // Preserve in-progress form edits across the row re-render (reverted on Cancel via recEditSnapshot)
   const nameEl = document.getElementById('rec-name-' + id);
   const amtEl = document.getElementById('rec-amt-' + id);
   const freqEl = document.getElementById('rec-freq-' + id);
   const dueEl = document.getElementById('rec-due-' + id);
   const endEl = document.getElementById('rec-end-' + id);
   const catEl = document.getElementById('rec-cat-' + id);
+  const incLinkEl = document.getElementById('rec-inclink-' + id);
   if (nameEl) r.name = nameEl.value;
   if (freqEl) r.frequency = freqEl.value;
   if (dueEl) r.nextDue = dueEl.value;
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
-  if (amtEl) r.amount = recIsSats(r) ? (parseInt(amtEl.value, 10) || 0) : (parseFloat(amtEl.value) || 0);
+  if (incLinkEl) r.incomeSourceId = incLinkEl.value || null;
+  if (amtEl) r.amount = recIsSats(r) ? (parseInt(amtEl.value, 10) || 0) : fromDisplayFiat(parseFloat(amtEl.value) || 0);
   r.kind = kind;
   swapRecRow(id);
   const focused = document.getElementById('rec-name-' + id);
@@ -3552,21 +3654,23 @@ function setRecEditUnit(id, unit) {
   if (!r) return;
   if (r.direction.startsWith('btc-')) return; // unit locked for BTC directions
   if ((r.unit || 'fiat') === unit) return;
-  // Persist any in-progress field edits before re-rendering the row
+  // Preserve in-progress form edits across the row re-render (reverted on Cancel via recEditSnapshot)
   const nameEl = document.getElementById('rec-name-' + id);
   const amtEl = document.getElementById('rec-amt-' + id);
   const freqEl = document.getElementById('rec-freq-' + id);
   const dueEl = document.getElementById('rec-due-' + id);
   const endEl = document.getElementById('rec-end-' + id);
   const catEl = document.getElementById('rec-cat-' + id);
+  const incLinkEl = document.getElementById('rec-inclink-' + id);
   if (nameEl) r.name = nameEl.value;
   if (freqEl) r.frequency = freqEl.value;
   if (dueEl) r.nextDue = dueEl.value;
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
+  if (incLinkEl) r.incomeSourceId = incLinkEl.value || null;
   if (amtEl) {
     const raw = amtEl.value;
-    r.amount = unit === 'sats' ? (parseInt(raw, 10) || 0) : (parseFloat(raw) || 0);
+    r.amount = unit === 'sats' ? (parseInt(raw, 10) || 0) : fromDisplayFiat(parseFloat(raw) || 0);
   }
   r.unit = unit;
   swapRecRow(id);
@@ -3582,6 +3686,7 @@ async function toggleRecEnabled(id) {
   swapRecRow(id);
   updateRecSectionTotals(r.direction.startsWith('btc-') ? 'btc' : r.direction);
   renderSummaryAndBalance();
+  renderTransactions();
   await encryptAndSave();
 }
 
@@ -3653,6 +3758,7 @@ async function deleteRecurringItem(id) {
       row.remove();
       updateRecSectionTotals(sectionKey);
       renderSummaryAndBalance();
+      renderTransactions();
       // If no items left, rebuild section to remove empty table
       const remaining = sectionKey === 'btc' ? appData.recurring.filter(x => x.direction.startsWith('btc-')) : appData.recurring.filter(x => x.direction === dir);
       if (!remaining.length) rebuildRecSection(sectionKey);
@@ -3664,6 +3770,7 @@ async function deleteRecurringItem(id) {
     rebuildRecSection(sectionKey);
     updateRecSectionTotals(sectionKey);
     renderSummaryAndBalance();
+    renderTransactions();
     await encryptAndSave();
     showToast('Deleted ' + name);
   }
@@ -3752,27 +3859,27 @@ function renderTransactions() {
   html += '<button class="horizon-btn" onclick="event.stopPropagation();setHorizon(24)"' + (txHorizonMonths >= 24 ? ' disabled' : '') + '>&raquo;</button>';
   html += '</div>';
   html += '<div style="display:flex;align-items:center;gap:12px">';
-  html += '<div class="toggle-switch" role="switch" tabindex="0" aria-checked="' + (showPaidHistory ? 'true' : 'false') + '" onclick="togglePaidHistory()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePaidHistory()}">';
+  html += '<div class="toggle-switch' + (showPaidHistory ? ' on' : '') + '" role="switch" tabindex="0" aria-checked="' + (showPaidHistory ? 'true' : 'false') + '" onclick="togglePaidHistory()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePaidHistory()}">';
   html += '<span>Show paid</span>';
   html += '<div class="toggle-track' + (showPaidHistory ? ' on' : '') + '"><div class="toggle-knob"></div></div>';
   html += '</div>';
   html += '<button class="quick-add-btn" onclick="showQuickAdd()">+ Quick Add</button>';
   html += '</div></div>';
   html += '<div class="tx-filter-row" style="padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
-  html += '<input class="form-input" id="tx-search" type="text" placeholder="Search transactions\u2026" value="' + escAttr(txSearchQuery) + '" oninput="txSearchQuery=this.value;renderTransactions()" style="flex:1 1 200px;min-width:0;font-size:15px;padding:6px 10px">';
-  html += '<select class="form-select" id="tx-cat-filter" onchange="txCategoryFilter=this.value;renderTransactions()" style="font-size:15px;padding:6px 24px 6px 8px;flex:0 0 auto;max-width:200px" title="Filter by category">';
+  html += '<input class="form-input' + (txSearchQuery ? ' filter-active' : '') + '" id="tx-search" type="text" placeholder="Search transactions\u2026" value="' + escAttr(txSearchQuery) + '" oninput="txSearchQuery=this.value;renderTransactions()" style="flex:1 1 200px;min-width:0;font-size:15px;padding:6px 10px">';
+  html += '<select class="form-select' + (txCategoryFilter ? ' filter-active' : '') + '" id="tx-cat-filter" onchange="txCategoryFilter=this.value;renderTransactions()" style="font-size:15px;padding:6px 24px 6px 8px;flex:0 0 auto;max-width:200px" title="Filter by category">';
   html += '<option value=""' + (!txCategoryFilter ? ' selected' : '') + '>All categories</option>';
   availableCats.forEach(c => {
     html += '<option value="' + escAttr(c) + '"' + (txCategoryFilter === c ? ' selected' : '') + '>' + escHtml(c) + '</option>';
   });
   html += '</select>';
-  html += '</div>';
-
-  html += '<div style="padding:6px 16px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center">';
+  if (txSearchQuery || txCategoryFilter) {
+    html += '<button class="filter-clear-btn" onclick="txSearchQuery=\'\';txCategoryFilter=\'\';renderTransactions()" title="Clear filters">&times; Clear</button>';
+  }
   html += '<button class="collapse-all-btn" id="tx-collapse-all" onclick="event.stopPropagation();toggleCollapseAll()">' + (txAllCollapsed ? 'Expand All' : 'Collapse All') + '</button>';
   html += '</div>';
-  html += '<div id="quick-add-form"></div>';
   html += '</div>'; // /tx-sticky-head
+  html += '<div id="quick-add-form"></div>';
 
   if (txSearchQuery) {
     const q = txSearchQuery.toLowerCase();
@@ -3802,7 +3909,7 @@ function renderTransactions() {
     const monthLabel = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     const monthTotal = items.reduce((s, i) => {
       if (i.unit === 'sats') {
-        return s + (i.direction === 'income' ? satsToFiat(i.amount) : -satsToFiat(i.amount));
+        return s + ((i.direction === 'income' || i.direction === 'btc-income') ? satsToFiat(i.amount) : -satsToFiat(i.amount));
       }
       if (i.direction === 'expense' || i.direction === 'btc-buy') return s - i.amount;
       if (i.direction === 'btc-income') return s + satsToFiat(i.amount);
@@ -3858,7 +3965,7 @@ function renderTransactions() {
       if (!i.isPaid) {
         const btnTitle = isIncome || i.direction === 'btc-income' ? 'Mark received' : 'Mark paid';
         html += '<button class="tx-btn" onclick="event.stopPropagation();markPaid(\'' + rid + '\',\'' + oid + '\',\'' + i.date + '\',this,\'' + (i.originalDate || '') + '\')" title="' + btnTitle + '">&#10003;</button>';
-        html += '<button class="tx-btn danger" onclick="event.stopPropagation();skipTransaction(\'' + rid + '\',\'' + oid + '\',this)" title="Remove without affecting balance">&#10005;</button>';
+        html += '<button class="tx-btn danger" onclick="event.stopPropagation();skipTransaction(\'' + rid + '\',\'' + oid + '\',this,\'' + (i.originalDate || '') + '\')" title="Remove without affecting balance">&#10005;</button>';
       } else {
         html += '<button class="tx-btn undo" onclick="event.stopPropagation();undoPaid(\'' + i.historyId + '\',this)" title="Undo this payment">Undo</button>';
         html += '<div></div>';
@@ -4116,8 +4223,9 @@ function renderEditPanel(editKey) {
     const recSats = recIsSats(r);
     const recAmtStep = recSats ? '1' : '0.01';
     const recAmtLabel = recSats ? 'Amount (sats)' : 'Amount';
+    const recAmtVal = recSats ? amount : toDisplayFiat(amount);
     html += '<div class="form-field" style="flex:2"><label>Name</label><input class="form-input" id="edit-name-' + domId + '" value="' + escAttr(name) + '"></div>';
-    html += '<div class="form-field"><label>' + recAmtLabel + '</label><input class="form-input" id="edit-amount-' + domId + '" type="number" step="' + recAmtStep + '" value="' + amount + '"></div>';
+    html += '<div class="form-field"><label>' + recAmtLabel + '</label><input class="form-input" id="edit-amount-' + domId + '" type="number" step="' + recAmtStep + '" value="' + recAmtVal + '"></div>';
     html += '<div class="form-field"><label>Category</label>' + categorySelectHtml('edit-cat-' + domId, r.direction, category) + '</div>';
     html += '<div class="form-field"><label>Date</label><input class="form-input" id="edit-date-' + domId + '" type="date" value="' + date + '"></div>';
     html += '<div class="form-actions">';
@@ -4133,8 +4241,9 @@ function renderEditPanel(editKey) {
     const isSats = o.unit === 'sats';
     const amtStep = isSats ? '1' : '0.01';
     const amtLabel = isSats ? 'Amount (sats)' : 'Amount';
+    const ooAmtVal = isSats ? o.amount : toDisplayFiat(o.amount);
     html += '<div class="form-field" style="flex:2"><label>Name</label><input class="form-input" id="edit-name-' + domId + '" value="' + escAttr(o.name) + '"></div>';
-    html += '<div class="form-field"><label>' + amtLabel + '</label><input class="form-input" id="edit-amount-' + domId + '" type="number" step="' + amtStep + '" value="' + o.amount + '"></div>';
+    html += '<div class="form-field"><label>' + amtLabel + '</label><input class="form-input" id="edit-amount-' + domId + '" type="number" step="' + amtStep + '" value="' + ooAmtVal + '"></div>';
     html += '<div class="form-field"><label>Category</label>' + categorySelectHtml('edit-cat-' + domId, o.direction, o.category, null, { fieldId: 'edit-env-field-' + domId, selectId: 'edit-env-' + domId, unit: o.unit }) + '</div>';
     html += '<div class="form-field" id="edit-env-field-' + domId + '" style="display:none"><label>Envelope</label><select class="form-select" id="edit-env-' + domId + '"></select></div>';
     html += '<div class="form-field"><label>Date</label><input class="form-input" id="edit-date-' + domId + '" type="date" value="' + o.date + '"></div>';
@@ -4156,18 +4265,23 @@ async function saveEditTx(editKey) {
     if (!r) return;
     const name = document.getElementById('edit-name-' + domId).value.trim();
     const rawAmt = document.getElementById('edit-amount-' + domId).value;
-    const amount = recIsSats(r) ? (parseInt(rawAmt, 10) || 0) : (parseFloat(rawAmt) || 0);
+    const recSats = recIsSats(r);
+    const amount = recSats ? (parseInt(rawAmt, 10) || 0) : fromDisplayFiat(parseFloat(rawAmt) || 0);
     const date = document.getElementById('edit-date-' + domId).value;
     const category = document.getElementById('edit-cat-' + domId)?.value || null;
     const patch = {};
     if (name !== r.name) patch.name = name;
-    if (amount !== (parseFloat(r.amount) || 0)) patch.amount = amount;
+    const baseAmt = parseFloat(r.amount) || 0;
+    const amtChanged = recSats ? (amount !== baseAmt) : (Math.abs(toDisplayFiat(amount) - toDisplayFiat(baseAmt)) > 0.005);
+    if (amtChanged) patch.amount = amount;
     if (date !== parsed.originalDate) patch.date = date;
     if (category !== (r.category || null)) patch.category = category;
     if (Object.keys(patch).length === 0) {
       removeOverride(r.id, parsed.originalDate);
     } else {
-      upsertOverride(r.id, parsed.originalDate, patch);
+      const ov = upsertOverride(r.id, parsed.originalDate, {});
+      delete ov.name; delete ov.amount; delete ov.date; delete ov.category;
+      Object.assign(ov, patch);
     }
     displayName = name;
   } else {
@@ -4175,7 +4289,7 @@ async function saveEditTx(editKey) {
     if (!o) return;
     o.name = document.getElementById('edit-name-' + domId).value.trim();
     const rawAmt = document.getElementById('edit-amount-' + domId).value;
-    o.amount = o.unit === 'sats' ? (parseInt(rawAmt, 10) || 0) : (parseFloat(rawAmt) || 0);
+    o.amount = o.unit === 'sats' ? (parseInt(rawAmt, 10) || 0) : fromDisplayFiat(parseFloat(rawAmt) || 0);
     o.date = document.getElementById('edit-date-' + domId).value;
     o.category = document.getElementById('edit-cat-' + domId)?.value || null;
     o.envelopeId = document.getElementById('edit-env-' + domId)?.value || null;
@@ -4235,16 +4349,23 @@ function renderSummaryAndBalance() {
   if (currentTab === 'forecast') renderForecast();
 }
 
-async function skipTransaction(recurringId, oneoffId, btn) {
+async function skipTransaction(recurringId, oneoffId, btn, originalDate) {
   animateRowOut(btn, async () => {
     if (recurringId) {
       const r = appData.recurring.find(x => x.id === recurringId);
       if (!r) return;
-      r.nextDue = advanceDate(r.nextDue, r.frequency);
+      if (originalDate && originalDate > r.nextDue) {
+        upsertOverride(r.id, originalDate, { skipped: true });
+      } else {
+        const skippedDate = originalDate || r.nextDue;
+        r.nextDue = advanceDate(r.nextDue, r.frequency);
+        removeOverride(r.id, skippedDate);
+      }
     } else if (oneoffId) {
       appData.oneoffs = appData.oneoffs.filter(x => x.id !== oneoffId);
     }
     await encryptAndSave();
+    renderTransactions();
     renderSummaryAndBalance();
     showToast('Skipped', 'success');
   });
@@ -4284,6 +4405,7 @@ function toggleAddRecurring() {
   const container = document.getElementById('add-recurring-form');
   if (!container) return;
   if (!addRecurringVisible) { container.innerHTML = ''; return; }
+  arDirection = 'expense';
   arUnit = 'fiat';
   const today = toDateStr(new Date());
   container.innerHTML = '<div class="inline-form">' +
@@ -4365,7 +4487,7 @@ async function submitAddRecurring() {
   const name = document.getElementById('ar-name').value.trim();
   const rawAmt = document.getElementById('ar-amount').value;
   const effectiveUnit = arEffectiveUnit();
-  const amount = effectiveUnit === 'sats' ? parseInt(rawAmt, 10) : parseFloat(rawAmt);
+  const amount = effectiveUnit === 'sats' ? parseInt(rawAmt, 10) : fromDisplayFiat(parseFloat(rawAmt));
   const freq = document.getElementById('ar-freq').value;
   const cat = document.getElementById('ar-cat')?.value || null;
   const due = document.getElementById('ar-due').value;
@@ -4397,20 +4519,14 @@ function renderForecast() {
   const container = document.getElementById('view-forecast');
   const now = new Date();
   const currentMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-
-  let monthlyIncome = 0, monthlyExpense = 0;
-  appData.recurring.filter(r => r.enabled).forEach(r => {
-    if (recIsSats(r)) return; // sats recurring excluded from fiat forecast - projected via BTC sim
-    const monthly = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
-    if (r.direction === 'income') monthlyIncome += monthly;
-    else if (r.direction === 'expense' || r.direction === 'btc-buy') monthlyExpense += monthly;
-  });
+  const fiatRecurring = appData.recurring.filter(r => r.enabled && !recIsSats(r));
 
   const oneoffByMonth = {};
   appData.oneoffs.filter(o => !o.paid).forEach(o => {
     if (o.unit === 'sats') return; // sats one-offs don't affect fiat balance
     if (oneoffIsInEnvelope(o)) return; // counted via the envelope budget, not as a separate cash event
-    const key = o.date.slice(0, 7);
+    const rawKey = o.date.slice(0, 7);
+    const key = rawKey < currentMonthKey ? currentMonthKey : rawKey;
     if (!oneoffByMonth[key]) oneoffByMonth[key] = { income: 0, expense: 0 };
     if (o.direction === 'income') oneoffByMonth[key].income += parseFloat(o.amount) || 0;
     else oneoffByMonth[key].expense += parseFloat(o.amount) || 0;
@@ -4423,9 +4539,18 @@ function renderForecast() {
   for (let i = 0; i < fcHorizonMonths; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
     const monthKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const monthStartStr = toDateStr(d);
     const label = d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
     const shortLabel = d.toLocaleDateString('en-US', { month: 'short' }) + (d.getMonth() === 0 || i === 0 ? ' ' + d.getFullYear().toString().slice(2) : '');
     const isCurrent = monthKey === currentMonthKey;
+
+    let monthlyIncome = 0, monthlyExpense = 0;
+    fiatRecurring.forEach(r => {
+      if (r.endDate && r.endDate < monthStartStr) return;
+      const monthly = normalizeToMonthly(parseFloat(r.amount) || 0, r.frequency);
+      if (r.direction === 'income') monthlyIncome += monthly;
+      else if (r.direction === 'expense' || r.direction === 'btc-buy') monthlyExpense += monthly;
+    });
 
     let inc = monthlyIncome, exp = monthlyExpense;
     if (i === 0) {
@@ -4443,26 +4568,29 @@ function renderForecast() {
   }
 
   // ── Granular balance projection ──
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todayKey = toDateStr(today);
   const horizonDays = Math.round(fcHorizonMonths * 30.44);
   const txItems = getUpcomingTransactions(horizonDays);
   const cashTxByDate = {};
   const btcTxByDate = {};
   txItems.forEach(t => {
+    const effKey = t.date < todayKey ? todayKey : t.date;
     const isSatsTx = t.unit === 'sats' || t.direction === 'btc-income';
     if (isSatsTx) {
       // Sats items affect BTC balance only
-      if (!btcTxByDate[t.date]) btcTxByDate[t.date] = 0;
+      if (!btcTxByDate[effKey]) btcTxByDate[effKey] = 0;
       const sign = (t.direction === 'income' || t.direction === 'btc-income') ? 1 : -1;
-      btcTxByDate[t.date] += sign * t.amount;
+      btcTxByDate[effKey] += sign * t.amount;
     } else {
-      if (oneoffIsInEnvelope(t)) return; // counted via envelope debit below
-      if (!cashTxByDate[t.date]) cashTxByDate[t.date] = 0;
-      if (t.direction === 'income') cashTxByDate[t.date] += t.amount;
-      else if (t.direction === 'expense' || t.direction === 'btc-buy') cashTxByDate[t.date] -= t.amount;
+      if (t.type === 'oneoff' && oneoffIsInEnvelope(t)) return; // counted via envelope debit below
+      if (!cashTxByDate[effKey]) cashTxByDate[effKey] = 0;
+      if (t.direction === 'income') cashTxByDate[effKey] += t.amount;
+      else if (t.direction === 'expense' || t.direction === 'btc-buy') cashTxByDate[effKey] -= t.amount;
       // btc-buy also adds sats
       if (t.direction === 'btc-buy' && btcPrice) {
-        if (!btcTxByDate[t.date]) btcTxByDate[t.date] = 0;
-        btcTxByDate[t.date] += Math.round((t.amount / btcPrice) * 1e8);
+        if (!btcTxByDate[effKey]) btcTxByDate[effKey] = 0;
+        btcTxByDate[effKey] += Math.round((t.amount / btcPrice) * 1e8);
       }
     }
   });
@@ -4472,6 +4600,8 @@ function renderForecast() {
     const monthly = envelopeBudget(r);
     if (monthly <= 0) return;
     for (let i = 0; i < fcHorizonMonths; i++) {
+      const monthStart = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      if (r.endDate && r.endDate < toDateStr(monthStart)) break;
       const monthEnd = new Date(now.getFullYear(), now.getMonth() + i + 1, 0);
       let amt = monthly;
       if (i === 0) {
@@ -4486,11 +4616,12 @@ function renderForecast() {
   });
 
   // Build daily balance series, then sample to weekly if horizon > 6 months
-  const today = new Date(); today.setHours(0, 0, 0, 0);
   const dailyBal = [];
   let cashBal = appData.balance;
   let btcBal = appData.btcBalance || 0;
-  const hasBtcData = btcBal > 0 || appData.recurring.some(r => r.enabled && (r.direction === 'btc-income' || r.direction === 'btc-buy' || r.unit === 'sats'));
+  const hasBtcData = btcBal > 0 ||
+    appData.recurring.some(r => r.enabled && (r.direction === 'btc-income' || r.direction === 'btc-buy' || r.unit === 'sats')) ||
+    appData.oneoffs.some(o => !o.paid && o.unit === 'sats');
   for (let d = 0; d <= horizonDays; d++) {
     const dt = new Date(today); dt.setDate(dt.getDate() + d);
     const key = toDateStr(dt);
@@ -4521,7 +4652,7 @@ function renderForecast() {
   }
 
   // ── Chart ──
-  const W = 800, H = 250, PAD_L = 60, PAD_R = hasBtcData ? 70 : 20, PAD_T = 20, PAD_B = 52;
+  const W = 800, H = 270, PAD_L = 72, PAD_R = hasBtcData ? 78 : 20, PAD_T = 20, PAD_B = 58;
   const chartW = W - PAD_L - PAD_R, chartH = H - PAD_T - PAD_B;
   const allCashVals = balPoints.map(p => p.cashBalance);
   const allVals = [...allCashVals, 0];
@@ -4560,17 +4691,18 @@ function renderForecast() {
   for (let v = minV; v <= maxV + step * 0.01; v += step) {
     const gy = cy(v).toFixed(1);
     svg += '<line x1="' + PAD_L + '" y1="' + gy + '" x2="' + (W - PAD_R) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="0.5" />';
-    svg += '<text x="' + (PAD_L - 6) + '" y="' + (parseFloat(gy) + 3) + '" text-anchor="end" fill="var(--text-dim)" font-family="var(--mono)" font-size="8">' + fmtMoney(v) + '</text>';
+    svg += '<text x="' + (PAD_L - 6) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" fill="var(--text-dim)" font-family="var(--mono)" font-size="11">' + fmtMoney(v) + '</text>';
   }
 
   // BTC secondary Y-axis (right side)
   var btcMinV = 0, btcMaxV = 0, btcRange = 1, btcStep = 1;
   function cyBtc(v) { return PAD_T + (1 - (v - btcMinV) / btcRange) * chartH; }
-  function fmtSatsCompact(n) {
-    if (n >= 1e8) return (n / 1e8).toFixed(2) + ' BTC';
-    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
-    if (n >= 1e3) return (n / 1e3).toFixed(0) + 'K';
-    return n.toLocaleString();
+  function fmtSatsAxis(n) {
+    const abs = Math.abs(n), sign = n < 0 ? '-' : '';
+    if (abs >= 1e8) return sign + (abs / 1e8).toFixed(2) + ' BTC';
+    if (abs >= 1e6) return sign + (abs / 1e6).toFixed(1) + 'M';
+    if (abs >= 1e3) return sign + (abs / 1e3).toFixed(0) + 'K';
+    return sign + Math.round(abs).toLocaleString();
   }
   if (hasBtcData) {
     const btcVals = balPoints.map(p => p.btcSats);
@@ -4582,49 +4714,47 @@ function renderForecast() {
     btcRange = btcMaxV - btcMinV || 1;
     for (var bv = btcMinV; bv <= btcMaxV + btcStep * 0.01; bv += btcStep) {
       var bgy = cyBtc(bv).toFixed(1);
-      svg += '<text x="' + (W - PAD_R + 6) + '" y="' + (parseFloat(bgy) + 3) + '" text-anchor="start" fill="var(--btc)" font-family="var(--mono)" font-size="8" opacity="0.7">' + fmtSatsCompact(bv) + '</text>';
+      svg += '<text x="' + (W - PAD_R + 6) + '" y="' + (parseFloat(bgy) + 4) + '" text-anchor="start" fill="var(--btc)" font-family="var(--mono)" font-size="11" opacity="0.85">' + fmtSatsAxis(bv) + '</text>';
     }
   }
 
   // X-axis labels (month markers, date-based positioning)
-  const xLabelY = PAD_T + chartH + 14;
+  const xLabelY = PAD_T + chartH + 18;
   const labelStep = months.length <= 12 ? 1 : months.length <= 18 ? 2 : 3;
   months.forEach((m, i) => {
     if (i % labelStep === 0 || i === months.length - 1) {
-      const mDate = new Date(today);
-      mDate.setMonth(mDate.getMonth() + i);
-      mDate.setDate(1);
+      const mDate = new Date(today.getFullYear(), today.getMonth() + i, 1);
       var mx = cxDate(mDate < balPoints[0].date ? balPoints[0].date : mDate > balPoints[balPoints.length - 1].date ? balPoints[balPoints.length - 1].date : mDate);
-      svg += '<text x="' + mx.toFixed(1) + '" y="' + xLabelY + '" text-anchor="middle" fill="var(--text-dim)" font-family="var(--mono)" font-size="8">' + m.shortLabel + '</text>';
+      svg += '<text x="' + mx.toFixed(1) + '" y="' + xLabelY + '" text-anchor="middle" fill="var(--text-dim)" font-family="var(--mono)" font-size="11">' + m.shortLabel + '</text>';
     }
   });
 
   // Cash balance line
   const cashPts = balPoints.map(p => cxDate(p.date).toFixed(1) + ',' + cy(p.cashBalance).toFixed(1)).join(' ');
-  svg += '<polyline points="' + cashPts + '" fill="none" stroke="var(--accent)" stroke-width="1.5" />';
+  svg += '<polyline points="' + cashPts + '" fill="none" stroke="var(--accent)" stroke-width="2" />';
 
   // BTC sats balance line
   if (hasBtcData) {
     const btcPts = balPoints.map(p => cxDate(p.date).toFixed(1) + ',' + cyBtc(p.btcSats).toFixed(1)).join(' ');
-    svg += '<polyline points="' + btcPts + '" fill="none" stroke="var(--btc)" stroke-width="1.5" />';
+    svg += '<polyline points="' + btcPts + '" fill="none" stroke="var(--btc)" stroke-width="2" />';
   }
 
   // Hover crosshair + highlight circles (hidden by default)
   svg += '<line id="fc-crosshair" x1="0" y1="' + PAD_T + '" x2="0" y2="' + (PAD_T + chartH) + '" stroke="var(--text-dim)" stroke-width="0.5" stroke-dasharray="3,3" opacity="0" />';
-  svg += '<circle id="fc-dot-cash" cx="0" cy="0" r="3" fill="var(--accent)" opacity="0" />';
-  if (hasBtcData) svg += '<circle id="fc-dot-btc" cx="0" cy="0" r="3" fill="var(--btc)" opacity="0" />';
+  svg += '<circle id="fc-dot-cash" cx="0" cy="0" r="3.5" fill="var(--accent)" opacity="0" />';
+  if (hasBtcData) svg += '<circle id="fc-dot-btc" cx="0" cy="0" r="3.5" fill="var(--btc)" opacity="0" />';
 
   // Invisible overlay for mouse events
   svg += '<rect x="' + PAD_L + '" y="' + PAD_T + '" width="' + chartW + '" height="' + chartH + '" fill="transparent" id="fc-hover-area" />';
 
   // Legend (centered, below x-axis labels)
-  const legendY = H - 6;
+  const legendY = H - 8;
   const legendCx = W / 2;
   if (hasBtcData) {
-    svg += '<text x="' + (legendCx - 60) + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="8">\u2014 $ Cash</text>';
-    svg += '<text x="' + (legendCx + 60) + '" y="' + legendY + '" text-anchor="middle" fill="var(--btc)" font-family="var(--mono)" font-size="8">\u2014 \u20bf Bitcoin</text>';
+    svg += '<text x="' + (legendCx - 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="11">\u2014 $ Cash</text>';
+    svg += '<text x="' + (legendCx + 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--btc)" font-family="var(--mono)" font-size="11">\u2014 \u20bf Bitcoin</text>';
   } else {
-    svg += '<text x="' + legendCx + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="8">\u2014 $ Balance</text>';
+    svg += '<text x="' + legendCx + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="11">\u2014 $ Balance</text>';
   }
 
   svg += '</svg>';
@@ -4640,10 +4770,10 @@ function renderForecast() {
     html += '<div id="fc-controls" class="tx-toolbar-left" style="gap:6px"></div>';
     html += '</div>';
     html += '<div id="fc-chart" class="fc-chart-wrap"><div class="fc-tooltip" id="fc-tooltip"></div></div>';
-    html += '<table class="forecast-table"><thead><tr>';
+    html += '<div class="forecast-table-wrap"><table class="forecast-table"><thead><tr>';
     html += '<th>Month</th><th>Income</th><th>Expenses</th><th>Net</th><th>Balance</th>';
     if (hasBtcData) html += '<th style="color:var(--btc)">₿ Sats</th>';
-    html += '</tr></thead><tbody id="fc-tbody"></tbody></table></div>';
+    html += '</tr></thead><tbody id="fc-tbody"></tbody></table></div></div>';
     container.innerHTML = html;
   }
 
@@ -4698,7 +4828,10 @@ function renderForecast() {
     const dateStr = p.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     let ttHtml = '<div class="tt-date">' + dateStr + '</div>';
     ttHtml += '<div class="tt-cash">Cash: ' + fmtMoney(p.cashBalance) + '</div>';
-    if (hasBtcData) ttHtml += '<div class="tt-btc">' + fmtSatsCompact(p.btcSats) + ' sats</div>';
+    if (hasBtcData) {
+      const btcLbl = fmtSatsAxis(p.btcSats);
+      ttHtml += '<div class="tt-btc">' + btcLbl + (Math.abs(p.btcSats) >= 1e8 ? '' : ' sats') + '</div>';
+    }
     fcTooltip.innerHTML = ttHtml;
     fcTooltip.classList.add('visible');
 
@@ -4795,10 +4928,8 @@ function themeColor(dark, light) { return theme === 'light' ? light : dark; }
 function updateThemeButtons() {
   const dk = document.getElementById('theme-dark-btn');
   const lt = document.getElementById('theme-light-btn');
-  dk.style.borderColor = theme === 'dark' ? 'var(--accent)' : '';
-  dk.style.color = theme === 'dark' ? 'var(--accent)' : '';
-  lt.style.borderColor = theme === 'light' ? 'var(--accent)' : '';
-  lt.style.color = theme === 'light' ? 'var(--accent)' : '';
+  if (dk) dk.classList.toggle('active', theme === 'dark');
+  if (lt) lt.classList.toggle('active', theme === 'light');
 }
 
 async function setThemeSetting(t) {
@@ -5405,6 +5536,10 @@ function applyPrivacyMode() {
   document.body.setAttribute('data-privacy', on ? 'on' : 'off');
   const btn = document.getElementById('privacyBtn');
   if (btn) btn.classList.toggle('on', on);
+  document.querySelectorAll('[data-privacy-title]').forEach(el => {
+    if (on) el.removeAttribute('title');
+    else el.setAttribute('title', el.getAttribute('data-privacy-title'));
+  });
 }
 
 function closeSettings() {
@@ -5569,6 +5704,11 @@ async function handleCacheImport(event) {
     const text = await file.text();
     const json = JSON.parse(text);
 
+    if (json && json._masked) {
+      showToast('That file has masked amounts and cannot be imported', 'error');
+      return;
+    }
+
     if (!json.recurring || !Array.isArray(json.recurring)) {
       showToast('No recurring data found in file', 'error');
       return;
@@ -5580,6 +5720,7 @@ async function handleCacheImport(event) {
 
     pendingImportItems = items;
     pendingImportBalance = (typeof json.balance === 'number') ? json.balance : null;
+    pendingImportBtcBalance = null;
     const btcEntries = json.data?.bitcoin;
     if (Array.isArray(btcEntries) && btcEntries.length) {
       pendingImportBtcBalance = btcEntries.filter(e => !e._autoCollateral).reduce((s, e) => s + (parseInt(e.value, 10) || 0), 0);
@@ -5587,8 +5728,8 @@ async function handleCacheImport(event) {
     const preview = document.getElementById('cache-import-preview');
     if (!preview) { showToast('Import is only available during initial setup', 'error'); return; }
     let summary = 'Found ' + items.length + ' recurring items (' + incomeCount + ' income, ' + expenseCount + ' expenses)';
-    if (pendingImportBalance !== null) summary += '<br>Balance: ' + fmtMoney(pendingImportBalance);
-    if (pendingImportBtcBalance !== null) summary += '<br>BTC Balance: ' + fmtSats(pendingImportBtcBalance);
+    if (pendingImportBalance !== null) summary += '<br>Balance: <span class="privacy-amt">' + fmtMoney(pendingImportBalance) + '</span>';
+    if (pendingImportBtcBalance !== null) summary += '<br>BTC Balance: <span class="privacy-amt">' + fmtSats(pendingImportBtcBalance) + '</span>';
     preview.innerHTML = '<div class="import-preview">' + summary + '<br><br>' +
       '<div style="display:flex;justify-content:center;gap:8px;margin-top:4px">' +
       '<button class="form-btn" onclick="confirmImport()">Confirm Import</button>' +
@@ -5690,11 +5831,14 @@ function buildExportPayload(mask) {
   if (!mask) return appData;
   const payload = maskAmounts(appData);
   payload._masked = true;
-  // A masked export exists to be handed to someone else, so the sync identity
-  // goes too. The nsec is encrypted at rest, the npub is not and names the user.
+  // A masked export exists to be handed to someone else, so sync identity and
+  // relay metadata go too (lastSyncedEventId + relays can resolve the npub).
   if (payload.sync) {
     if (payload.sync.encryptedNsec) payload.sync.encryptedNsec = MASK_TOKEN;
     if (payload.sync.npub) payload.sync.npub = MASK_TOKEN;
+    if (payload.sync.lastSyncedEventId) payload.sync.lastSyncedEventId = MASK_TOKEN;
+    if (payload.sync.lastSyncedAt) payload.sync.lastSyncedAt = null;
+    if (Array.isArray(payload.sync.relays) && payload.sync.relays.length) payload.sync.relays = [MASK_TOKEN];
   }
   return payload;
 }
@@ -5811,6 +5955,10 @@ async function handleBackupImport(event) {
         showToast('That backup was written by a newer version of Cache Flow', 'error');
         return;
       }
+      if (json.masked) {
+        showToast('That backup has masked amounts and cannot be restored', 'error');
+        return;
+      }
       pendingEncryptedBackup = json;
       showImportPasswordPrompt(json);
       return;
@@ -5826,11 +5974,13 @@ async function handleBackupImport(event) {
 // it arrived: a plain file, or the plaintext out of an encrypted one.
 function presentBackupPreview(json) {
   if (!json || !Array.isArray(json.recurring)) {
+    cancelBackupImport();
     showToast('Not a valid Cache Flow backup', 'error');
     return;
   }
 
   if (json._masked) {
+    cancelBackupImport();
     showToast('That backup has masked amounts and cannot be restored', 'error');
     return;
   }
@@ -5844,7 +5994,7 @@ function presentBackupPreview(json) {
   const saved = json.savedAt ? new Date(json.savedAt).toLocaleDateString() : 'unknown';
 
   let summary = 'Backup from ' + saved + '<br>' +
-    'Balance: ' + bal + (btc ? ' &nbsp;|&nbsp; BTC: ' + btc : '') + '<br>' +
+    'Balance: <span class="privacy-amt">' + bal + '</span>' + (btc ? ' &nbsp;|&nbsp; BTC: <span class="privacy-amt">' + btc + '</span>' : '') + '<br>' +
     rCount + ' recurring items, ' + hCount + ' history entries';
 
   const preview = document.getElementById('backup-import-preview');
@@ -5973,7 +6123,7 @@ async function clearAllData() {
 
 function startBalanceEdit() {
   const balEl = document.getElementById('balanceDisplay');
-  const current = appData.balance;
+  const current = toDisplayFiat(appData.balance);
   balEl.onclick = null;
   balEl.className = 'sub-value';
   balEl.innerHTML = '<input class="balance-edit-input" id="balance-edit" type="number" step="0.01" value="' + current + '">';
@@ -5984,7 +6134,7 @@ function startBalanceEdit() {
     if (e.key === 'Enter') {
       const val = parseFloat(input.value);
       if (!isNaN(val)) {
-        appData.balance = val;
+        appData.balance = fromDisplayFiat(val);
         await encryptAndSave();
       }
       renderAll();
@@ -6024,6 +6174,23 @@ function startBtcBalanceEdit() {
 // ══════════════════════════════════════════════════════════════════════════
 
 async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
+  // Validate btcPrice before animating or mutating state on btc-buy
+  if (recurringId) {
+    const rCheck = appData.recurring.find(x => x.id === recurringId);
+    if (!rCheck) return;
+    if (rCheck.direction === 'btc-buy' && !btcPrice) {
+      showToast('BTC price unavailable - cannot process', 'error');
+      return;
+    }
+  } else if (oneoffId) {
+    const oCheck = appData.oneoffs.find(x => x.id === oneoffId);
+    if (!oCheck) return;
+    if (oCheck.direction === 'btc-buy' && !btcPrice) {
+      showToast('BTC price unavailable - cannot process', 'error');
+      return;
+    }
+  }
+
   const inlineRender = showPaidHistory;
   const row = btn ? btn.closest('.tx-row') : null;
 
@@ -6074,6 +6241,7 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
 
   if (!entry) return;
 
+  const privOn = !!(appData.settings && appData.settings.privacyMode);
   let toastMsg;
   if (entry.unit === 'sats') {
     const sats = Math.round(entry.amount);
@@ -6081,11 +6249,11 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     if (isIncomeSide) {
       appData.btcBalance += sats;
       entry.btcPriceAtTime = btcPrice;
-      toastMsg = 'Received: ' + entry.name + ' - +' + fmtSats(sats);
+      toastMsg = privOn ? ('Received: ' + entry.name) : ('Received: ' + entry.name + ' - +' + fmtSats(sats));
     } else {
       appData.btcBalance -= sats;
       entry.btcPriceAtTime = btcPrice;
-      toastMsg = 'Paid: ' + entry.name + ' - −' + fmtSats(sats);
+      toastMsg = privOn ? ('Paid: ' + entry.name) : ('Paid: ' + entry.name + ' - −' + fmtSats(sats));
     }
   } else if (entry.direction === 'expense') {
     appData.balance -= entry.amount;
@@ -6096,7 +6264,7 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
   } else if (entry.direction === 'btc-income') {
     appData.btcBalance += Math.round(entry.amount);
     entry.btcPriceAtTime = btcPrice;
-    toastMsg = 'Received: ' + entry.name + ' - +' + fmtSats(Math.round(entry.amount));
+    toastMsg = privOn ? ('Received: ' + entry.name) : ('Received: ' + entry.name + ' - +' + fmtSats(Math.round(entry.amount)));
   } else if (entry.direction === 'btc-buy') {
     if (!btcPrice) { showToast('BTC price unavailable - cannot process', 'error'); return; }
     const satsReceived = Math.round((entry.amount / btcPrice) * 1e8);
@@ -6104,7 +6272,7 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     appData.btcBalance += satsReceived;
     entry.satsReceived = satsReceived;
     entry.btcPriceAtTime = btcPrice;
-    toastMsg = 'DCA: -' + fmtMoney(entry.amount) + ' → +' + fmtSats(satsReceived);
+    toastMsg = privOn ? ('DCA: ' + entry.name) : ('DCA: -' + fmtMoney(entry.amount) + ' → +' + fmtSats(satsReceived));
   }
 
   appData.history.push(entry);
@@ -6120,6 +6288,7 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
   if (inlineRender) {
     renderAll();
   } else {
+    renderTransactions();
     renderSummaryAndBalance();
   }
   showToast(toastMsg, 'success');
@@ -6148,11 +6317,12 @@ async function undoPaid(historyId, btn) {
     appData.btcBalance -= (entry.satsReceived || 0);
   }
 
-  // Restore recurring nextDue
+  // Restore recurring nextDue without overwriting an earlier unpaid date on out-of-order undo
   if (entry.recurringId) {
     const r = appData.recurring.find(x => x.id === entry.recurringId);
-    if (r && entry.prevNextDue) {
-      r.nextDue = entry.prevNextDue;
+    const restoreDate = entry.dueDate || entry.prevNextDue;
+    if (r && restoreDate && (!r.nextDue || restoreDate < r.nextDue)) {
+      r.nextDue = restoreDate;
     }
   }
 
@@ -6251,7 +6421,7 @@ function setQaUnit(unit) {
 async function submitQuickAdd() {
   const name = document.getElementById('qa-name').value.trim();
   const rawAmt = document.getElementById('qa-amount').value;
-  const amount = qaUnit === 'sats' ? parseInt(rawAmt, 10) : parseFloat(rawAmt);
+  const amount = qaUnit === 'sats' ? parseInt(rawAmt, 10) : fromDisplayFiat(parseFloat(rawAmt));
   const date = document.getElementById('qa-date').value;
   const category = document.getElementById('qa-cat')?.value || null;
   const envelopeId = document.getElementById('qa-env')?.value || null;
@@ -6310,11 +6480,15 @@ async function fetchBtcPrice(manual) {
     if (document.getElementById('combinedDisplay')) {
       renderBalanceHeader();
       var affectsAll = displayUnit === 'sats';
-      var hasBtc = appData.btcBalance > 0 || appData.recurring.some(function(r) { return r.enabled && r.direction.startsWith('btc-'); });
+      var hasBtc = appData.btcBalance > 0 ||
+        appData.recurring.some(function(r) { return r.enabled && (r.direction.startsWith('btc-') || r.unit === 'sats'); }) ||
+        appData.oneoffs.some(function(o) { return !o.paid && o.unit === 'sats'; });
       if (affectsAll) renderAll();
       else if (hasBtc) {
         if (currentTab === 'dashboard') renderDashboard();
         if (currentTab === 'forecast') renderForecast();
+        if (currentTab === 'recurring') renderRecurring();
+        if (currentTab === 'transactions') renderTransactions();
       }
     }
     if (manual) showToast('BTC price updated', 'success');
@@ -6530,6 +6704,7 @@ window.addEventListener('beforeinstallprompt', e => {
   // Show persistent reminder if gate was previously dismissed
   if (localStorage.getItem('cacheflow-pwa-gate-dismissed') && !localStorage.getItem('cacheflow-pwa-reminder-dismissed')) {
     document.getElementById('pwa-reminder').classList.add('show');
+    setStickyOffsets();
   }
 });
 
@@ -6587,11 +6762,13 @@ function dismissPWAGate() {
 function dismissPWAReminder() {
   document.getElementById('pwa-reminder').classList.remove('show');
   localStorage.setItem('cacheflow-pwa-reminder-dismissed', '1');
+  setStickyOffsets();
 }
 
 window.addEventListener('appinstalled', () => {
   document.getElementById('pwa-install-gate').classList.add('hidden');
   document.getElementById('pwa-reminder').classList.remove('show');
+  setStickyOffsets();
   deferredInstallPrompt = null;
 });
 
