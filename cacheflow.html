@@ -1185,8 +1185,14 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.14.1';
+const APP_VERSION = '1.15.0';
 const CHANGELOG = [
+  { version: '1.15.0', items: [
+    'Calculation fixes: recurring items past their end date no longer inflate Dashboard, Recurring or Forecast totals, month-end schedules no longer skip short months, overdue unpaid items now show up in the Forecast and non-USD currencies now convert cleanly when editing amounts',
+    'More accurate Bitcoin and envelope math: fixed Bitcoin income totals on Transactions, Profitability sats conversion, Cash Runway fiat alignment, 100% envelope spend showing as over budget and Forecast double-counting with envelopes',
+    'Privacy and masked export upgrades: Privacy mode now blurs the Budgets card, Forecast chart, hover tooltips, import previews and payment toasts while keeping chart legends and edit buttons sharp. Masked JSON exports now also hide sync metadata and are rejected by Cache Import',
+    'Desktop and mobile layout polish: slimmer fixed header with automatic sticky offset tracking, horizontally scrollable Forecast table with a pinned Month column, cleaner Quick Add and inline edit forms, sharper active states and contrast, fluid Recurring columns and a separate Danger Zone in Settings'
+  ]},
   { version: '1.14.1', items: [
     'Fonts and charts are now built into the app, so opening it no longer contacts Google Fonts or an outside server. Everything looks and works the same'
   ]},
