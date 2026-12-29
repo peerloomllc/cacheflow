@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; manifest-src blob:; worker-src 'self'; connect-src https://api.coingecko.com https://api.coinbase.com https://api.frankfurter.dev wss: ws:; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cache Flow — Personal Cash Flow</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%230d0f0e'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-style='italic' fill='%23a8d08d'>CF</text></svg>">
@@ -1185,8 +1186,14 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.15.1';
 const CHANGELOG = [
+  { version: '1.15.1', items: [
+    'Marking a later bill as paid no longer hides an earlier one you have not paid yet',
+    'Bills due on the 29th, 30th or 31st return to their own day after a short month. If one of yours already moved to the 28th, set its date once more in the Recurring tab',
+    'Restoring a backup now also brings back skipped dates, changes to a single date and your own categories',
+    'Backups and imported files are checked before they are used'
+  ]},
   { version: '1.15.0', items: [
     'Calculation fixes: recurring items past their end date no longer inflate Dashboard, Recurring or Forecast totals, month-end schedules no longer skip short months, overdue unpaid items now show up in the Forecast and non-USD currencies now convert cleanly when editing amounts',
     'More accurate Bitcoin and envelope math: fixed Bitcoin income totals on Transactions, Profitability sats conversion, Cash Runway fiat alignment, 100% envelope spend showing as over budget and Forecast double-counting with envelopes',
@@ -1922,28 +1929,12 @@ async function submitUnlock() {
     setLockProgress('lock-progress', 'lock-progress-bar', 90, true);
     const plain = await decryptPayload(enc.iv, enc.ct, key);
     sessionKey = key;
-    appData = JSON.parse(plain);
-    // Ensure all fields exist (forward compatibility)
-    appData.balance = appData.balance ?? 0;
-    appData.btcBalance = appData.btcBalance ?? 0;
-    appData.recurring = appData.recurring || [];
-    appData.oneoffs = appData.oneoffs || [];
-    migrateOneoffUnits(appData.oneoffs);
-    migrateRecurringUnits(appData.recurring);
-    migrateOneoffEnvelopeIds(appData.oneoffs, appData.recurring);
-    appData.overrides = appData.overrides || [];
-    appData.history = appData.history || [];
-    appData.settings = appData.settings || { currency: 'USD' };
-    appData.settings.chartTypes = appData.settings.chartTypes || { income: 'pie', expense: 'pie', mtd: 'pie' };
-    if (appData.settings.historyRetentionDays == null) appData.settings.historyRetentionDays = 30;
-    appData.customCategories = appData.customCategories || { expense: [], income: [] };
-    appData.customCategories.expense = appData.customCategories.expense || [];
-    appData.customCategories.income = appData.customCategories.income || [];
+    appData = cleanPayload(JSON.parse(plain));
+    fillDefaults();
     appData.sync = appData.sync || defaultSyncState();
     if (appData.sync.enabled && appData.sync.encryptedNsec) {
       currentNsec = await decryptNsecFromStorage(appData.sync.encryptedNsec);
     }
-    appData.importedAt = appData.importedAt ?? null;
     if (appData.settings.theme === 'light' || appData.settings.theme === 'dark') theme = appData.settings.theme;
     applyTheme();
     if (appData.settings.currency && CURRENCIES[appData.settings.currency]) {
@@ -2106,6 +2097,40 @@ async function encryptAndSave() {
   }
 }
 
+// Fields that hold text people type. The page escapes these when it shows them.
+// Everything else is an id, number, date or fixed choice and needs no markup characters.
+// Add new free text fields here, or quotes and & disappear from them on the next unlock.
+const TEXT_FIELDS = new Set(['name', 'category', 'customCategories', 'sync']);
+function cleanPayload(v) {
+  if (typeof v === 'string') return v.replace(/[<>"'`&\\\r\n]/g, '');
+  if (Array.isArray(v)) return v.map(cleanPayload);
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).map(([k, val]) => [cleanPayload(k), TEXT_FIELDS.has(k) ? val : cleanPayload(val)]));
+  }
+  return v;
+}
+
+// Bring loaded appData (unlock, restored backup, synced copy) up to the current shape.
+function fillDefaults() {
+  appData.balance = appData.balance ?? 0;
+  appData.btcBalance = appData.btcBalance ?? 0;
+  appData.recurring = appData.recurring || [];
+  appData.oneoffs = appData.oneoffs || [];
+  migrateOneoffUnits(appData.oneoffs);
+  migrateRecurringUnits(appData.recurring);
+  migrateOneoffEnvelopeIds(appData.oneoffs, appData.recurring);
+  appData.overrides = appData.overrides || [];
+  migrateOverrideDates(appData.overrides, appData.recurring);
+  appData.history = appData.history || [];
+  appData.settings = appData.settings || { currency: 'USD' };
+  appData.settings.chartTypes = appData.settings.chartTypes || { income: 'pie', expense: 'pie', mtd: 'pie' };
+  if (appData.settings.historyRetentionDays == null) appData.settings.historyRetentionDays = 30;
+  appData.customCategories = appData.customCategories || { expense: [], income: [] };
+  appData.customCategories.expense = appData.customCategories.expense || [];
+  appData.customCategories.income = appData.customCategories.income || [];
+  appData.importedAt = appData.importedAt ?? null;
+}
+
 function pruneHistory() {
   const days = appData.settings && appData.settings.historyRetentionDays;
   if (days === 0) return; // 0 = keep everything
@@ -2220,6 +2245,8 @@ function normalizeToMonthly(amount, frequency) {
   }
 }
 
+const FREQUENCIES = ['weekly', 'biweekly', 'monthly', 'quarterly', 'semiannual', 'annual'];
+
 function freqLabel(f) {
   return f === 'semiannual' ? 'Semi-annual' : f.charAt(0).toUpperCase() + f.slice(1);
 }
@@ -2239,6 +2266,7 @@ function migrateRecurringUnits(recurring) {
     if (!r) continue;
     if (!r.unit) r.unit = (r.direction === 'btc-income') ? 'sats' : 'fiat';
     if (!r.kind) r.kind = 'fixed';
+    if (!FREQUENCIES.includes(r.frequency)) r.frequency = 'monthly'; // normalizeToMonthly counts them as monthly too
   }
 }
 
@@ -2273,12 +2301,13 @@ function forEachWindowedOneoff(fn) {
   }
 }
 
-function advanceDate(dateStr, frequency) {
+// dueDay is the day of the month to aim for when it differs from the day in dateStr
+function advanceDate(dateStr, frequency, dueDay) {
   const [y, m, day] = dateStr.split('-').map(Number);
   const addMonths = (n) => {
     const targetMonth = (m - 1) + n;
     const lastDay = new Date(y, targetMonth + 1, 0).getDate();
-    return new Date(y, targetMonth, Math.min(day, lastDay));
+    return new Date(y, targetMonth, Math.min(dueDay || day, lastDay));
   };
   let d;
   switch (frequency) {
@@ -2291,6 +2320,38 @@ function advanceDate(dateStr, frequency) {
     default: d = new Date(y, m - 1, day); break;
   }
   return toDateStr(d);
+}
+
+// The day of the month an item belongs on. A bill for the 31st that now sits on
+// 28 February keeps 31 in r.dueDay, so the next one lands on 31 March again.
+function dueDayOf(r) {
+  const [y, m, day] = r.nextDue.split('-').map(Number);
+  const isMonthEnd = day === new Date(y, m, 0).getDate();
+  return isMonthEnd && r.dueDay > day ? r.dueDay : day;
+}
+
+function moveToNextDate(r) {
+  r.dueDay = dueDayOf(r);
+  r.nextDue = advanceDate(r.nextDue, r.frequency, r.dueDay);
+}
+
+// A date typed by the person starts over with its own day
+function setNextDue(r, date) {
+  if (date === r.nextDue) return;
+  r.nextDue = date;
+  delete r.dueDay;
+}
+
+// Up to 1.15.0 a bill due on the 29th to 31st moved to the 28th after February.
+// Skips and single-date changes saved for those dates move to the corrected ones.
+function migrateOverrideDates(overrides, recurring) {
+  for (const o of overrides) {
+    const r = o && recurring.find(x => x && x.id === o.recurringId);
+    if (!r || !r.nextDue || !o.originalDate || r.frequency === 'weekly' || r.frequency === 'biweekly') continue;
+    const [y, m, day] = o.originalDate.split('-').map(Number);
+    const due = Math.min(dueDayOf(r), new Date(y, m, 0).getDate());
+    if (day >= 28 && day < due) o.originalDate = o.originalDate.slice(0, 8) + due;
+  }
 }
 
 function toDateStr(d) {
@@ -2327,7 +2388,7 @@ function getUpcomingTransactions(daysAhead) {
           category: ov && ov.category != null ? ov.category : r.category
         });
       }
-      due = advanceDate(due, r.frequency);
+      due = advanceDate(due, r.frequency, dueDayOf(r));
     }
   });
 
@@ -2938,7 +2999,7 @@ function mkChart(canvasId, legendId, labels, values, colors, type) {
   if (legendEl) {
     if (type === 'pie' && hasData) {
       legendEl.innerHTML = labels.map(function(l, i) {
-        return '<button type="button" class="legend-item" data-idx="' + i + '"><span class="legend-dot" style="background:' + colors[i] + '"></span>' + l + '</button>';
+        return '<button type="button" class="legend-item" data-idx="' + i + '"><span class="legend-dot" style="background:' + colors[i] + '"></span>' + escHtml(l) + '</button>';
       }).join('');
     } else {
       legendEl.innerHTML = '';
@@ -3603,7 +3664,7 @@ async function saveRecEdit(id) {
   if (nameEl) r.name = nameEl.value.trim();
   if (freqEl) r.frequency = freqEl.value;
   if (amtEl) r.amount = recIsSats(r) ? (parseInt(amtEl.value, 10) || 0) : fromDisplayFiat(parseFloat(amtEl.value) || 0);
-  if (dueEl) r.nextDue = dueEl.value;
+  if (dueEl) setNextDue(r, dueEl.value);
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
   const incLinkEl = document.getElementById('rec-inclink-' + id);
@@ -3638,7 +3699,7 @@ function setRecEditKind(id, kind) {
   const incLinkEl = document.getElementById('rec-inclink-' + id);
   if (nameEl) r.name = nameEl.value;
   if (freqEl) r.frequency = freqEl.value;
-  if (dueEl) r.nextDue = dueEl.value;
+  if (dueEl) setNextDue(r, dueEl.value);
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
   if (incLinkEl) r.incomeSourceId = incLinkEl.value || null;
@@ -3664,7 +3725,7 @@ function setRecEditUnit(id, unit) {
   const incLinkEl = document.getElementById('rec-inclink-' + id);
   if (nameEl) r.name = nameEl.value;
   if (freqEl) r.frequency = freqEl.value;
-  if (dueEl) r.nextDue = dueEl.value;
+  if (dueEl) setNextDue(r, dueEl.value);
   if (endEl) r.endDate = endEl.value || null;
   if (catEl) r.category = catEl.value || null;
   if (incLinkEl) r.incomeSourceId = incLinkEl.value || null;
@@ -4349,6 +4410,11 @@ function renderSummaryAndBalance() {
   if (currentTab === 'forecast') renderForecast();
 }
 
+// Dates that were paid or skipped ahead of time are marked skipped, so step over them
+function moveToOpenDate(r) {
+  while ((findOverride(r.id, r.nextDue) || {}).skipped) moveToNextDate(r);
+}
+
 async function skipTransaction(recurringId, oneoffId, btn, originalDate) {
   animateRowOut(btn, async () => {
     if (recurringId) {
@@ -4358,7 +4424,8 @@ async function skipTransaction(recurringId, oneoffId, btn, originalDate) {
         upsertOverride(r.id, originalDate, { skipped: true });
       } else {
         const skippedDate = originalDate || r.nextDue;
-        r.nextDue = advanceDate(r.nextDue, r.frequency);
+        moveToNextDate(r);
+        moveToOpenDate(r);
         removeOverride(r.id, skippedDate);
       }
     } else if (oneoffId) {
@@ -5308,19 +5375,9 @@ function appDataIsEmpty(d) {
 function applyRemoteSnapshot(remotePayload) {
   if (!remotePayload || typeof remotePayload !== 'object') return;
   const preservedSync = appData.sync;
-  Object.assign(appData, remotePayload);
+  Object.assign(appData, cleanPayload(remotePayload));
   appData.sync = preservedSync;
-  appData.recurring = appData.recurring || [];
-  appData.oneoffs = appData.oneoffs || [];
-  appData.overrides = appData.overrides || [];
-  appData.history = appData.history || [];
-  appData.settings = appData.settings || { currency: 'USD' };
-  appData.customCategories = appData.customCategories || { expense: [], income: [] };
-  appData.customCategories.expense = appData.customCategories.expense || [];
-  appData.customCategories.income = appData.customCategories.income || [];
-  migrateOneoffUnits(appData.oneoffs);
-  migrateRecurringUnits(appData.recurring);
-  migrateOneoffEnvelopeIds(appData.oneoffs, appData.recurring);
+  fillDefaults();
 }
 
 // Publish the current appData (minus the local sync config) to all configured
@@ -5702,7 +5759,7 @@ async function handleCacheImport(event) {
 
   try {
     const text = await file.text();
-    const json = JSON.parse(text);
+    const json = cleanPayload(JSON.parse(text));
 
     if (json && json._masked) {
       showToast('That file has masked amounts and cannot be imported', 'error');
@@ -5765,6 +5822,8 @@ async function confirmImport() {
       });
     }
   });
+
+  migrateRecurringUnits(appData.recurring);
 
   if (pendingImportBalance !== null) {
     appData.balance = pendingImportBalance;
@@ -5985,6 +6044,7 @@ function presentBackupPreview(json) {
     return;
   }
 
+  json = cleanPayload(json);
   pendingBackupData = json;
 
   const rCount = json.recurring.length;
@@ -6063,17 +6123,17 @@ async function confirmBackupImport() {
   if (!confirm('This will replace all current data with the backup. Continue?')) return;
 
   const d = pendingBackupData;
-  appData.balance = d.balance ?? 0;
-  appData.btcBalance = d.btcBalance ?? 0;
-  appData.recurring = d.recurring || [];
-  appData.oneoffs = d.oneoffs || [];
-  migrateOneoffUnits(appData.oneoffs);
-  migrateRecurringUnits(appData.recurring);
-  migrateOneoffEnvelopeIds(appData.oneoffs, appData.recurring);
-  appData.history = d.history || [];
-  appData.settings = d.settings || { currency: 'USD' };
-  appData.importedAt = d.importedAt ?? null;
+  appData.balance = d.balance;
+  appData.btcBalance = d.btcBalance;
+  appData.recurring = d.recurring;
+  appData.oneoffs = d.oneoffs;
+  appData.overrides = d.overrides;
+  appData.customCategories = d.customCategories;
+  appData.history = d.history;
+  appData.settings = d.settings;
+  appData.importedAt = d.importedAt;
   appData.savedAt = null;
+  fillDefaults();
   if (appData.settings.theme === 'light' || appData.settings.theme === 'dark') theme = appData.settings.theme;
   applyTheme();
   if (appData.settings.currency && CURRENCIES[appData.settings.currency]) {
@@ -6219,10 +6279,9 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
       recurringId: r.id,
       prevNextDue: r.nextDue
     };
-    while (r.nextDue <= origDate) {
-      r.nextDue = advanceDate(r.nextDue, r.frequency);
-    }
-    removeOverride(r.id, origDate);
+    // An earlier date that is still open stays on the list
+    upsertOverride(r.id, origDate, { skipped: true });
+    moveToOpenDate(r);
   } else if (oneoffId) {
     const o = appData.oneoffs.find(x => x.id === oneoffId);
     if (!o) return;
@@ -6321,8 +6380,13 @@ async function undoPaid(historyId, btn) {
   if (entry.recurringId) {
     const r = appData.recurring.find(x => x.id === entry.recurringId);
     const restoreDate = entry.dueDate || entry.prevNextDue;
+    if (r && restoreDate) removeOverride(r.id, restoreDate);
     if (r && restoreDate && (!r.nextDue || restoreDate < r.nextDue)) {
       r.nextDue = restoreDate;
+      // Later dates that were paid stay paid
+      appData.history.forEach(h => {
+        if (h.recurringId === r.id && h.dueDate > restoreDate) upsertOverride(r.id, h.dueDate, { skipped: true });
+      });
     }
   }
 
