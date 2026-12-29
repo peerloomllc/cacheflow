@@ -1211,8 +1211,16 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.15.1';
+const APP_VERSION = '1.16.0';
 const CHANGELOG = [
+  { version: '1.16.0', items: [
+    'Sync keeps working after you change your password. If your sync key was locked away by an earlier change, Cache Flow asks for it again',
+    'A new device joins sync only after it has found your data. The examples of the tour are never saved or sent',
+    'If something could not be saved or synced, a note stays on the screen and Cache Flow tries again later. A long history syncs too',
+    'Tabs and devices show each other\'s changes sooner. If two of them were both changed, Cache Flow asks which version to keep',
+    'You can turn sync off on all your devices at once and have the encrypted copy removed',
+    'New sync setups use two different relays. Existing setups keep their own list'
+  ]},
   { version: '1.15.1', items: [
     'Marking a later bill as paid no longer hides an earlier one you have not paid yet',
     'Bills due on the 29th, 30th or 31st return to their own day after a short month. If one of yours already moved to the 28th, set its date once more in the Recurring tab',
