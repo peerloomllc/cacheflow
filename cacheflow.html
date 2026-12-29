@@ -1186,8 +1186,14 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.15.1';
 const CHANGELOG = [
+  { version: '1.15.1', items: [
+    'Marking a later bill as paid no longer hides an earlier one you have not paid yet',
+    'Bills due on the 29th, 30th or 31st return to their own day after a short month. If one of yours already moved to the 28th, set its date once more in the Recurring tab',
+    'Restoring a backup now also brings back skipped dates, changes to a single date and your own categories',
+    'Backups and imported files are checked before they are used'
+  ]},
   { version: '1.15.0', items: [
     'Calculation fixes: recurring items past their end date no longer inflate Dashboard, Recurring or Forecast totals, month-end schedules no longer skip short months, overdue unpaid items now show up in the Forecast and non-USD currencies now convert cleanly when editing amounts',
     'More accurate Bitcoin and envelope math: fixed Bitcoin income totals on Transactions, Profitability sats conversion, Cash Runway fiat alignment, 100% envelope spend showing as over budget and Forecast double-counting with envelopes',
