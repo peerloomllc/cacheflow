@@ -51,8 +51,9 @@ All data stays on your device. The only network requests are:
 
 ### Data storage
 
-- `cacheflow-v1-enc` in localStorage: AES-256-GCM ciphertext of your data
-- `cacheflow-v1-meta` in localStorage: PBKDF2 salt (not secret)
+- `cacheflow-v1-enc` in localStorage: AES-256-GCM ciphertext of your data and the PBKDF2 salt (not secret)
+- `cacheflow-v1-meta` in localStorage: the salt of data last saved before 1.16
+- `cacheflow-v1-unsaved` in localStorage: AES-256-GCM ciphertext of a change from a tab that locked itself while another tab had a newer version. Removed once you choose which version to keep
 
 The password is never stored. The derived `CryptoKey` is held in memory only and cleared on lock or idle timeout.
 
