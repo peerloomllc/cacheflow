@@ -81,4 +81,4 @@ Everything lives in one file (`cacheflow.html`):
 
 ## License
 
-Copyright PeerLoom LLC. All rights reserved.
+[MIT](LICENSE) - Copyright (c) 2026 PeerLoom LLC
