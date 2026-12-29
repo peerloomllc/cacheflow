@@ -368,6 +368,15 @@
   .sync-relay-url{flex:1;word-break:break-all;overflow:hidden}
   .sync-relay-rm{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:14px;width:24px;height:24px;border-radius:3px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
   .sync-relay-rm:hover{color:var(--red);border-color:var(--red)}
+  .sync-problem{font-family:var(--mono);font-size:14px;color:var(--red);line-height:1.5;margin-bottom:10px}
+  .sync-problem:empty{display:none}
+  .sync-note{position:absolute;left:0;right:0;bottom:100%;background:var(--surface2);border:none;border-top:1px solid var(--red-dim);color:var(--red);font-family:var(--mono);font-size:14px;padding:6px 12px;cursor:pointer}
+  .sync-note.hidden{display:none}
+  #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+  #version-modal.hidden{display:none}
+  #version-text{color:var(--text-muted)}
+  #version-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .version-box{border:1px solid var(--border-light);border-radius:6px;padding:12px;font-family:var(--mono);font-size:14px;line-height:1.6;color:var(--text-muted)}
   .cc-group-label{font-family:var(--mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin:8px 0 4px}
   .cc-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border-light);border-radius:4px;margin-bottom:4px;background:var(--surface2)}
   .cc-name{flex:1;font-family:var(--mono);font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -982,6 +991,21 @@
       <button class="settings-btn" onclick="closeSyncSetup()" style="flex:1">Cancel</button>
       <button class="settings-btn" id="sync-setup-finish-btn" onclick="syncSetupFinish()" disabled style="flex:1">Enable sync</button>
     </div>
+    <div class="sync-problem" id="sync-setup-error" style="margin:12px 0 0"></div>
+  </div>
+</div>
+
+<!-- ══ TWO VERSIONS: other device or other tab ══ -->
+<div id="version-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="version-title">
+  <div class="sync-setup-card">
+    <div class="settings-title" id="version-title"></div>
+    <div class="settings-help" id="version-text"></div>
+    <div id="version-boxes"></div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="settings-btn" id="version-other" onclick="pickVersion('other')" style="flex:1"></button>
+      <button class="settings-btn" id="version-mine" onclick="pickVersion('mine')" style="flex:1"></button>
+    </div>
+    <button class="settings-btn" onclick="pickVersion(null)">Decide later</button>
   </div>
 </div>
 
@@ -1028,6 +1052,7 @@
 
 <!-- ══ SAVE BAR (bottom menu) ══ -->
 <div class="save-bar" style="display:none">
+  <button class="sync-note hidden" id="syncNote" onclick="openSyncNote()"></button>
   <div class="save-hint">All data saved locally - <span>never leaves this device</span></div>
   <div class="btn-group">
     <button class="bar-btn bar-btn-privacy" id="privacyBtn" onclick="togglePrivacy()" title="Toggle privacy mode" aria-label="Toggle privacy mode">&#128065; <span class="privacy-label">Privacy</span></button>
@@ -1315,11 +1340,13 @@ const CHANGELOG = [
 ];
 
 const STORAGE_ENC  = 'cacheflow-v1-enc';
-const STORAGE_META = 'cacheflow-v1-meta';
+const STORAGE_META = 'cacheflow-v1-meta';       // salt of data last saved before 1.16, now part of STORAGE_ENC
+const STORAGE_UNSAVED = 'cacheflow-v1-unsaved'; // encrypted change of a tab that locked itself while another tab had a newer version
 const PBKDF2_ITERS = 310000;
 const IDLE_TIMEOUT = 15 * 60 * 1000;
 
 let sessionKey    = null;
+let sessionSalt   = null;
 let currentNsec   = null;  // Uint8Array(32) when sync is enabled and unlocked; cleared on lock
 let idleTimer     = null;
 let isLocked      = true;
@@ -1353,19 +1380,31 @@ const SYNC_EVENT_DTAG = 'cacheflow';
 const DEFAULT_SYNC_RELAYS = [
   'wss://relay.damus.io',
   'wss://nos.lol',
-  'wss://relay.nostr.band',
-  'wss://nostr.wine'
+  'wss://relay.primal.net',
+  'wss://offchain.pub'
 ];
+const SYNC_WAIT_MS   = 10000;        // how long a relay gets to answer
+const SYNC_GRACE_MS  = 2000;         // how long to wait for the others when that is enough
+const SYNC_PACK_FROM = 40960;        // bytes; longer texts make events over 64 KB, which many relays refuse
+const SYNC_MAX_TEXT  = 65535;        // bytes; NIP-44 cannot encrypt more
 function defaultSyncState() {
   return {
     enabled: false,
-    encryptedNsec: null,
+    encryptedNsec: null,           // { iv, ct } AES-GCM under sessionKey
     npub: null,
     relays: DEFAULT_SYNC_RELAYS.slice(),
-    lastSyncedEventId: null,
-    lastSyncedAt: null
+    lastSyncedEventId: null,       // newest copy on the relays that this device knows
+    lastSyncedEventTime: 0,        // created_at of that copy
+    lastSyncedAt: null,
+    unsent: []                     // savedAt of every save that no relay confirmed yet
   };
 }
+let syncProblem = '';              // why the last sync did not finish, '' when all is well
+let syncMissed  = [];              // relays that did not take the last copy
+let _syncTurn   = Promise.resolve(); // sync rounds run one after another
+let _syncNewest = null;            // the round queued last; older ones that did not start are skipped
+let _syncBusy   = 0;
+let _syncLater  = null;            // copy the person chose to decide about later
 
 let appData = {
   balance: 0,
@@ -1732,24 +1771,21 @@ function nostrDecryptForSelf(secretKey, ciphertext) {
   return NostrTools.nip44.decrypt(ciphertext, convKey);
 }
 
-// Build and sign a kind-30078 replaceable event whose content is the
-// NIP-44-encrypted appData JSON string.
-function buildSyncEvent(secretKey, plaintextJson) {
+// An empty text makes the empty copy that says "sync was turned off"
+function buildSyncEvent(secretKey, text, createdAt) {
   const event = {
     kind: SYNC_EVENT_KIND,
-    created_at: Math.floor(Date.now() / 1000),
+    created_at: createdAt,
     tags: [
       ['d', SYNC_EVENT_DTAG],
       ['client', 'cacheflow', APP_VERSION],
       ['alt', 'Cache Flow encrypted state']
     ],
-    content: nostrEncryptForSelf(secretKey, plaintextJson)
+    content: text ? nostrEncryptForSelf(secretKey, text) : ''
   };
   return NostrTools.finalizeEvent(event, secretKey);
 }
 
-// Verify signature and decrypt a received sync event back to appData JSON.
-// Returns null on any failure (malformed, wrong kind, bad sig, decrypt fail).
 function parseSyncEvent(secretKey, event) {
   if (!event || event.kind !== SYNC_EVENT_KIND) return null;
   if (!NostrTools.verifyEvent(event)) return null;
@@ -1758,32 +1794,109 @@ function parseSyncEvent(secretKey, event) {
   } catch { return null; }
 }
 
-// One pool per page; lazily created. SimplePool handles WebSocket lifecycle,
-// per-relay queues, and reconnects.
+// Small ledgers travel as plain JSON, which older versions can read too. Larger ones are packed.
+async function packForSync(text) {
+  if (new Blob([text]).size <= SYNC_PACK_FROM) return text;
+  const packed = await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const out = 'gz:' + buf2b64(packed);
+  if (out.length > SYNC_MAX_TEXT) throw new Error('There is too much data to sync. A shorter history in Settings makes it smaller.');
+  return out;
+}
+
+async function unpackFromSync(text) {
+  if (!text.startsWith('gz:')) return text;
+  return new Response(new Blob([b642buf(text.slice(3))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+
+// The ledger inside a synced copy, or null when it cannot be read
+async function readSyncEvent(secretKey, event) {
+  try {
+    const p = JSON.parse(await unpackFromSync(parseSyncEvent(secretKey, event)));
+    return p && typeof p === 'object' ? p : null;
+  } catch { return null; }
+}
+
 let _syncPool = null;
+const _relayDown = new Set(); // relays that did not answer the last time
 function getSyncPool() {
   if (!_syncPool) _syncPool = new NostrTools.SimplePool();
   return _syncPool;
 }
 
-// Publish a signed event to multiple relays. Resolves after every relay has
-// either accepted or failed; never throws. Returns:
-//   { ok: number, total: number, results: [{relay, ok: bool, error?: string}] }
-async function publishSyncEvent(relays, event) {
-  const pool = getSyncPool();
-  const promises = pool.publish(relays, event);
-  const results = await Promise.all(
-    promises.map((p, i) =>
-      p.then(() => ({ relay: relays[i], ok: true }))
-       .catch(err => ({ relay: relays[i], ok: false, error: String(err && err.message || err) }))
-    )
-  );
-  return { ok: results.filter(r => r.ok).length, total: relays.length, results };
+function relayNames(urls) { return urls.map(u => u.replace(/^wss?:\/\//, '')).join(', '); }
+
+async function sendToRelay(url, event) {
+  try {
+    const relay = await getSyncPool().ensureRelay(url, { connectionTimeout: SYNC_WAIT_MS });
+    relay.publishTimeout = SYNC_WAIT_MS;
+    await relay.publish(event);
+    return { url, ok: true };
+  } catch (err) {
+    return { url, ok: false, error: String(err && err.message || err) };
+  }
 }
 
-// Encrypt the sync nsec for at-rest storage, using the active session AES key
-// (derived from the app password). Stores as {iv, ct} alongside the existing
-// appData blob's encryption format.
+async function publishSyncEvent(relays, event) {
+  const results = await Promise.all(relays.map(url => sendToRelay(url, event)));
+  const missed = results.filter(r => !r.ok);
+  return { ok: results.length - missed.length, total: relays.length, missed: missed.map(r => r.url), results };
+}
+
+// Ask one relay for its newest copy. ok is false when it did not finish answering,
+// which is something else than "nothing stored".
+async function askRelay(url, filter) {
+  let sub, timer, late = false;
+  const answer = await new Promise(resolve => {
+    let event = null;
+    const done = ok => resolve({ url, ok: ok || !!event, event });
+    timer = setTimeout(() => { late = true; done(false); }, SYNC_WAIT_MS);
+    getSyncPool().ensureRelay(url, { connectionTimeout: SYNC_WAIT_MS }).then(relay => {
+      sub = relay.subscribe([filter], {
+        onevent: e => { if (!event || e.created_at > event.created_at) event = e; },
+        oneose: () => done(true),
+        onclose: () => done(false),
+        eoseTimeout: SYNC_WAIT_MS * 2
+      });
+    }).catch(() => done(false));
+  });
+  clearTimeout(timer);
+  if (sub) sub.close();
+  if (late) getSyncPool().close([url]); // start with a fresh connection next time
+  if (answer.ok) _relayDown.delete(url); else _relayDown.add(url);
+  return answer;
+}
+
+// Newest copy over all relays, plus who did not answer. Without a copy it always waits for every relay. With one:
+//   'quick'  a short while, enough when nothing will be sent
+//   'send'   until every relay answered, except those that were down the last time
+//   'all'    until every relay answered or ran out of time
+async function fetchLatestSyncEvent(relays, pubkeyHex, wait) {
+  const filter = {
+    kinds: [SYNC_EVENT_KIND],
+    authors: [pubkeyHex],
+    '#d': [SYNC_EVENT_DTAG],
+    limit: 1
+  };
+  const answers = [], down = new Set(_relayDown);
+  let graceOver = false;
+  await new Promise(resolve => {
+    const check = () => {
+      const open = relays.filter(url => !answers.some(a => a.url === url));
+      const enough = graceOver && answers.some(a => a.event) && wait !== 'all'
+        && (wait === 'quick' || open.every(url => down.has(url)));
+      if (!open.length || enough) resolve();
+    };
+    relays.forEach(url => askRelay(url, filter).then(a => { answers.push(a); check(); }));
+    setTimeout(() => { graceOver = true; check(); }, SYNC_GRACE_MS);
+    check();
+  });
+  return {
+    event: answers.reduce((newest, a) => a.event && (!newest || a.event.created_at > newest.created_at) ? a.event : newest, null),
+    answers: answers.slice(),
+    silent: relays.filter(url => !answers.some(a => a.url === url && a.ok))
+  };
+}
+
 async function encryptNsecForStorage(secretKey) {
   if (!sessionKey) throw new Error('Cannot encrypt nsec: no session key');
   return await encryptPayload(nsecEncode(secretKey), sessionKey);
@@ -1795,22 +1908,6 @@ async function decryptNsecFromStorage(encrypted) {
     const nsecStr = await decryptPayload(encrypted.iv, encrypted.ct, sessionKey);
     return nsecDecode(nsecStr);
   } catch { return null; }
-}
-
-// Fetch the latest sync event for a pubkey across all relays. Returns the
-// event with the highest created_at, or null if none found.
-async function fetchLatestSyncEvent(relays, pubkeyHex) {
-  const pool = getSyncPool();
-  const filter = {
-    kinds: [SYNC_EVENT_KIND],
-    authors: [pubkeyHex],
-    '#d': [SYNC_EVENT_DTAG],
-    limit: 1
-  };
-  const events = await pool.querySync(relays, filter);
-  if (!events || events.length === 0) return null;
-  return events.reduce((newest, ev) =>
-    !newest || ev.created_at > newest.created_at ? ev : newest, null);
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1912,6 +2009,11 @@ function setLockBtn(disabled, label) {
   btn.textContent = label || 'Unlock';
 }
 
+function storedSalt() {
+  const enc = JSON.parse(localStorage.getItem(STORAGE_ENC) || '{}');
+  return enc.salt || JSON.parse(localStorage.getItem(STORAGE_META) || '{}').salt;
+}
+
 // ── UNLOCK ────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
@@ -1922,30 +2024,17 @@ async function submitUnlock() {
   setLockProgress('lock-progress', 'lock-progress-bar', 60, true);
 
   try {
-    const meta = JSON.parse(localStorage.getItem(STORAGE_META) || '{}');
-    const enc = JSON.parse(localStorage.getItem(STORAGE_ENC) || '{}');
-    const salt = b642buf(meta.salt);
-    const key = await deriveKey(pw, salt);
+    const raw = storedRaw();
+    const enc = JSON.parse(raw || '{}');
+    const salt = storedSalt();
+    const key = await deriveKey(pw, b642buf(salt));
     setLockProgress('lock-progress', 'lock-progress-bar', 90, true);
     const plain = await decryptPayload(enc.iv, enc.ct, key);
     sessionKey = key;
-    appData = cleanPayload(JSON.parse(plain));
-    fillDefaults();
-    appData.sync = appData.sync || defaultSyncState();
-    if (appData.sync.enabled && appData.sync.encryptedNsec) {
-      currentNsec = await decryptNsecFromStorage(appData.sync.encryptedNsec);
-    }
-    if (appData.settings.theme === 'light' || appData.settings.theme === 'dark') theme = appData.settings.theme;
-    applyTheme();
-    if (appData.settings.currency && CURRENCIES[appData.settings.currency]) {
-      document.getElementById('btcPairLabel').textContent = 'BTC / ' + appData.settings.currency;
-    }
-    if (appData.settings.displayUnit === 'sats' || appData.settings.displayUnit === 'fiat') {
-      displayUnit = appData.settings.displayUnit;
-    }
-    restoreHorizonsFromSettings();
-    refreshDisplayUnitToggle();
-    applyPrivacyMode();
+    sessionSalt = salt;
+    _storedRaw = raw;
+    applyLoadedPayload(JSON.parse(plain));
+    await loadSyncKey();
     setLockProgress('lock-progress', 'lock-progress-bar', 100, true);
     setTimeout(async () => {
       setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
@@ -1957,9 +2046,8 @@ async function submitUnlock() {
       renderAll();
       checkDonateReminder();
       checkWhatsNew();
-      // Auto-pull from relays in the background; silent on no-op.
-      // pullSyncSnapshot itself will renderAll() if it applies a remote snapshot.
-      pullSyncSnapshot({ silent: true }).catch(() => {});
+      offerUnsaved(appData.savedAt).catch(err => console.warn('Unsaved changes could not be opened:', err))
+        .then(() => { if (appData.sync.enabled && !isLocked) syncNow(); });
     }, 200);
   } catch (e) {
     setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
@@ -1974,14 +2062,13 @@ async function submitUnlock() {
 
 // ── FORGOT PASSWORD ───────────────────────────────────────────────────────
 function forgotPassword() {
-  if (!confirm('Forgot your password?\n\nYour data is encrypted and CANNOT be recovered without it. Resetting will permanently delete everything and start fresh.')) return;
+  if (!confirm('Forgot your password?\n\nYour data is encrypted and CANNOT be recovered without it. Resetting will permanently delete everything on this device and start fresh.\n\nIf you use sync, an encrypted copy stays on the relays. To remove it, set up sync again with your sync key and turn it off on all devices.')) return;
   if (!confirm('Really reset? This cannot be undone.')) return;
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
-  sessionKey = null;
-  if (currentNsec) currentNsec.fill(0);
-  currentNsec = null;
-  appData = { balance: 0, btcBalance: 0, recurring: [], oneoffs: [], overrides: [], history: [], settings: { currency: 'USD' }, customCategories: { expense: [], income: [] }, importedAt: null, savedAt: null, sync: defaultSyncState() };
+  localStorage.removeItem(STORAGE_UNSAVED);
+  forgetSession();
+  _storedRaw = null;
   theme = 'dark';
   applyTheme();
   isFirstRun = true;
@@ -2010,11 +2097,29 @@ async function submitSetPassword() {
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 50, true);
   const salt = crypto.getRandomValues(new Uint8Array(32));
   const key = await deriveKey(pw, salt);
+  if (isChangingPw && storedRaw() !== _storedRaw) {
+    setLockProgress('lock-set-progress', 'lock-set-progress-bar', 0, false);
+    errEl.textContent = 'Cache Flow was saved in another tab. Press Cancel, then Save to choose which version to keep. After that you can change the password.';
+    return;
+  }
+  const prevKey = sessionKey, prevSalt = sessionSalt, prevNsec = appData.sync.encryptedNsec;
   sessionKey = key;
+  sessionSalt = buf2b64(salt);
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 80, true);
 
-  localStorage.setItem(STORAGE_META, JSON.stringify({ salt: buf2b64(salt) }));
-  await encryptAndSave();
+  try {
+    if (currentNsec) appData.sync.encryptedNsec = await encryptNsecForStorage(currentNsec);
+    await encryptAndSave();
+  } catch (e) {
+    sessionKey = prevKey;
+    sessionSalt = prevSalt;
+    appData.sync.encryptedNsec = prevNsec;
+    setLockProgress('lock-set-progress', 'lock-set-progress-bar', 0, false);
+    errEl.textContent = prevKey
+      ? 'Could not save with the new password. Your old password still works.'
+      : 'Could not save. The password was not set.';
+    return;
+  }
 
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 100, true);
   setTimeout(() => {
@@ -2049,19 +2154,50 @@ document.addEventListener('keydown', function(e) {
 
 // ── LOCK / IDLE ───────────────────────────────────────────────────────────
 function lockApp() {
-  sessionKey = null;
-  if (currentNsec) currentNsec.fill(0);
-  currentNsec = null;
+  if (saveFailed && !confirm('Your last change could not be saved. Lock anyway? It will be lost.')) return;
   isLocked = true;
   clearIdleTimer();
-  appData = { balance: 0, btcBalance: 0, recurring: [], oneoffs: [], overrides: [], history: [], settings: { currency: 'USD' }, customCategories: { expense: [], income: [] }, importedAt: null, savedAt: null, sync: defaultSyncState() };
+  forgetSession();
   showLockScreen('unlock');
+}
+
+// Clear everything in memory that belongs to the data that was open
+function forgetSession() {
+  if (tourIndex >= 0) endTour();
+  sessionKey = null;
+  sessionSalt = null;
+  if (currentNsec) currentNsec.fill(0);
+  currentNsec = null;
+  appData = { balance: 0, btcBalance: 0, recurring: [], oneoffs: [], overrides: [], history: [], settings: { currency: 'USD' }, customCategories: { expense: [], income: [] }, importedAt: null, savedAt: null, sync: defaultSyncState() };
+  hasUnsavedChanges = false;
+  saveFailed = false;
+  syncProblem = '';
+  syncMissed = [];
+  _syncLater = null;
+  closeSyncConfig();
+  closeSyncSetup();
+  pickVersion(null);
+  showSyncStatus();
 }
 
 function resetIdleTimer() {
   clearIdleTimer();
-  idleTimer = setTimeout(() => {
-    if (!isLocked) lockApp();
+  idleTimer = setTimeout(async () => {
+    if (isLocked) return;
+    if (hasUnsavedChanges) {
+      try {
+        await encryptAndSave({ ask: false }).catch(e => {
+          if (!e.otherTab) throw e;
+          return keepUnsavedForLater();
+        });
+      } catch (e) {
+        console.warn('Save before lock failed', e);
+        showToast('Could not save, so the app was not locked', 'error');
+        resetIdleTimer();
+        return;
+      }
+    }
+    lockApp();
   }, IDLE_TIMEOUT);
 }
 
@@ -2077,24 +2213,183 @@ function clearIdleTimer() {
 // ── ENCRYPT & SAVE ───────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-// Set during pushSyncSnapshot's own persistence step so that the auto-push
-// hook in encryptAndSave doesn't re-trigger the publish (and recurse).
-let _suppressAutoPush = false;
+// Everything that is saved and synced, apart from this device's own sync settings
+function ledgerPayload() {
+  const { sync, ...ledger } = appData;
+  if (tourDemoData) Object.assign(ledger, withoutExamples()); // the examples of the tour are never stored or sent
+  return { ...ledger, savedAt: new Date().toISOString() };
+}
 
-async function encryptAndSave() {
+// What this tab last read from or wrote to storage. Anything else there came from another tab.
+let _storedRaw = null;
+function storedRaw() { return localStorage.getItem(STORAGE_ENC); }
+
+let hasUnsavedChanges = false; // a save is running or did not work
+let saveFailed        = false;
+let _newestSave       = null;
+
+// send: false  do not sync afterwards       ask: false  never open a window, just fail
+// setup: true  sync was just set up in this tab
+// The other options go to syncNow.
+async function encryptAndSave(opts = {}) {
+  if (!sessionKey) return; // nothing in memory to save
   pruneHistory();
   pruneOverrides();
-  appData.savedAt = new Date().toISOString();
-  const payload = JSON.stringify(appData);
-  if (sessionKey) {
+  const ledger = _newestSave = ledgerPayload();
+  appData.savedAt = ledger.savedAt;
+  const send = opts.send !== false && appData.sync.enabled;
+  if (send) appData.sync.unsent = [...appData.sync.unsent, ledger.savedAt].slice(-20);
+  const copy = send ? syncCopy(ledger) : null;
+  const payload = JSON.stringify({ ...ledger, sync: appData.sync });
+  const salt = sessionSalt;
+  hasUnsavedChanges = true;
+  try {
     const { iv, ct } = await encryptPayload(payload, sessionKey);
-    localStorage.setItem(STORAGE_ENC, JSON.stringify({ iv, ct }));
+    if (ledger !== _newestSave) return; // a later save holds this change too
+    if (storedRaw() !== _storedRaw && await keepOverOtherTab(opts)) return encryptAndSave(opts);
+    // Salt and ciphertext share one key, so they always belong to the same password
+    const stored = JSON.stringify({ iv, ct, salt });
+    localStorage.setItem(STORAGE_ENC, stored);
+    _storedRaw = stored;
+    // Versions before 1.16 offer to clear everything when this key is missing
+    if (!localStorage.getItem(STORAGE_META)) localStorage.setItem(STORAGE_META, JSON.stringify({ salt }));
+  } catch (e) {
+    if (e.settled || isLocked) throw e;
+    saveFailed = true;
+    showSyncStatus();
+    renderAll();
+    showToast(e.otherTab ? 'Not saved. Another tab has a newer version' : 'Could not save. Your change is not stored yet', 'error');
+    throw e;
   }
-  // Auto-publish to relays when sync is enabled. Fire-and-forget so user-driven
-  // saves stay snappy; errors land in the console (Force Push surfaces real toasts).
-  if (!_suppressAutoPush && appData.sync && appData.sync.enabled && currentNsec) {
-    pushSyncSnapshot().catch(err => console.warn('auto-sync push failed:', err));
+  clearUnsaved();
+  if (send) {
+    syncNow({ ...opts, copy }).then(r => { if (r.text && opts.first) showToast(r.text, r.ok ? 'success' : 'error'); });
   }
+}
+
+function clearUnsaved() {
+  hasUnsavedChanges = false;
+  if (saveFailed) { saveFailed = false; showSyncStatus(); }
+}
+
+// Another tab stored something this tab never saw. Resolves to true when the person keeps
+// this tab's version. Throws when nothing may be written.
+async function keepOverOtherTab(opts) {
+  const stop = settled => Object.assign(new Error('Another tab has a newer version'), { otherTab: true, settled });
+  if (opts.ask === false) throw stop(false);
+  const raw = storedRaw();
+  const enc = JSON.parse(localStorage.getItem(STORAGE_ENC) || 'null');
+  if (!enc || !sessionKey || storedSalt() !== sessionSalt) {
+    if (confirm('The password was changed or Cache Flow was reset in another tab, so this tab can no longer save.\n\nOK reloads this page. Your last change here is lost.\nCancel lets you export a backup first.')) {
+      location.reload();
+    }
+    throw stop(false);
+  }
+  const other = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
+  saveFailed = true;
+  const pick = await askVersion('Two versions', 'Cache Flow was also changed in another tab. Which version do you want to keep? The other one is replaced.', 'Other tab', other, 'This tab');
+  if (pick === 'other') { clearUnsaved(); await refreshFromStorage(); throw stop(true); }
+  if (pick !== 'mine' || isLocked) throw stop(false);
+  _storedRaw = raw;
+  if (opts.setup) return true;
+  // The other tab may have synced since: go on from what it knows
+  const unsent = appData.sync.unsent;
+  appData.sync = readSyncState(other);
+  appData.sync.unsent = [...new Set([...appData.sync.unsent, ...unsent])];
+  await loadSyncKey();
+  return true;
+}
+
+// This tab locks itself while another tab has a newer version: keep these changes, encrypted, and ask after unlocking
+async function keepUnsavedForLater() {
+  const payload = JSON.stringify(ledgerPayload()), salt = sessionSalt;
+  localStorage.setItem(STORAGE_UNSAVED, JSON.stringify({ ...await encryptPayload(payload, sessionKey), salt }));
+  clearUnsaved();
+}
+
+async function offerUnsaved(savedAt) {
+  const enc = JSON.parse(localStorage.getItem(STORAGE_UNSAVED) || 'null');
+  if (!enc) return;
+  if (enc.salt !== sessionSalt) {
+    localStorage.removeItem(STORAGE_UNSAVED);
+    showToast('A change from before the password change could not be kept', 'error');
+    return;
+  }
+  const other = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
+  const pick = await askVersion('Two versions', 'Cache Flow locked itself while one tab had a change that was not saved and another tab had saved a newer version. Which version do you want to keep?', 'Not saved', other, 'Saved', savedAt);
+  if (!pick || isLocked) return;
+  localStorage.removeItem(STORAGE_UNSAVED);
+  if (pick === 'other') {
+    applyRemoteSnapshot(other);
+    await showLedger();
+    await encryptAndSave();
+  }
+}
+
+// Show what another tab saved
+async function refreshFromStorage() {
+  const raw = localStorage.getItem(STORAGE_ENC);
+  const enc = JSON.parse(raw || 'null');
+  if (!enc || !sessionKey || storedSalt() !== sessionSalt) { location.reload(); return; }
+  const p = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
+  if (isLocked || hasUnsavedChanges || localStorage.getItem(STORAGE_ENC) !== raw) return;
+  _storedRaw = raw;
+  applyLoadedPayload(p);
+  await loadSyncKey();
+  await showLedger();
+  showSyncStatus();
+}
+
+window.addEventListener('storage', e => {
+  if (e.key !== null && e.key !== STORAGE_ENC) return;
+  if (isLocked || hasUnsavedChanges || storedRaw() === _storedRaw) return;
+  refreshFromStorage().catch(err => console.warn('Refresh from another tab failed:', err));
+});
+
+// Look for a newer copy when the person comes back to this tab, but not over a form they are filling in
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || isLocked || !appData.sync.enabled) return;
+  if ([...document.querySelectorAll('#app input:not(#tx-search)')].some(el => el.offsetParent)) return;
+  syncNow();
+});
+
+async function showLedger() {
+  if (fxRateFor !== appData.settings.currency) {
+    await fetchFxRate();
+    fetchBtcPrice(false);
+  }
+  renderAll();
+}
+
+// ── SAVED COPIES FOR SYNC ───────────────────────────────────────────────────
+function syncCopy(ledger) { return { text: JSON.stringify(ledger), savedAt: ledger.savedAt, empty: syncIsEmpty(ledger) }; }
+
+// The ledger as it is stored on this device, without changes that are not saved yet
+async function savedCopy() {
+  const enc = JSON.parse(localStorage.getItem(STORAGE_ENC));
+  const { unsent } = appData.sync;
+  const { sync, ...ledger } = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
+  return syncCopy({ ...ledger, savedAt: unsent[unsent.length - 1] || ledger.savedAt });
+}
+
+// Store only the sync settings. Changes the person did not save yet stay unsaved.
+async function saveSyncState() {
+  const key = sessionKey, salt = sessionSalt, sync = appData.sync;
+  for (let i = 0; i < 5; i++) {
+    const raw = localStorage.getItem(STORAGE_ENC);
+    if (!key || !raw || storedSalt() !== salt) return;
+    const enc = JSON.parse(raw);
+    const ledger = JSON.parse(await decryptPayload(enc.iv, enc.ct, key));
+    const next = JSON.stringify({ ...await encryptPayload(JSON.stringify({ ...ledger, sync }), key), salt });
+    if (localStorage.getItem(STORAGE_ENC) !== raw) continue; // saved meanwhile, start from that
+    localStorage.setItem(STORAGE_ENC, next);
+    if (_storedRaw === raw) _storedRaw = next;
+    return;
+  }
+}
+
+async function loadSyncKey() {
+  currentNsec = appData.sync.enabled ? await decryptNsecFromStorage(appData.sync.encryptedNsec) : null;
 }
 
 // Fields that hold text people type. The page escapes these when it shows them.
@@ -2108,6 +2403,32 @@ function cleanPayload(v) {
     return Object.fromEntries(Object.entries(v).map(([k, val]) => [cleanPayload(k), TEXT_FIELDS.has(k) ? val : cleanPayload(val)]));
   }
   return v;
+}
+
+// Take over data read from storage: at unlock, or after another tab saved
+function applyLoadedPayload(p) {
+  if (tourDemoData) endTour();
+  appData = cleanPayload(p);
+  appData.sync = readSyncState(p);
+  fillDefaults();
+  applySettings();
+}
+
+function readSyncState(p) {
+  const sync = Object.assign(defaultSyncState(), p.sync);
+  if (p.sync && !Array.isArray(p.sync.unsent)) sync.unsent = p.savedAt ? [p.savedAt] : []; // before 1.16 nobody knew
+  return sync;
+}
+
+function applySettings() {
+  const s = appData.settings;
+  if (s.theme === 'light' || s.theme === 'dark') theme = s.theme;
+  applyTheme();
+  if (s.currency && CURRENCIES[s.currency]) document.getElementById('btcPairLabel').textContent = 'BTC / ' + s.currency;
+  if (s.displayUnit === 'sats' || s.displayUnit === 'fiat') displayUnit = s.displayUnit;
+  restoreHorizonsFromSettings();
+  refreshDisplayUnitToggle();
+  applyPrivacyMode();
 }
 
 // Bring loaded appData (unlock, restored backup, synced copy) up to the current shape.
@@ -2211,8 +2532,9 @@ function fmtMoney(n) {
   return fmtFiat(n);
 }
 
+let fxRateFor = 'USD';
 async function fetchFxRate() {
-  const cur = appData.settings.currency || 'USD';
+  const cur = fxRateFor = appData.settings.currency || 'USD';
   if (cur === 'USD') { fxRate = 1; return; }
   try {
     const r = await fetch('https://api.frankfurter.dev/v1/latest?from=USD&to=' + cur, {cache:'no-store'});
@@ -5026,6 +5348,22 @@ function openSettings() {
   document.getElementById('settings-modal').classList.remove('hidden');
 }
 
+// The strip above the bottom bar, and the sync window when it is open
+function showSyncStatus() {
+  const note = document.getElementById('syncNote');
+  note.textContent = saveFailed ? 'Not saved. Tap to try again'
+    : appData.sync.enabled ? 'Not synced. Tap to see why' : 'Sync was turned off on another device';
+  note.classList.toggle('hidden', !saveFailed && !syncProblem);
+  const typing = document.getElementById('sync-relay-input');
+  const open = !document.getElementById('sync-config-modal').classList.contains('hidden');
+  if (open && !_syncOffOpen && !(typing && typing.value)) renderSyncSettings();
+}
+
+function openSyncNote() {
+  if (saveFailed) encryptAndSave().then(() => showToast('Saved', 'success'));
+  else openSyncConfig();
+}
+
 function openSyncConfig() {
   closeSettings();
   renderSyncSettings();
@@ -5051,10 +5389,12 @@ function fmtSyncTimeAgo(ms) {
 function renderSyncSettings() {
   const body = document.getElementById('sync-settings-body');
   if (!body) return;
-  const sync = appData.sync || defaultSyncState();
+  _syncOffOpen = false;
+  const sync = appData.sync;
+  const problem = syncProblem ? '<div class="sync-problem">' + escHtml(syncProblem) + '</div>' : '';
 
   if (!sync.enabled) {
-    body.innerHTML =
+    body.innerHTML = problem +
       '<div class="settings-help" style="margin-bottom:10px">' +
         'Pair multiple devices to keep Cache Flow data in sync via the Nostr network. ' +
         'Your data stays encrypted under a sync key (nsec) only your devices know. ' +
@@ -5064,7 +5404,16 @@ function renderSyncSettings() {
     return;
   }
 
-  let html = '';
+  if (!currentNsec) {
+    body.innerHTML =
+      '<div class="sync-problem">Sync is not working. The sync key cannot be opened, which can happen when the password was changed in an older version of Cache Flow.</div>' +
+      '<div class="settings-help" style="margin-bottom:10px">Enter the key again. You find it where you saved it, or on another device under "Show full sync key".</div>' +
+      '<button class="settings-btn" onclick="startSyncSetup(\'paste\')">Enter sync key</button>' +
+      '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Disable sync</button>';
+    return;
+  }
+
+  let html = problem ? '<div class="settings-help">Not synced</div>' + problem : '';
 
   // Identity (npub) display
   html += '<div class="settings-help" style="margin-bottom:4px">Sync key (npub)</div>';
@@ -5088,7 +5437,10 @@ function renderSyncSettings() {
           '</div>';
 
   // Status
-  html += '<div class="settings-help" style="margin-bottom:10px">Last synced: ' + fmtSyncTimeAgo(sync.lastSyncedAt) + '</div>';
+  html += '<div class="settings-help" style="margin-bottom:10px">' + (_syncBusy ? 'Syncing…' : 'Last synced: ' + fmtSyncTimeAgo(sync.lastSyncedAt)) + '</div>';
+  if (syncMissed.length) {
+    html += '<div class="settings-help" style="margin-bottom:10px">Not taken by: ' + escHtml(relayNames(syncMissed)) + '. You can remove these relays and add others.</div>';
+  }
 
   // Force pull / push
   html += '<div style="display:flex;gap:8px;margin-bottom:6px">' +
@@ -5106,7 +5458,8 @@ function renderSyncSettings() {
 // transferred to currentNsec.
 let _syncSetupState = null;
 
-function startSyncSetup() {
+function startSyncSetup(mode) {
+  if (tourIndex >= 0) endTour(); // the examples of the tour make room for the real data
   closeSyncConfig();
   _syncSetupState = {
     mode: null,
@@ -5120,7 +5473,7 @@ function startSyncSetup() {
   const btn = document.getElementById('sync-setup-finish-btn');
   if (btn) { btn.disabled = true; btn.textContent = 'Enable sync'; }
   document.getElementById('sync-setup-modal').classList.remove('hidden');
-  syncSetupSetMode('generate');
+  syncSetupSetMode(mode || 'generate');
 }
 
 function closeSyncSetup() {
@@ -5132,6 +5485,7 @@ function closeSyncSetup() {
 function syncSetupSetMode(mode) {
   if (!_syncSetupState) return;
   _syncSetupState.mode = mode;
+  document.getElementById('sync-setup-error').textContent = '';
   document.getElementById('sync-mode-generate').classList.toggle('active', mode === 'generate');
   document.getElementById('sync-mode-paste').classList.toggle('active', mode === 'paste');
 
@@ -5175,7 +5529,7 @@ function syncSetupRenderModeContent() {
     el.innerHTML =
       '<div class="settings-help" style="margin-bottom:10px">' +
         'Paste the nsec from another Cache Flow device or your backup. ' +
-        'Existing sync data on relays can be pulled with Force Pull after enabling.' +
+        'Cache Flow looks for the synced data first and changes nothing when it finds none.' +
       '</div>' +
       '<input type="text" class="settings-input" id="sync-setup-paste-input" placeholder="nsec1..." oninput="syncSetupPasteValidate(this.value)" style="font-family:var(--mono);font-size:12px">' +
       '<div id="sync-setup-paste-error" style="color:var(--red);font-size:13px;margin-top:6px"></div>';
@@ -5251,245 +5605,327 @@ function syncSetupRemoveRelay(url) {
 function syncSetupRefreshFinishButton() {
   const btn = document.getElementById('sync-setup-finish-btn');
   if (!btn || !_syncSetupState) return;
+  if (_syncSetupState.run) { _syncSetupState.run = null; btn.textContent = 'Enable sync'; }
   let enabled = !!_syncSetupState.secretKey && _syncSetupState.relays.length > 0;
   if (_syncSetupState.mode === 'generate') enabled = enabled && _syncSetupState.saveConfirmed;
   btn.disabled = !enabled;
 }
 
 async function syncSetupFinish() {
-  if (!_syncSetupState || !_syncSetupState.secretKey) return;
+  const setup = _syncSetupState;
+  if (!setup || !setup.secretKey) return;
   const btn = document.getElementById('sync-setup-finish-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Enabling…'; }
+  const mode = setup.mode, run = setup.run = {}; // any change in the window ends this run
+  const open = () => setup === _syncSetupState && setup.run === run && !isLocked;
+  const stop = (label, text) => {
+    btn.disabled = false; btn.textContent = label;
+    document.getElementById('sync-setup-error').textContent = text;
+  };
+  btn.disabled = true; btn.textContent = 'Enabling…';
+  document.getElementById('sync-setup-error').textContent = '';
 
+  const prevState = appData.sync, prevNsec = currentNsec;
+  const prevLedger = { ...appData };
+  let replaced = false;
   try {
-    const sk = _syncSetupState.secretKey;
-    const mode = _syncSetupState.mode;
-    const relays = _syncSetupState.relays.slice();
+    const sk = setup.secretKey.slice();
+    const relays = setup.relays.slice();
+    let event = null, remote = null, pick = 'mine';
 
-    // Paste mode: try to fetch any existing snapshot for this nsec from relays.
-    // If found and decrypts, decide whether to apply it (silent for fresh
-    // installs, prompt when local has data). If found but doesn't decrypt,
-    // bail with a wrong-nsec error so we don't clobber relay state.
-    let fetchedEvent = null;
-    let remotePayload = null;
-    let useRemote = false;
-
+    // Joining: nothing is sent or changed until the synced ledger was found
     if (mode === 'paste') {
-      if (btn) btn.textContent = 'Checking relays…';
-      const pubkeyHex = NostrTools.getPublicKey(sk);
-      try {
-        fetchedEvent = await fetchLatestSyncEvent(relays, pubkeyHex);
-      } catch (_) {
-        // Network failure - proceed without remote (user can Pull later)
+      btn.textContent = 'Checking relays…';
+      event = (await fetchLatestSyncEvent(relays, NostrTools.getPublicKey(sk), 'all')).event;
+      if (!open()) return;
+      if (!event) return stop('Try again', 'No synced data was found for this key, so nothing was changed. Check your connection, open Cache Flow on your other device and press Push there. Then try again.');
+      if (event.content === '') return stop('Try again', 'Sync was turned off for this key. Create a new key on your other device.');
+      remote = await readSyncEvent(sk, event);
+      if (!remote) return stop('Try again', 'Synced data was found but could not be read. Reload this page to get the newest version of Cache Flow.');
+      if (!syncIsEmpty(remote)) {
+        pick = syncIsEmpty(ledgerPayload()) ? 'other' : await askVersion('Two versions',
+          'Synced data was found, and this device has data too. Which version do you want to keep? The other one is replaced on all devices.', 'Synced data', remote, 'This device', appData.savedAt);
       }
-
-      if (fetchedEvent) {
-        const decrypted = parseSyncEvent(sk, fetchedEvent);
-        if (!decrypted) {
-          if (btn) { btn.disabled = false; btn.textContent = 'Enable sync'; }
-          showToast('Found existing sync data on relays, but it could not be decrypted with this nsec - wrong key?', 'error');
-          return;
-        }
-        try {
-          remotePayload = JSON.parse(decrypted);
-        } catch {
-          if (btn) { btn.disabled = false; btn.textContent = 'Enable sync'; }
-          showToast('Remote sync data is malformed', 'error');
-          return;
-        }
-
-        if (appDataIsEmpty(appData)) {
-          useRemote = true;
-        } else {
-          const ts = new Date(fetchedEvent.created_at * 1000).toLocaleString();
-          useRemote = confirm(
-            'Found existing sync data on relays from ' + ts + '.\n\n' +
-            'OK to REPLACE local data with the remote snapshot.\n' +
-            'Cancel to keep local data and overwrite remote on next save.'
-          );
-        }
-      }
-    }
-
-    // Apply remote snapshot before writing sync state, so the schema migrations
-    // run on the merged appData.
-    if (useRemote && remotePayload) {
-      applyRemoteSnapshot(remotePayload);
+      if (!open()) return;
+      if (!pick) return stop('Enable sync', '');
     }
 
     const encryptedNsec = await encryptNsecForStorage(sk);
-    const npub = npubFromSecret(sk);
-
+    if (!open()) return;
+    if (pick === 'other') { applyRemoteSnapshot(remote); replaced = true; }
     appData.sync = {
+      ...defaultSyncState(),
       enabled: true,
       encryptedNsec: encryptedNsec,
-      npub: npub,
+      npub: npubFromSecret(sk),
       relays: relays,
-      lastSyncedEventId: useRemote && fetchedEvent ? fetchedEvent.id : null,
-      lastSyncedAt: useRemote && fetchedEvent ? Date.now() : null
+      lastSyncedEventId: event ? event.id : null,
+      lastSyncedEventTime: event ? event.created_at : 0,
+      lastSyncedAt: pick === 'other' ? Date.now() : null
     };
-
     currentNsec = sk;
-    _syncSetupState.secretKey = null;
+    syncProblem = '';
+    syncMissed = [];
 
-    await encryptAndSave();
+    await encryptAndSave({ send: pick === 'mine', first: mode === 'generate', setup: true });
     closeSyncSetup();
-
-    if (useRemote) {
-      renderAll();
-      showToast('Pulled existing sync data from relays', 'success');
-    } else {
-      showToast('Sync enabled - publishing initial snapshot…', 'info');
-      pushSyncSnapshot().then(result => {
-        if (!result) return;
-        if (result.ok > 0) {
-          showToast('Synced to ' + result.ok + '/' + result.total + ' relays', 'success');
-        } else {
-          showToast('Could not reach any relay - try Push later', 'error');
-        }
-      }).catch(err => {
-        showToast('Push failed: ' + (err && err.message || err), 'error');
-      });
-    }
+    if (pick === 'other') await showLedger();
+    showSyncStatus();
+    showToast(pick === 'other' ? 'This device now has the synced data' : 'Sync is on, sending your data…', 'success');
   } catch (err) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Enable sync'; }
-    showToast('Failed: ' + (err && err.message || err), 'error');
+    if (isLocked) return;
+    if (!err.settled) { // settled: the other tab's version is on the screen now
+      Object.assign(appData, prevLedger);
+      appData.sync = prevState;
+      currentNsec = prevNsec;
+      if (replaced) { applySettings(); showLedger(); }
+    }
+    if (open()) stop('Enable sync', 'Could not turn on sync: ' + (err && err.message || err));
   }
 }
 
-// Heuristic for "this device has nothing yet" - used when applying remote
-// sync data on first pair to skip the confirmation modal.
-function appDataIsEmpty(d) {
-  if (!d) return true;
-  return (d.balance || 0) === 0
-      && (d.btcBalance || 0) === 0
-      && (!d.recurring || d.recurring.length === 0)
-      && (!d.oneoffs || d.oneoffs.length === 0)
-      && (!d.history || d.history.length === 0)
-      && (!d.overrides || d.overrides.length === 0);
+// ── What the data is, for sync: the only parts that differ from Cache ──
+function syncIsEmpty(p) {
+  const has = a => Array.isArray(a) && a.length > 0;
+  return !p.balance && !p.btcBalance && !has(p.recurring) && !has(p.oneoffs) && !has(p.history) && !has(p.overrides);
 }
 
-// Replace local appData fields with a decrypted remote snapshot, then re-run
-// schema migrations in case the remote was published by an older version.
-// Does NOT touch appData.sync (callers manage that), and does NOT save.
+function sameLedger(a, b) {
+  return ['balance', 'btcBalance', 'recurring', 'oneoffs', 'overrides', 'history', 'customCategories'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
+}
+
+function syncSummary(p) {
+  return { entries: (p.recurring || []).length + (p.oneoffs || []).length, balance: fmtMoney(Number(p.balance) || 0), sats: Number(p.btcBalance) || 0 };
+}
+
+// Show a decrypted remote copy. Keeps this device's own sync settings. Does NOT save.
 function applyRemoteSnapshot(remotePayload) {
   if (!remotePayload || typeof remotePayload !== 'object') return;
   const preservedSync = appData.sync;
   Object.assign(appData, cleanPayload(remotePayload));
   appData.sync = preservedSync;
   fillDefaults();
+  applySettings();
 }
 
-// Publish the current appData (minus the local sync config) to all configured
-// relays. Used by the setup wizard for the initial publish, by Force Push,
-// and by item #10 (push on save). Returns the publishSyncEvent result.
-async function pushSyncSnapshot() {
-  if (!appData.sync || !appData.sync.enabled || !currentNsec) return null;
-  const { sync, ...payload } = appData;
-  const json = JSON.stringify(payload);
-  const event = buildSyncEvent(currentNsec, json);
-  const result = await publishSyncEvent(appData.sync.relays, event);
-  if (result.ok > 0) {
-    appData.sync.lastSyncedEventId = event.id;
-    appData.sync.lastSyncedAt = Date.now();
-    _suppressAutoPush = true;
-    try { await encryptAndSave(); } finally { _suppressAutoPush = false; }
-  }
-  return result;
+// ── Sync round: look first, then send ──
+// Every sync goes through here: after a save, after unlock and from the buttons.
+//   copy   the ledger to send, taken while saving, so locking the app meanwhile does no harm
+//   first  the key was just created, so there is nothing to look for
+//   pull   Pull was pressed        force  send even when nothing changed
+// Resolves to { ok, text }.
+function syncNow(opts = {}) {
+  const st = appData.sync, sk = currentNsec && currentNsec.slice();
+  _syncNewest = opts;
+  _syncBusy++;
+  const run = _syncTurn
+    .then(async () => {
+      const auto = !opts.first && !opts.pull && !opts.force;
+      if (auto && opts !== _syncNewest) return { ok: true, text: '' };
+      if (opts.copy) {
+        if (auto && !st.unsent.includes(opts.copy.savedAt)) return { ok: true, text: '' }; // replaced or sent meanwhile
+        return syncRound(st, sk, opts.copy, opts);
+      }
+      if (st !== appData.sync || isLocked) return { ok: false, text: '' };
+      return syncRound(st, sk, await savedCopy(), opts);
+    })
+    .catch(err => syncReport(st, false, String(err && err.message || err)))
+    .finally(() => { if (sk) sk.fill(0); _syncBusy--; showSyncStatus(); });
+  _syncTurn = run;
+  return run;
 }
 
-// Fetch latest snapshot from relays; if newer than our last seen event, prompt
-// (or silently apply when local is empty). Used by both the auto-pull on
-// unlock (silent on no-op) and the Force Pull button (noisy on no-op).
-async function pullSyncSnapshot(opts) {
-  opts = opts || {};
-  const silent = !!opts.silent;
-  if (!appData.sync || !appData.sync.enabled || !currentNsec) {
-    if (!silent) showToast('Sync is not enabled', 'error');
-    return null;
-  }
-  const pubkeyHex = NostrTools.getPublicKey(currentNsec);
-  let event;
-  try {
-    event = await fetchLatestSyncEvent(appData.sync.relays, pubkeyHex);
-  } catch (err) {
-    if (!silent) showToast('Pull failed: ' + (err && err.message || err), 'error');
-    return null;
-  }
-  if (!event) {
-    if (!silent) showToast('No remote data found', 'info');
-    return null;
-  }
-  if (event.id === appData.sync.lastSyncedEventId) {
-    if (!silent) showToast('Already up to date', 'success');
-    return event;
-  }
-  const decrypted = parseSyncEvent(currentNsec, event);
-  if (!decrypted) {
-    if (!silent) showToast('Remote data could not be decrypted', 'error');
-    return null;
-  }
-  let remotePayload;
-  try {
-    remotePayload = JSON.parse(decrypted);
-  } catch {
-    if (!silent) showToast('Remote data is malformed', 'error');
-    return null;
-  }
-  let useRemote = appDataIsEmpty(appData);
-  if (!useRemote) {
-    const ts = new Date(event.created_at * 1000).toLocaleString();
-    useRemote = confirm(
-      'A Cache Flow snapshot from ' + ts + ' is available on relays.\n\n' +
-      'OK to apply remote (replace local data).\n' +
-      'Cancel to keep local (will overwrite remote on next save).'
-    );
-  }
-  if (useRemote) {
-    applyRemoteSnapshot(remotePayload);
-    appData.sync.lastSyncedEventId = event.id;
-    appData.sync.lastSyncedAt = Date.now();
-    await encryptAndSave();
-    renderAll();
-    showToast('Pulled remote sync data', 'success');
-  }
-  return event;
+function syncReport(st, ok, text) {
+  if (st === appData.sync && !isLocked) syncProblem = ok ? '' : text;
+  return { ok, text };
 }
 
+async function syncRound(st, sk, copy, opts) {
+  const here = () => st === appData.sync && !isLocked;   // same unlocked session as when this started
+  const stopped = { ok: false, text: '' };
+  if (!st.enabled) return stopped;
+  if (!sk) return syncReport(st, false, 'The sync key could not be opened.');
+  if (!st.relays.length) return syncReport(st, false, 'There are no relays in the list.');
+
+  const found = opts.first ? { event: null, silent: [] }
+    : await fetchLatestSyncEvent(st.relays, NostrTools.getPublicKey(sk), st.unsent.length || opts.force ? 'send' : 'quick');
+  if (!st.enabled) return stopped;
+  const event = found.event;
+  if (!event && st.lastSyncedEventId && found.silent.length) {
+    return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache Flow tries again at the next change or when you come back to it.');
+  }
+
+  let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
+  if (isNew && event.content === '') {
+    if (here()) await stopSyncHere('Sync was turned off on another device. The data on this device is kept.');
+    return { ok: false, text: 'Sync was turned off on another device. The data here is kept.' };
+  }
+
+  let pick = 'mine', send = !event || opts.first || opts.force;
+  if (isNew || (event && copy.empty)) {
+    const remote = await readSyncEvent(sk, event);
+    if (remote && st.unsent.includes(remote.savedAt)) { // sent from here, but the answer never arrived
+      isNew = false;
+      st.unsent = st.unsent.slice(st.unsent.indexOf(remote.savedAt) + 1);
+    }
+    if (remote && syncIsEmpty(remote)) send = true;
+    if (!remote) {
+      if (!(opts.force && here() && confirm('The synced copy cannot be read. Replace it with the data on this device?'))) {
+        return syncReport(st, false, 'The synced copy could not be read. Reload this page to get the newest version, then try again.');
+      }
+    } else if (!syncIsEmpty(remote) && (isNew || copy.empty)) {
+      const clean = !st.unsent.length && !hasUnsavedChanges;
+      if (!here()) {
+        return stopped; // locked meanwhile: the next unlock looks again
+      } else if (syncIsEmpty(ledgerPayload())) {
+        pick = opts.pull || (isNew && clean) ? 'other' : 'empty';
+      } else if (!isNew && !opts.pull) {
+        pick = 'empty';
+      } else if (isNew && ((clean && st.lastSyncedEventTime) || (!hasUnsavedChanges && sameLedger(remote, JSON.parse(copy.text))))) {
+        pick = 'other'; // only the other device changed, or both hold the same
+      } else if (_syncLater === event.id && !opts.pull && !opts.force) {
+        pick = null;
+      } else {
+        pick = await askVersion('Two versions', 'This device and another one were both changed. Which version do you want to keep? The other one is replaced on all devices.',
+          'Other device', remote, 'This device', copy.savedAt);
+      }
+    }
+    if (pick === 'empty') {
+      return syncReport(st, false, 'There is nothing on this device, so it was not sent. Press Pull to get the synced data back.');
+    }
+    if (pick === null) {
+      if (here()) _syncLater = event.id;
+      return syncReport(st, false, 'This device and another one were both changed. Press Pull to choose which version to keep.');
+    }
+    if (pick === 'other') {
+      if (!here()) return stopped;
+      applyRemoteSnapshot(remote);
+      Object.assign(st, { lastSyncedEventId: event.id, lastSyncedEventTime: event.created_at, lastSyncedAt: Date.now(), unsent: [] });
+      await encryptAndSave({ send: false });
+      await showLedger();
+      showToast('Updated with the data from your other device', 'success');
+      return syncReport(st, true, 'Updated with the data from your other device');
+    }
+    if (isNew && here() && remote && !syncIsEmpty(remote)) {
+      // Keep what is on the screen: save it, and the next round sends it over the known copy
+      Object.assign(st, { lastSyncedEventId: event.id, lastSyncedEventTime: event.created_at });
+      await encryptAndSave();
+      return syncReport(st, true, '');
+    }
+  }
+
+  if (!send && !st.unsent.length) {
+    st.lastSyncedAt = Date.now();
+    if (event.created_at > st.lastSyncedEventTime) {
+      Object.assign(st, { lastSyncedEventId: event.id, lastSyncedEventTime: event.created_at });
+      if (here()) await saveSyncState();
+    }
+    return syncReport(st, true, 'Up to date');
+  }
+  if (copy.empty && !opts.first) return syncReport(st, true, 'Nothing to sync yet');
+
+  const newest = Math.max(event ? event.created_at : 0, st.lastSyncedEventTime);
+  const outgoing = buildSyncEvent(sk, await packForSync(copy.text), Math.max(Math.floor(Date.now() / 1000), newest + 1));
+  if (!st.enabled) return stopped;
+  const sent = await publishSyncEvent(st.relays, outgoing);
+  if (!sent.ok) {
+    return syncReport(st, false, 'No relay took your data (' + relayNames(sent.missed) + '). Cache Flow tries again at the next change or when you come back to it.');
+  }
+  Object.assign(st, {
+    lastSyncedEventId: outgoing.id, lastSyncedEventTime: outgoing.created_at, lastSyncedAt: Date.now(),
+    unsent: st.unsent.slice(st.unsent.indexOf(copy.savedAt) + 1)
+  });
+  if (here()) {
+    syncMissed = sent.missed;
+    await saveSyncState();
+  }
+  return syncReport(st, true, 'Synced to ' + sent.ok + '/' + sent.total + ' relays');
+}
+
+// Forget the sync key and settings on this device. The ledger stays.
+async function stopSyncHere(reason) {
+  appData.sync.enabled = false; // also stops a round that is still waiting
+  if (currentNsec) { try { currentNsec.fill(0); } catch(_){} }
+  currentNsec = null;
+  appData.sync = defaultSyncState();
+  syncMissed = [];
+  syncProblem = reason || '';
+  await saveSyncState();
+  showSyncStatus();
+}
+
+// Replace the copy on the relays with an empty one and ask them to delete older ones.
+// Resolves to how many relays took the empty copy and which ones may still hold a ledger.
+function removeSyncedCopy() {
+  const st = appData.sync, sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
+  const run = _syncTurn.then(async () => {
+    const look = await fetchLatestSyncEvent(st.relays, pubkeyHex, 'all');
+    const up = look.answers.filter(a => a.ok).map(a => a.url);
+    const t = Math.max(Math.floor(Date.now() / 1000), look.event ? look.event.created_at : 0, st.lastSyncedEventTime);
+    await publishSyncEvent(up, NostrTools.finalizeEvent({
+      kind: 5, created_at: t, content: '',
+      tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
+    }, sk));
+    const sent = await publishSyncEvent(up, buildSyncEvent(sk, '', t + 1));
+    const after = await fetchLatestSyncEvent(up, pubkeyHex, 'all');
+    return { taken: sent.ok, left: look.silent.concat(after.answers.filter(a => !a.ok || (a.event && a.event.content !== '')).map(a => a.url)) };
+  }).finally(() => sk.fill(0));
+  _syncTurn = run.catch(() => {});
+  return run;
+}
+
+// ── Which of two versions to keep ──
+// Resolves to 'other', 'mine' or null (decide later). Used for two devices and for two tabs.
+let _versionDone = null;
+function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
+  pickVersion(null);
+  const when = iso => isNaN(new Date(iso || NaN)) ? 'Unknown date' : 'Saved ' + new Date(iso).toLocaleString();
+  const box = (name, saved, sum) =>
+    '<div class="version-box"><div class="settings-section-label">' + name + '</div>' +
+    '<div>' + escHtml(saved) + '</div><div>' + sum.entries + (sum.entries === 1 ? ' item' : ' items') + '</div>' +
+    '<div>Balance <span class="privacy-amt">' + escHtml(sum.balance) + '</span></div>' +
+    (sum.sats ? '<div>BTC <span class="privacy-amt">' + fmtSats(sum.sats) + ' sats</span></div>' : '') + '</div>';
+  document.getElementById('version-title').textContent = title;
+  document.getElementById('version-text').textContent = text;
+  document.getElementById('version-boxes').innerHTML =
+    box(otherName, when(other.savedAt), syncSummary(other)) +
+    box(mineName, saveFailed ? 'Now, not saved yet' : when(mineSavedAt), syncSummary(ledgerPayload()));
+  document.getElementById('version-other').textContent = 'Use the other';
+  document.getElementById('version-mine').textContent = 'Keep this one';
+  document.getElementById('version-modal').classList.remove('hidden');
+  return new Promise(resolve => { _versionDone = resolve; });
+}
+function pickVersion(choice) {
+  document.getElementById('version-modal').classList.add('hidden');
+  const done = _versionDone;
+  _versionDone = null;
+  if (done) done(choice);
+}
+
+// ── Sync buttons ──
 async function forcePullSync() {
-  await pullSyncSnapshot({ silent: false });
+  const run = syncNow({ pull: true });
   renderSyncSettings();
+  const r = await run;
+  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
 }
 
 async function forcePushSync() {
-  if (!appData.sync.enabled || !currentNsec) {
-    showToast('Sync is not enabled', 'error');
-    return;
-  }
-  showToast('Pushing…', 'info');
-  try {
-    const result = await pushSyncSnapshot();
-    if (!result) { showToast('Push failed: nothing to send', 'error'); return; }
-    if (result.ok > 0) {
-      showToast('Synced to ' + result.ok + '/' + result.total + ' relays', 'success');
-      renderSyncSettings();
-    } else {
-      showToast('All relays rejected the push', 'error');
-    }
-  } catch (err) {
-    showToast('Push failed: ' + (err && err.message || err), 'error');
-  }
+  if (saveFailed) { await encryptAndSave(); return; }
+  const run = syncNow({ force: true });
+  renderSyncSettings();
+  const r = await run;
+  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
 }
 
 async function showSyncKey() {
-  if (!currentNsec) { showToast('Sync is disabled or nsec not loaded', 'error'); return; }
+  if (!currentNsec || !appData.sync.encryptedNsec) {
+    showToast('Sync is disabled or sync key not loaded', 'error');
+    return;
+  }
   const pw = prompt('Re-enter your app password to reveal the sync key:');
   if (!pw) return;
-  // Verify password by attempting to derive a key matching the stored salt and decrypting the existing nsec.
   try {
-    const meta = JSON.parse(localStorage.getItem(STORAGE_META) || '{}');
-    const salt = b642buf(meta.salt);
-    const testKey = await deriveKey(pw, salt);
+    const testKey = await deriveKey(pw, b642buf(storedSalt()));
     const nsecStr = await decryptPayload(appData.sync.encryptedNsec.iv, appData.sync.encryptedNsec.ct, testKey);
     if (!nsecStr || !nsecStr.startsWith('nsec1')) throw new Error('decryption produced unexpected output');
     prompt('Your sync key (copy and store somewhere safe):', nsecStr);
@@ -5506,24 +5942,58 @@ async function addSyncRelay() {
   if (!/^wss?:\/\//.test(url)) { showToast('Relay URL must start with wss:// or ws://', 'error'); return; }
   if (appData.sync.relays.includes(url)) { showToast('Relay already in list', 'info'); input.value = ''; return; }
   appData.sync.relays.push(url);
-  await encryptAndSave();
+  await saveSyncState();
+  syncNow({ force: true });
   renderSyncSettings();
 }
 
 async function removeSyncRelay(url) {
   appData.sync.relays = (appData.sync.relays || []).filter(r => r !== url);
-  await encryptAndSave();
+  syncMissed = syncMissed.filter(r => r !== url);
+  await saveSyncState();
   renderSyncSettings();
 }
 
-async function disableSync() {
-  if (!confirm('Disable cross-device sync? Your local data stays intact, but this device will no longer publish updates or pull from relays.')) return;
-  if (currentNsec) currentNsec.fill(0);
-  currentNsec = null;
-  appData.sync = defaultSyncState();
-  await encryptAndSave();
+function disableSync() { renderSyncOff(''); }
+
+// Shown in place of the sync settings while the person decides how to turn sync off
+let _syncOffOpen = false;
+function renderSyncOff(problem) {
+  const body = document.getElementById('sync-settings-body');
+  if (!body) return;
+  _syncOffOpen = true;
+  const btn = (label, action) => '<button class="settings-btn" onclick="' + action + '" style="width:100%;margin-top:12px;height:auto;min-height:42px">' + label + '</button>';
+  const help = text => '<div class="settings-help" style="margin-top:6px">' + text + '</div>';
+  body.innerHTML = problem
+    ? '<div class="sync-problem">' + escHtml(problem) + '</div>' +
+      btn('Try again', 'turnOffSync(true)') + btn('Turn off anyway', 'turnOffSync(false)')
+    : help('Turn sync off? Every device keeps its own data.') +
+      btn('Only on this device', 'turnOffSync(false)') +
+      help('Your other devices keep syncing. The encrypted copy stays on the relays.') +
+      (currentNsec ? btn('On all devices and remove the copy', 'turnOffSync(true)') +
+      help('Cache Flow asks the relays to remove the encrypted copy. A relay may still keep an old one.') : '') +
+      btn('Cancel', 'renderSyncSettings()');
+}
+
+async function turnOffSync(everywhere) {
+  if (!appData.sync.enabled) { renderSyncSettings(); return; }
+  if (everywhere) {
+    const body = document.getElementById('sync-settings-body');
+    if (body) body.innerHTML = '<div class="settings-help">Removing the copy from the relays…</div>';
+    const st = appData.sync, total = st.relays.length;
+    let taken = 0, left;
+    try { ({ taken, left } = await removeSyncedCopy()); } catch { left = st.relays; }
+    if (st !== appData.sync || isLocked) return;
+    if (left.length) {
+      renderSyncOff(!taken
+        ? 'The relays did not answer, so nothing was removed. Sync is still on.'
+        : 'Removed from ' + (total - left.length) + ' of ' + total + ' relays. No confirmation from ' + relayNames(left) + ', so a copy may still be there.');
+      return;
+    }
+  }
+  await stopSyncHere();
   renderSyncSettings();
-  showToast('Sync disabled', 'success');
+  showToast('Sync is off', 'success');
 }
 
 async function setCurrencySetting(val) {
@@ -5798,6 +6268,7 @@ async function handleCacheImport(event) {
 
 async function confirmImport() {
   if (!pendingImportItems) return;
+  if (tourDemoData) endTour();
 
   pendingImportItems.forEach(item => {
     const existing = appData.recurring.find(r => r.sourceId === item.id);
@@ -6122,6 +6593,7 @@ async function confirmBackupImport() {
   if (!pendingBackupData) return;
   if (!confirm('This will replace all current data with the backup. Continue?')) return;
 
+  if (tourDemoData) endTour();
   const d = pendingBackupData;
   appData.balance = d.balance;
   appData.btcBalance = d.btcBalance;
@@ -6163,14 +6635,13 @@ function cancelBackupImport() {
 // ── CLEAR ALL DATA ────────────────────────────────────────────────────────
 
 async function clearAllData() {
-  if (!confirm('Are you sure? This will permanently delete all your data.')) return;
+  if (!confirm('Are you sure? This will permanently delete all your data.' + (appData.sync.enabled ? '\n\nYou use sync, so an encrypted copy stays on the relays and your other devices keep their data. To remove the copy, press Cancel and first turn sync off on all devices.' : ''))) return;
   if (!confirm('Really? This cannot be undone.')) return;
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
-  sessionKey = null;
-  if (currentNsec) currentNsec.fill(0);
-  currentNsec = null;
-  appData = { balance: 0, btcBalance: 0, recurring: [], oneoffs: [], overrides: [], history: [], settings: { currency: 'USD' }, customCategories: { expense: [], income: [] }, importedAt: null, savedAt: null, sync: defaultSyncState() };
+  localStorage.removeItem(STORAGE_UNSAVED);
+  forgetSession();
+  _storedRaw = null;
   theme = 'dark';
   applyTheme();
   closeSettings();
@@ -6631,12 +7102,15 @@ function injectDemoData() {
   renderAll();
 }
 
+// What replaces the examples when the tour ends
+function withoutExamples() {
+  const example = id => String(id).startsWith('_demo');
+  return { balance: 0, btcBalance: 0, recurring: appData.recurring.filter(r => !example(r.id)), history: appData.history.filter(h => !example(h.recurringId)) };
+}
+
 function clearDemoData() {
   if (!tourDemoData) return;
-  appData.balance = 0;
-  appData.btcBalance = 0;
-  appData.recurring = [];
-  appData.history = [];
+  Object.assign(appData, withoutExamples());
   tourDemoData = false;
   renderAll();
 }
@@ -6843,8 +7317,7 @@ window.addEventListener('appinstalled', () => {
   try {
     const hasEncrypted = !!localStorage.getItem(STORAGE_ENC);
     if (hasEncrypted) {
-      const meta = JSON.parse(localStorage.getItem(STORAGE_META) || '{}');
-      if (!meta.salt) {
+      if (!storedSalt()) {
         if (confirm('Data appears corrupted (missing encryption metadata). Clear and start fresh?')) {
           localStorage.removeItem(STORAGE_ENC);
           localStorage.removeItem(STORAGE_META);

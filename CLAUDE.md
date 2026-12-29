@@ -39,9 +39,10 @@ Everything lives in one file organized in this order:
 
 ## Key Design Decisions
 
-- **Encryption**: AES-256-GCM + PBKDF2 (310k iterations) via Web Crypto API. Session key held in memory, cleared on lock. Salt in `cacheflow-v1-meta`, ciphertext in `cacheflow-v1-enc`.
+- **Encryption**: AES-256-GCM + PBKDF2 (310k iterations) via Web Crypto API. Session key held in memory, cleared on lock. Salt and ciphertext together in `cacheflow-v1-enc` (`cacheflow-v1-meta` holds the salt of data last saved before 1.16).
 - **Single balance model**: One checking account balance, adjusted by Paid/Received actions. No multi-account.
 - **Transaction lifecycle**: Recurring items have `nextDue` dates. `markPaid()` adjusts balance, pushes to `history[]`, advances `nextDue`. History pruned on save to the user-configurable retention window (Settings → History Retention; default 30 days, `0` = keep everything).
+- **Sync**: Every sync goes through `syncNow()`, which looks for a newer copy before it sends. The code is shared with Cache by copying; only `syncIsEmpty`, `sameLedger`, `syncSummary`, `ledgerPayload` and `applyRemoteSnapshot` differ per app.
 - **Rendering**: All views re-render via `innerHTML` on each `renderAll()` call. No virtual DOM, no diffing. State lives in the `appData` object.
 - **Cache import**: Reads the `recurring` array from a Cache JSON export. Matches existing items by `sourceId` for re-import updates.
 
