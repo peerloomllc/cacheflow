@@ -2059,6 +2059,8 @@ function showLockScreen(mode) {
   document.getElementById('lock-form-set').style.display = mode === 'set' ? 'flex' : 'none';
   showLockProblem(null);
   document.getElementById('lock-set-error').textContent = '';
+  document.getElementById('lock-set-cancel').disabled = false;
+  clearNewPassword();
 
   if (mode === 'set') {
     document.getElementById('lock-subtitle').textContent = isChangingPw ? 'Change your password' : 'Set a password to protect your data';
@@ -2084,9 +2086,7 @@ function hideLockScreen() {
   document.getElementById('app').style.display = 'block';
   document.querySelector('.save-bar').style.display = 'flex';
   document.getElementById('lock-pw-input').value = '';
-  document.getElementById('lock-set-current').value = '';
-  document.getElementById('lock-set-pw').value = '';
-  document.getElementById('lock-set-pw2').value = '';
+  clearNewPassword();
   requestAnimationFrame(() => {
     setStickyOffsets();
     window.scrollTo(0, 0);
@@ -2305,6 +2305,10 @@ function eraseDevice() {
   showLockScreen('set');
 }
 
+function clearNewPassword() {
+  for (const id of ['lock-set-current', 'lock-set-pw', 'lock-set-pw2']) document.getElementById(id).value = '';
+}
+
 // ── SET / CHANGE PASSWORD ─────────────────────────────────────────────────
 let _pwRun = null; // the change of password that is running
 function needsCurrentPassword() { return isChangingPw && !!localStorage.getItem(STORAGE_ENC); }
@@ -2314,7 +2318,7 @@ function showPasswordHint(id, pw) {
   document.getElementById(id).textContent =
     !pw ? 'Three or four random words are easy to remember and hard to guess.'
     : pw.length < 8 ? 'Too short. Use at least 8 characters.'
-    : pw.length < 12 || new Set(pw).size < 6 || /^\d+$|pass.?w|qwert|1234|abcd/i.test(pw) ? 'Easy to guess. Add a few words.'
+    : pw.length < 12 || new Set(pw).size < 6 || /^\d+$|passw|qwert|1234|abcd/i.test(pw) ? 'Easy to guess. Add a few words.'
     : pw.length < 16 ? 'Good.' : 'Strong.';
 }
 
@@ -2339,7 +2343,7 @@ async function submitSetPassword() {
 
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 50, true);
   btn.disabled = true;
-  const run = _pwRun = {}; // Cancel and the automatic lock end this run
+  const cancel = document.getElementById('lock-set-cancel'), run = _pwRun = {}; // Cancel and the automatic lock end this run
   if (needsCurrentPassword()) {
     const current = document.getElementById('lock-set-current');
     try { await openStored(current.value); }
@@ -2365,12 +2369,15 @@ async function submitSetPassword() {
   sessionKey = key;
   sessionSalt = buf2b64(salt);
   sessionRounds = PBKDF2_ITERS;
+  cancel.disabled = true; // from here on the new password is being stored
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 80, true);
 
   try {
     if (currentNsec) appData.sync.encryptedNsec = await encryptNsecForStorage(currentNsec);
     await encryptAndSave();
   } catch (e) {
+    if (run !== _pwRun) return; // locked meanwhile
+    cancel.disabled = false;
     sessionKey = prevKey;
     sessionSalt = prevSalt;
     sessionRounds = prevRounds;
@@ -2385,6 +2392,7 @@ async function submitSetPassword() {
 
   setLockProgress('lock-set-progress', 'lock-set-progress-bar', 100, true);
   setTimeout(() => {
+    if (run !== _pwRun) return; // locked meanwhile
     setLockProgress('lock-set-progress', 'lock-set-progress-bar', 0, false);
     isChangingPw = false;
     hideLockScreen();
@@ -2402,6 +2410,7 @@ function showChangePassword() {
 }
 
 function cancelChangePassword() {
+  if (document.getElementById('lock-set-cancel').disabled) return;
   isChangingPw = false;
   _pwRun = null;
   hideLockScreen();
@@ -2457,6 +2466,11 @@ function forgetSession() {
   editingTxId = recEditingId = recEditSnapshot = mtdSelectedMonth = null;
   txSearchQuery = txCategoryFilter = '';
   quickAddVisible = addRecurringVisible = false;
+  chartData = { income: null, expense: null, mtd: null };
+  mtdMonthlyData = {};
+  document.getElementById('fc-tooltip')?.replaceChildren();
+  document.getElementById('toast').textContent = '';
+  document.getElementById('toast').className = 'toast';
   renderCustomCategoriesList();
   renderSyncSettings();
   renderAll();
@@ -2542,6 +2556,7 @@ async function encryptAndSave(opts = {}) {
     showToast(e.otherTab ? 'Not saved. Another tab has a newer version' : 'Could not save. Your change is not stored yet', 'error');
     throw e;
   }
+  _newestSave = null;
   clearUnsaved();
   noteSaved(ledger);
   if (send) {
@@ -6008,7 +6023,7 @@ function syncNow(opts = {}) {
       return syncRound(st, sk, await savedCopy(), opts);
     })
     .catch(err => syncReport(st, false, String(err && err.message || err)))
-    .finally(() => { if (sk) sk.fill(0); _syncBusy--; showSyncStatus(); });
+    .finally(() => { if (sk) sk.fill(0); if (_syncNewest === opts) _syncNewest = null; _syncBusy--; showSyncStatus(); });
   _syncTurn = run;
   return run;
 }
@@ -7265,6 +7280,19 @@ function showImportPasswordPrompt(env, previewId, next) {
   input.focus();
 }
 
+// An older version writes the old number of rounds into the file of a locked ledger, whatever the ledger uses
+async function openLocked(env, pw) {
+  const rounds = roundsIn(env.kdf && env.kdf.iterations);
+  if (!rounds) throw new Error('Number of rounds');
+  // AES-GCM authenticates, so a wrong password fails here rather than
+  // producing garbage that then fails to parse.
+  const open = async n => decryptPayload(env.iv, env.ct, await deriveKey(pw, b642buf(env.salt), n));
+  return open(rounds).catch(e => {
+    if (rounds !== OLD_ITERS || env.lock !== 'app') throw e;
+    return open(PBKDF2_ITERS);
+  });
+}
+
 async function confirmImportDecrypt() {
   if (!pendingEncryptedBackup) return;
   const { env, next } = pendingEncryptedBackup;
@@ -7278,15 +7306,9 @@ async function confirmImportDecrypt() {
   btn.disabled = true;
   btn.textContent = 'Unlocking\u2026';
 
-  const rounds = roundsIn(env.kdf && env.kdf.iterations);
   let plain;
-  try {
-    if (!rounds) throw new Error('Number of rounds');
-    // AES-GCM authenticates, so a wrong password fails here rather than
-    // producing garbage that then fails to parse.
-    const key = await deriveKey(pw, b642buf(env.salt), rounds);
-    plain = await decryptPayload(env.iv, env.ct, key);
-  } catch (e) {
+  try { plain = await openLocked(env, pw); }
+  catch (e) {
     btn.disabled = false;
     btn.textContent = 'Unlock';
     errEl.textContent = 'Wrong password, or the file is damaged.';
