@@ -2217,7 +2217,7 @@ async function forgotPassword() {
 // ── UNLOCK ────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
-  if (!pw) return;
+  if (!pw || document.getElementById('lock-submit-btn').disabled) return;
   showLockProblem(null);
   setLockBtn(true, 'Decrypting\u2026');
   setLockProgress('lock-progress', 'lock-progress-bar', 60, true);
@@ -2583,7 +2583,7 @@ async function saveSyncState() {
     const enc = JSON.parse(raw);
     const ledger = JSON.parse(await decryptPayload(enc.iv, enc.ct, key));
     const note = ledgerNote(), s = ledger.settings;
-    if (note && s && s.currency === note.currency) s.amounts = note;
+    if (note && s && s.currency === note.currency && !noteFor(s.currency, s.amounts)) s.amounts = note;
     const next = await lockedRecord(JSON.stringify({ ...ledger, sync }), key, salt);
     if (localStorage.getItem(STORAGE_ENC) !== raw) continue; // saved meanwhile, start from that
     localStorage.setItem(STORAGE_ENC, next);
@@ -2720,7 +2720,7 @@ function fmtFiat(n, note = { currency: shownCurrency(), rate: fxRate }) {
 }
 
 function toDisplayFiat(usd) {
-  return fxRate === 1 ? usd : Math.round(usd * fxRate * 100) / 100;
+  return fieldAmount(usd, fxRate);
 }
 
 function fromDisplayFiat(val) {
@@ -5604,7 +5604,7 @@ function renderSyncSettings() {
       '<div class="sync-problem">Sync is not working. The sync code cannot be opened, which can happen when the password was changed in an older version of Cache Flow.</div>' +
       '<div class="settings-help" style="margin-bottom:10px">Enter the code again. You find it where you saved it, or on another device under "Show sync code".</div>' +
       '<button class="settings-btn" onclick="startSyncSetup(\'paste\')">Enter sync code</button>' +
-      '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Disable sync</button>';
+      '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Turn off sync</button>';
     return;
   }
 
@@ -5838,7 +5838,7 @@ async function syncSetupFinish() {
       if (!remote) return stop('Try again', 'Synced data was found but could not be read. Reload this page to get the newest version of Cache Flow.');
       if (!syncIsEmpty(remote)) {
         pick = syncIsEmpty(ledgerPayload()) ? 'other' : await askVersion('Two versions',
-          'Synced data was found, and this device has data too. Which version do you want to keep? The other one is replaced on all devices.', 'Synced data', remote, 'This device', appData.savedAt);
+          'Synced data was found, and this device has data too. Which version do you want to keep? The other one is replaced on all devices.', 'Synced data', remote, 'This device', appData.savedAt, null); // other data, so the note of this device does not fit
       }
       if (!open()) return;
       if (!pick) return stop('Turn on sync', '');
@@ -5846,7 +5846,7 @@ async function syncSetupFinish() {
 
     const encryptedNsec = await encryptNsecForStorage(sk);
     if (!open()) return;
-    if (pick === 'other') { applyRemoteSnapshot(remote); replaced = true; }
+    if (pick === 'other') { applyRemoteSnapshot(remote, null); replaced = true; }
     appData.sync = {
       ...defaultSyncState(),
       enabled: true,
@@ -5889,14 +5889,14 @@ function sameLedger(a, b) {
   return ['balance', 'btcBalance', 'recurring', 'oneoffs', 'overrides', 'history', 'customCategories'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
-function syncSummary(p) {
-  return { entries: (p.recurring || []).length + (p.oneoffs || []).length, balance: fmtFiat(Number(p.balance) || 0, noteIn(p, ledgerNote())), sats: Number(p.btcBalance) || 0 };
+function syncSummary(p, own = ledgerNote()) { // own: the note that counts when p has none
+  return { entries: (p.recurring || []).length + (p.oneoffs || []).length, balance: fmtFiat(Number(p.balance) || 0, noteIn(p, own)), sats: Number(p.btcBalance) || 0 };
 }
 
 // Show a decrypted remote copy. Keeps this device's own sync settings. Does NOT save.
-function applyRemoteSnapshot(remotePayload) {
+function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ? null : ledgerNote()) {
   if (!remotePayload || typeof remotePayload !== 'object') return;
-  const preservedSync = appData.sync, own = syncIsEmpty(ledgerPayload()) ? null : ledgerNote();
+  const preservedSync = appData.sync;
   Object.assign(appData, cleanPayload(remotePayload));
   appData.sync = preservedSync;
   fillDefaults();
@@ -6075,7 +6075,7 @@ function removeSyncedCopy() {
 // ── Which of two versions to keep ──
 // Resolves to 'other', 'mine' or null (decide later). Used for two devices and for two tabs.
 let _versionDone = null;
-function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
+function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = ledgerNote()) {
   pickVersion(null);
   const when = iso => isNaN(new Date(iso || NaN)) ? 'Unknown date' : 'Saved ' + new Date(iso).toLocaleString();
   const box = (name, saved, sum) =>
@@ -6086,7 +6086,7 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
   document.getElementById('version-title').textContent = title;
   document.getElementById('version-text').textContent = text;
   document.getElementById('version-boxes').innerHTML =
-    box(otherName, when(other.savedAt), syncSummary(other)) +
+    box(otherName, when(other.savedAt), syncSummary(other, own)) +
     box(mineName, saveFailed ? 'Now, not saved yet' : when(mineSavedAt), syncSummary(ledgerPayload()));
   document.getElementById('version-other').textContent = 'Use the other';
   document.getElementById('version-mine').textContent = 'Keep this one';
@@ -6229,16 +6229,18 @@ function exampleAmount() {
 
 // how: convert or keep the numbers. k: what one unit of the old currency is worth in the new one today, now: today's rate. 0 when not known
 function moveAmounts(cur, from, how, k, now) {
-  let rate = how === 'convert' ? from.rate * k : from.rate;
-  if (now && (how === 'keep' || !exampleAmount())) { // older versions show stored numbers with today's rate, so store what gives the same there
+  let rate = how === 'convert' ? Number((from.rate * k).toPrecision(12)) : from.rate;
+  // Older versions show stored numbers with today's rate, so store what gives the same there
+  if (now && rate !== now && (how === 'keep' || cur === 'USD' || !exampleAmount())) {
     const scale = x => { if (x.amount != null && x.amount !== '') x.amount = parseFloat(x.amount) * rate / now; };
     appData.balance = appData.balance * rate / now;
-    [...appData.recurring, ...appData.oneoffs, ...appData.history].filter(isFiat).forEach(scale);
+    [...appData.recurring, ...appData.oneoffs, ...appData.history, recEditSnapshot].filter(x => x && isFiat(x)).forEach(scale);
     appData.overrides.filter(o => appData.recurring.some(r => r.id === o.recurringId && isFiat(r))).forEach(scale);
+    if (how === 'convert') appData.history.forEach(h => { if (h.btcPriceAtTime) h.btcPriceAtTime *= rate / now; });
     rate = now;
   }
   appData.settings.currency = cur;
-  appData.settings.amounts = { currency: cur, rate: Number(rate.toPrecision(12)) };
+  appData.settings.amounts = { currency: cur, rate };
 }
 
 // Before 1.18.0 amounts moved with the rate of the day, and older versions still do that. From here on they stay
@@ -6600,6 +6602,7 @@ function cancelImport() {
 // Cache and Cache Flow share this block. Each ledger has a note { currency, rate }:
 // stored number x rate = amount in that currency. The rate is fixed, so an amount stays what it was
 // when it was typed. The rate of the day is only for what has a price in dollars, like bitcoin.
+// Dollars always have the rate 1.
 let dayRate = 1; // from dollars to the chosen currency today, 0 when it is not known
 
 function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n.rate < Infinity; }
@@ -6607,9 +6610,14 @@ function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n
 // The note for data from storage, a file or another device. Older versions do not write one. Then the
 // note this device has for the same currency (own) counts. null: not known
 function noteFor(cur, n, own) {
+  if (cur === 'USD') return { currency: 'USD', rate: 1 };
   const fits = [n, own].find(x => goodNote(x) && x.currency === cur);
-  if (fits) return { currency: cur, rate: Number(fits.rate) };
-  return cur === 'USD' && !goodNote(n) ? { currency: 'USD', rate: 1 } : null;
+  return fits ? { currency: cur, rate: Number(fits.rate) } : null;
+}
+
+// A stored number in a field: as it was typed, or in cents after a conversion
+function fieldAmount(n, rate) {
+  return rate === 1 && Number(Number(n).toFixed(6)) === Number(n) ? n : Math.round(n * rate * 100) / 100;
 }
 
 function applyNote() {
@@ -6660,6 +6668,8 @@ async function changeCurrency(cur) {
     });
     if (!how || isLocked) return false;
   }
+  const last = ledgerNote() || { currency: 'USD', rate: 1 };
+  if (last.currency !== from.currency || last.rate !== from.rate) return changeCurrency(cur); // changed meanwhile in another tab or on another device
   moveAmounts(cur, from, how, k, now);
   applyNote();
   return true;
@@ -7261,7 +7271,8 @@ function editBalance(id, html, take) {
   input.focus();
   input.select();
 
-  const tapped = e => { if (e.target !== input) finish(true); }; // Safari on the iPhone keeps the field open after a tap elsewhere
+  // Safari on the iPhone keeps the field open after a tap elsewhere. A mouse that selects text may end outside
+  const tapped = e => { if (e.target !== input && (e.pointerType !== 'mouse' || document.activeElement !== input)) finish(true); };
   let done = false;
   function finish(save) {
     if (done) return;
@@ -7280,7 +7291,7 @@ function editBalance(id, html, take) {
     if (e.key === 'Enter') finish(true);
     else if (e.key === 'Escape') finish(false);
   };
-  input.onblur = () => setTimeout(() => finish(true));
+  input.onblur = () => setTimeout(() => { if (document.activeElement !== input) finish(true); }); // still active: only the window lost the focus
   setTimeout(() => { if (!done) document.addEventListener('pointerup', tapped, true); });
 }
 
@@ -7589,7 +7600,7 @@ async function fetchBtcPrice(manual) {
   btcUsd = pickBtcPrice(price);
   showBtcPrice();
   showPriceNote();
-  if (!btcPrice && displayUnit === 'sats') {
+  if (!btcPrice && !rateAsked && displayUnit === 'sats') {
     displayUnit = 'fiat';
     appData.settings.displayUnit = 'fiat';
     renderAll();
@@ -7635,7 +7646,7 @@ async function refreshPrices(quiet) {
   const rate = fetchFxRate(() => quiet && !ledgerNote() && formOpen()), waited = dollarsOnly;
   settleAmounts();
   if (!btcUsd) btcUsd = pickBtcPrice(0);
-  const shown = rate.then(settleAmounts).then(() => { showBtcPrice(); showPriceNote(); if (!formOpen()) renderAll(); });
+  const shown = rate.then(settleAmounts).then(() => { showBtcPrice(); showPriceNote(); refreshDisplayUnitToggle(); if (!formOpen()) renderAll(); });
   if (waited) await shown; // rather wait than show dollars first
   showBtcPrice();
   if (btcAt || btcMissing) fetchBtcPrice(false);
