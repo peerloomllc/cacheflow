@@ -15,7 +15,7 @@ Companion app to [Cache](https://github.com/peerloomllc/cache) (a net worth ledg
 - Bitcoin integration: BTC balance tracking, DCA recurring buys and sat stacking with live BTC price from CoinGecko (fallback: Coinbase)
 - AES-256-GCM encryption with PBKDF2-derived keys; data encrypted at rest in localStorage
 - Auto-lock: 15-minute idle timeout clears the session key and wipes data from memory
-- Multi-currency support: USD, EUR, GBP, CAD, AUD, CHF, JPY with live exchange rates
+- Multi-currency support: USD, EUR, GBP, CAD, AUD, CHF, JPY. Amounts stay as you typed them, bitcoin uses live exchange rates
 - Category tagging for expenses (Housing, Food & Dining, Subscriptions etc.) and income (Salary, Freelance etc.)
 - Mark paid / undo paid with balance adjustment and 30-day history
 - Import recurring transactions from a Cache JSON export
