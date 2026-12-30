@@ -107,14 +107,14 @@
   .lock-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:19px;padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
   .lock-input:focus{border-color:var(--accent-dim)}
   .lock-input.error{border-color:var(--red);animation:shake .3s ease}
-  .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
+  .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;min-height:44px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
   .lock-btn:hover{background:#bfe0a0}
   .lock-btn:disabled{opacity:.5;cursor:not-allowed}
   .lock-btn.secondary{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .lock-btn.secondary:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
   .lock-error{font-family:var(--mono);font-size:15px;color:var(--red);text-align:center;min-height:16px}
   .lock-hint{font-family:var(--mono);font-size:14px;color:var(--text-dim);text-align:center}
-  .lock-forgot{font-family:var(--mono);font-size:13px;color:var(--text-muted);text-align:center;background:none;border:none;cursor:pointer;letter-spacing:.5px;padding:2px;text-decoration:underline;text-underline-offset:3px}
+  .lock-forgot{font-family:var(--mono);font-size:13px;color:var(--text-muted);text-align:center;background:none;border:none;cursor:pointer;letter-spacing:.5px;padding:2px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
   .lock-forgot:hover{color:var(--red)}
   .lock-progress{height:2px;background:var(--border);border-radius:1px;overflow:hidden;display:none}
   .lock-progress-bar{height:100%;background:var(--accent);width:0%;transition:width .1s}
@@ -360,14 +360,19 @@
   .settings-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:15px;padding:9px 14px;outline:none;transition:border-color .15s;width:100%;cursor:pointer;box-sizing:border-box;height:42px}
   .settings-input:focus{border-color:var(--accent-dim)}
   .settings-divider{border:none;border-top:1px solid var(--border);margin:4px 0}
-  .sync-summary{cursor:pointer;list-style:none;user-select:none}
+  .sync-summary{display:flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:15px;color:var(--text);cursor:pointer;list-style:none;user-select:none}
   .sync-summary::-webkit-details-marker{display:none}
-  .sync-summary::before{content:"\25B8";display:inline-block;margin-right:6px;color:var(--text-dim);transition:transform .12s}
+  .sync-summary::before{content:"\25B8";display:inline-block;margin-right:8px;color:var(--text-muted);transition:transform .12s}
   details[open] > .sync-summary::before{transform:rotate(90deg)}
-  .sync-relay-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-family:var(--mono);font-size:12px}
+  .sync-relay-row{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-family:var(--mono);font-size:14px;color:var(--text)}
   .sync-relay-url{flex:1;word-break:break-all;overflow:hidden}
-  .sync-relay-rm{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:var(--mono);font-size:14px;width:24px;height:24px;border-radius:3px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+  .sync-relay-rm{background:none;border:1px solid var(--border);color:var(--text-muted);font-family:var(--mono);font-size:18px;width:44px;height:44px;border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
   .sync-relay-rm:hover{color:var(--red);border-color:var(--red)}
+  .sync-code{font-family:var(--mono);font-size:14px;line-height:1.5;word-break:break-all;color:var(--text);background:var(--surface2);padding:10px;border-radius:4px;margin-bottom:8px}
+  .sync-setup-card .settings-help{color:var(--text-muted)}
+  .sync-setup-card .settings-input{font-size:16px;height:44px;cursor:text;border-color:var(--text-muted)}
+  .sync-setup-card .settings-input:focus{border-color:var(--accent)}
+  .sync-setup-card .settings-btn{min-height:44px}
   .sync-problem{font-family:var(--mono);font-size:14px;color:var(--red);line-height:1.5;margin-bottom:10px}
   .sync-problem:empty{display:none}
   .bar-notes{position:absolute;left:0;right:0;bottom:100%}
@@ -382,14 +387,21 @@
   .sent-note{color:var(--text-muted)}
   .sent-list{margin:8px 0;padding-left:20px;text-align:left}
   .sent-list li{margin-bottom:6px}
-  #keep-dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow-y:auto;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:10px;padding:24px 20px;font-family:var(--mono);font-size:15px;line-height:1.6}
-  #keep-dialog::backdrop{background:rgba(0,0,0,0.6)}
-  #keep-dialog h2{font-family:var(--serif);font-size:24px;font-weight:400;color:var(--text);text-align:center;margin:0 0 12px}
-  #keep-dialog p{text-align:center;margin:0 0 12px}
-  #keep-dialog ol{margin:0 0 16px;padding-left:24px}
-  #keep-dialog strong{color:var(--text);font-weight:500}
+  dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:85vh;overflow-y:auto;background:var(--surface);color:var(--text-muted);border:1px solid var(--border);border-radius:10px;padding:24px 20px;font-family:var(--mono);font-size:15px;line-height:1.6}
+  dialog::backdrop{background:rgba(0,0,0,0.6)}
+  dialog h2{font-family:var(--serif);font-size:24px;font-weight:400;color:var(--text);text-align:center;margin:0 0 12px}
+  dialog p{text-align:center;margin:0 0 12px}
+  dialog ol{margin:0 0 16px;padding-left:24px}
+  dialog strong{color:var(--text);font-weight:500}
   .keep-buttons{display:flex;gap:8px}
   .keep-buttons button{flex:1}
+  .keep-buttons button:disabled{opacity:.5;cursor:not-allowed}
+  .keep-buttons .danger{background:var(--red);border-color:var(--red)}
+  .ask-option{display:flex;gap:12px;padding:10px 0;cursor:pointer;color:var(--text)}
+  .ask-option input{appearance:none;width:24px;height:24px;margin:0;flex-shrink:0;border:2px solid var(--text-muted);border-radius:50%;background:transparent}
+  .ask-option input:checked{border:7px solid var(--accent)}
+  .ask-option + .keep-buttons{margin-top:12px}
+  .ask-wide{width:100%;min-height:44px;margin-bottom:16px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
   #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
   #version-modal.hidden{display:none}
   #version-text{color:var(--text-muted)}
@@ -810,7 +822,8 @@
           onkeydown="if(event.key==='Enter')submitUnlock()">
       </div>
       <div class="lock-progress" id="lock-progress"><div class="lock-progress-bar" id="lock-progress-bar"></div></div>
-      <div class="lock-error" id="lock-error"></div>
+      <div class="lock-error" id="lock-error" role="alert"></div>
+      <button class="lock-btn secondary" id="lock-save" onclick="saveLockedFile(this)" hidden></button>
       <button class="lock-btn" id="lock-submit-btn" onclick="submitUnlock()">Unlock</button>
       <button class="lock-forgot" onclick="forgotPassword()">Forgot password? Reset app</button>
     </div>
@@ -908,7 +921,7 @@
       <div class="settings-section ga-currency">
         <div class="settings-section-label">Display Currency</div>
         <select class="settings-input" id="settings-currency" onchange="setCurrencySetting(this.value)"></select>
-        <div class="settings-help sent-note" style="margin-top:6px">Converts all values using live exchange rates from frankfurter.dev. The Bitcoin price comes from CoinGecko or Coinbase. They get nothing from your data, frankfurter.dev learns which currency you use.</div>
+        <div class="settings-help sent-note" style="margin-top:6px">Amounts you type stay as they are. Bitcoin uses the exchange rate of the day from frankfurter.dev. The Bitcoin price comes from CoinGecko or Coinbase. They get nothing from your data, frankfurter.dev learns which currency you use.</div>
       </div>
 
       <div class="settings-section ga-categories">
@@ -981,13 +994,13 @@
 <div id="sync-setup-modal" class="hidden" onclick="if(event.target===this)closeSyncSetup()">
   <div class="sync-setup-card">
     <div class="settings-title">Set up cross-device sync</div>
-    <div class="settings-help sent-note">Sync sends an encrypted copy of your data to the relays below. They cannot read it. They can see that it comes from Cache Flow, when you use the app, how big the copy is and your internet address. A copy can stay there after you turn sync off.</div>
+    <div class="settings-help sent-note">Sync sends a locked copy of your data to the servers listed under Advanced. They cannot read it. They can see that it comes from Cache Flow, when you use the app, how big the copy is and your internet address. A copy can stay there after you turn sync off.</div>
 
     <div class="settings-section">
-      <div class="settings-section-label" style="margin-bottom:8px">Mode</div>
+      <div class="settings-section-label" style="margin-bottom:8px">Sync code</div>
       <div style="display:flex;gap:8px">
-        <button class="settings-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1">Create New</button>
-        <button class="settings-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1">Use Existing</button>
+        <button class="settings-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1">New sync code</button>
+        <button class="settings-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1">I have a code</button>
       </div>
     </div>
 
@@ -997,20 +1010,22 @@
 
     <hr class="settings-divider">
 
-    <div class="settings-section">
-      <div class="settings-section-label" style="margin-bottom:8px">Relays</div>
+    <details id="sync-setup-advanced">
+      <summary class="sync-summary">Advanced</summary>
+      <div class="settings-help sync-servers-help" style="margin-bottom:8px"></div>
       <div id="sync-setup-relay-list"></div>
-      <div style="display:flex;flex-direction:column;gap:6px;margin:6px 0">
-        <input type="text" class="settings-input" id="sync-setup-relay-input" placeholder="wss://relay.example.com">
-        <button class="settings-btn" onclick="syncSetupAddRelay()">Add relay</button>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">
+        <input type="text" class="settings-input" id="sync-setup-relay-input" placeholder="wss://relay.example.com" aria-label="Server address">
+        <button class="settings-btn" onclick="syncSetupAddRelay()">Add server</button>
       </div>
-    </div>
+      <div id="sync-setup-id"></div>
+    </details>
 
     <hr class="settings-divider">
 
     <div style="display:flex;gap:8px">
       <button class="settings-btn" onclick="closeSyncSetup()" style="flex:1">Cancel</button>
-      <button class="settings-btn" id="sync-setup-finish-btn" onclick="syncSetupFinish()" disabled style="flex:1">Enable sync</button>
+      <button class="settings-btn" id="sync-setup-finish-btn" onclick="syncSetupFinish()" disabled style="flex:1">Turn on sync</button>
     </div>
     <div class="sync-problem" id="sync-setup-error" style="margin:12px 0 0"></div>
   </div>
@@ -1029,6 +1044,9 @@
     <button class="settings-btn" onclick="pickVersion(null)">Decide later</button>
   </div>
 </div>
+
+<!-- ══ QUESTIONS ══ -->
+<dialog id="ask-dialog" aria-labelledby="ask-title"></dialog>
 
 <!-- ══ KEEP YOUR DATA (Safari tab) ══ -->
 <dialog id="keep-dialog" aria-labelledby="keep-title">
@@ -1068,7 +1086,7 @@
         Nothing goes to PeerLoom. Cache Flow contacts these services, and each of them sees your internet address:
         <ul class="sent-list">
           <li><strong>CoinGecko or Coinbase</strong>, for the Bitcoin price, and <strong>frankfurter.dev</strong>, for exchange rates. frankfurter.dev learns which currency you use.</li>
-          <li><strong>Sync relays</strong>, if you turn on sync: an encrypted copy of your data. They cannot read it, but they can see that it comes from Cache Flow, when you use the app and how big the copy is. A copy can stay there after you turn sync off.</li>
+          <li><strong>Sync servers</strong>, if you turn on sync: a locked copy of your data. They cannot read it, but they can see that it comes from Cache Flow, when you use the app and how big the copy is. A copy can stay there after you turn sync off.</li>
         </ul>
         More in the <a href="https://peerloomllc.com/cacheflow/privacy" target="_blank" rel="noopener" style="color:var(--accent)">privacy policy</a>.
       </div>
@@ -1268,8 +1286,18 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
+const APP_NAME    = 'Cache Flow';
+const FILE_NAME   = 'cacheflow'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.18.0', items: [
+    'Amounts in another currency stay as you typed them. Until now they moved with the exchange rate, so please check your fixed bills once',
+    'If you change your currency, Cache Flow asks whether to convert your amounts or to keep the numbers',
+    'A changed balance is saved when you tap somewhere else. Escape cancels it',
+    'If your data does not open, Cache Flow says why. "Incorrect password" now only means that the password is wrong',
+    'Forgot your password? You can save the locked data as a file before you erase it, and open it later if you remember the password',
+    'Sync is easier to understand: one sync code for all your devices. The list of servers moved to Advanced'
+  ]},
   { version: '1.17.0', items: [
     'Exports open only with your app password, unless you choose otherwise. Your older backups still work',
     'Settings shows when you made your last backup, and Cache Flow reminds you once in a while',
@@ -1435,15 +1463,15 @@ const CHART_PALETTE = [
 ];
 
 const CURRENCIES = {
-  USD: { symbol:'$', code:'usd', label:'USD ($)' },
-  EUR: { symbol:'€', code:'eur', label:'EUR (€)' },
-  GBP: { symbol:'£', code:'gbp', label:'GBP (£)' },
-  CAD: { symbol:'C$', code:'cad', label:'CAD (C$)' },
-  AUD: { symbol:'A$', code:'aud', label:'AUD (A$)' },
-  CHF: { symbol:'CHF ', code:'chf', label:'CHF' },
-  JPY: { symbol:'¥', code:'jpy', label:'JPY (¥)' },
+  USD: { symbol:'$', code:'usd', label:'USD ($)', name:'US dollars' },
+  EUR: { symbol:'€', code:'eur', label:'EUR (€)', name:'euros' },
+  GBP: { symbol:'£', code:'gbp', label:'GBP (£)', name:'pounds' },
+  CAD: { symbol:'C$', code:'cad', label:'CAD (C$)', name:'Canadian dollars' },
+  AUD: { symbol:'A$', code:'aud', label:'AUD (A$)', name:'Australian dollars' },
+  CHF: { symbol:'CHF ', code:'chf', label:'CHF', name:'Swiss francs' },
+  JPY: { symbol:'¥', code:'jpy', label:'JPY (¥)', name:'yen' },
 };
-let fxRate = 1;
+let fxRate = 1; // from stored numbers to amounts in the chosen currency
 let displayUnit = 'fiat'; // 'fiat' | 'sats'
 function csym() { return CURRENCIES[shownCurrency()]?.symbol || '$'; }
 
@@ -2010,7 +2038,7 @@ function showLockScreen(mode) {
   document.getElementById('lock-form-unlock').style.flexDirection = 'column';
   document.getElementById('lock-form-unlock').style.gap = '12px';
   document.getElementById('lock-form-set').style.display = mode === 'set' ? 'flex' : 'none';
-  document.getElementById('lock-error').textContent = '';
+  showLockProblem(null);
   document.getElementById('lock-set-error').textContent = '';
 
   if (mode === 'set') {
@@ -2087,27 +2115,124 @@ function storedSalt() {
   return enc.salt || JSON.parse(localStorage.getItem(STORAGE_META) || '{}').salt;
 }
 
+// ── THE LOCKED DATA IN STORAGE ──────────────────────────────────────────────
+// Cache and Cache Flow share this block.
+// sum is a fingerprint of the locked text. It tells damaged data from a wrong password.
+async function sumOf(iv, ct, salt) {
+  return buf2b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode([iv, ct, salt].join('|'))));
+}
+
+async function lockedRecord(text, key, salt) {
+  const { iv, ct } = await encryptPayload(text, key);
+  return JSON.stringify({ iv, ct, salt, sum: await sumOf(iv, ct, salt) });
+}
+
+function lockedParts(raw) {
+  try {
+    const enc = JSON.parse(raw), salt = storedSalt();
+    return [enc.iv, enc.ct, salt].every(s => typeof s === 'string' && b642buf(s).byteLength > 0) ? { ...enc, salt } : null;
+  } catch { return null; }
+}
+
+// Errors with plain: true are meant for the person. damaged: offer to save the locked data as a file
+function lockProblem(text, damaged) { return Object.assign(new Error(text), { plain: true, damaged }); }
+function storageBlocked() { return lockProblem('This browser does not let ' + APP_NAME + ' read its saved data. Allow storage for this site and reload.'); }
+function damagedData() { return lockProblem('The data saved on this device is damaged, so no password can open it. Save it as a file before you erase anything.', true); }
+
+async function openStored(pw) {
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_ENC); } catch { throw storageBlocked(); }
+  if (!raw) throw lockProblem('There is no saved data on this device any more. Reload the page.');
+  if (!window.crypto || !crypto.subtle) throw lockProblem('This browser cannot open locked data on this page. Use the address that starts with https or another browser.');
+  const enc = lockedParts(raw);
+  if (!enc || (enc.sum && enc.sum !== await sumOf(enc.iv, enc.ct, enc.salt))) throw damagedData();
+  const key = await deriveKey(pw, b642buf(enc.salt));
+  let text;
+  try { text = await decryptPayload(enc.iv, enc.ct, key); }
+  catch { throw lockProblem(enc.sum ? 'Incorrect password. Please try again.' : 'This password does not open your data. Check it and try again.'); }
+  try { return { key, salt: enc.salt, raw, ledger: JSON.parse(text), noSum: !enc.sum }; }
+  catch { throw lockProblem('Your password is right, but the data inside is damaged. Nothing was changed.', true); }
+}
+
+// Saved by a version that did not write a fingerprint: add it now that the data is known to be good
+async function addSum(raw) {
+  const enc = lockedParts(raw);
+  const next = JSON.stringify({ ...enc, sum: await sumOf(enc.iv, enc.ct, enc.salt) });
+  if (localStorage.getItem(STORAGE_ENC) !== raw) return;
+  localStorage.setItem(STORAGE_ENC, next);
+  if (_storedRaw === raw) _storedRaw = next;
+}
+
+function showLockProblem(e) {
+  const save = document.getElementById('lock-save');
+  document.getElementById('lock-error').textContent = e ? e.message : '';
+  save.hidden = !e || !e.damaged;
+  save.textContent = 'Save locked data as a file';
+}
+
+// opened: the password was right, something went wrong afterwards
+function unlockFailed(e, opened) {
+  if (opened) {
+    console.error(e);
+    try { dropLedger(); } catch (err) { console.error(err); }
+    e = lockProblem('Your password is right, but ' + APP_NAME + ' could not show your data. Nothing was changed. Reload the page and try again.', true);
+  }
+  setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
+  setLockBtn(false, 'Unlock');
+  if (!e.plain) { console.error(e); e = lockProblem('This browser could not open the data. Reload the page or try another browser.'); }
+  showLockProblem(e);
+  const input = document.getElementById('lock-pw-input');
+  input.classList.add('error');
+  input.value = '';
+  setTimeout(() => input.classList.remove('error'), 500);
+}
+
+// The file is a normal locked backup. Import opens it with the password the data was locked with.
+let _lockedSaved = false;
+function saveLockedFile(btn) {
+  const raw = localStorage.getItem(STORAGE_ENC), enc = lockedParts(raw), day = new Date().toISOString().slice(0, 10);
+  if (enc) downloadExport(backupEnvelope(enc, 'app', false), FILE_NAME + '-locked-' + day + '.json');
+  else downloadExport([raw, localStorage.getItem(STORAGE_META)].filter(Boolean).join('\n'), FILE_NAME + '-damaged-' + day + '.txt');
+  _lockedSaved = true;
+  if (btn) btn.textContent = 'File saved. Save it again';
+}
+
+// Nobody knows the password, so all that is left is a file with the locked data and a fresh start
+async function forgotPassword() {
+  try { _lockedSaved = !localStorage.getItem(STORAGE_ENC); } catch { showLockProblem(storageBlocked()); return; }
+  if (!await ask({
+    title: 'Erase everything on this device?',
+    text: 'Nobody can open your data without the password, not even PeerLoom. Save the locked data as a file first. If you remember the password later, import the file in Settings.</p><p>' + SYNC_COPY_STAYS,
+    extra: _lockedSaved ? '' : '<button class="ask-wide" onclick="saveLockedFile(this)">Save locked data as a file</button>',
+    ok: 'Erase', danger: true
+  })) return;
+  if (!_lockedSaved && !await ask({
+    title: 'Erase without a file?',
+    text: 'You did not save the locked data. Once it is erased, nobody can bring it back.',
+    ok: 'Erase', danger: true
+  })) return;
+  eraseDevice();
+}
+
 // ── UNLOCK ────────────────────────────────────────────────────────────────
 async function submitUnlock() {
   const pw = document.getElementById('lock-pw-input').value;
-  if (!pw) return;
-  const errEl = document.getElementById('lock-error');
-  errEl.textContent = '';
+  if (!pw || document.getElementById('lock-submit-btn').disabled) return;
+  showLockProblem(null);
   setLockBtn(true, 'Decrypting\u2026');
   setLockProgress('lock-progress', 'lock-progress-bar', 60, true);
 
+  let opened = false;
   try {
-    const raw = storedRaw();
-    const enc = JSON.parse(raw || '{}');
-    const salt = storedSalt();
-    const key = await deriveKey(pw, b642buf(salt));
+    const { key, salt, raw, ledger, noSum } = await openStored(pw);
+    opened = true;
     setLockProgress('lock-progress', 'lock-progress-bar', 90, true);
-    const plain = await decryptPayload(enc.iv, enc.ct, key);
     sessionKey = key;
     sessionSalt = salt;
     _storedRaw = raw;
-    applyLoadedPayload(JSON.parse(plain));
+    applyLoadedPayload(ledger);
     await loadSyncKey();
+    if (noSum) await addSum(raw).catch(err => console.warn('Fingerprint not saved:', err));
     setLockProgress('lock-progress', 'lock-progress-bar', 100, true);
     setTimeout(async () => {
       setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
@@ -2124,20 +2249,14 @@ async function submitUnlock() {
         .then(() => { if (appData.sync.enabled && !isLocked) syncNow(); });
     }, 200);
   } catch (e) {
-    setLockProgress('lock-progress', 'lock-progress-bar', 0, false);
-    setLockBtn(false, 'Unlock');
-    const input = document.getElementById('lock-pw-input');
-    input.classList.add('error');
-    errEl.textContent = 'Incorrect password \u2014 please try again.';
-    input.value = '';
-    setTimeout(() => input.classList.remove('error'), 500);
+    unlockFailed(e, opened);
   }
 }
 
-// ── FORGOT PASSWORD ───────────────────────────────────────────────────────
-function forgotPassword() {
-  if (!confirm('Forgot your password?\n\nYour data is encrypted and CANNOT be recovered without it. Resetting will permanently delete everything on this device and start fresh.\n\nIf you use sync, an encrypted copy stays on the relays. To remove it, set up sync again with your sync key and turn it off on all devices.')) return;
-  if (!confirm('Really reset? This cannot be undone.')) return;
+// ── RESET APP ─────────────────────────────────────────────────────────────
+// forgotPassword asks first
+const SYNC_COPY_STAYS = 'If you use sync, a locked copy stays on the servers. To remove it, set up sync again with your sync code and turn it off on all devices.';
+function eraseDevice() {
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
   localStorage.removeItem(STORAGE_UNSAVED);
@@ -2231,6 +2350,10 @@ document.addEventListener('keydown', function(e) {
 // ── LOCK / IDLE ───────────────────────────────────────────────────────────
 function lockApp() {
   if (saveFailed && !confirm('Your last change could not be saved. Lock anyway? It will be lost.')) return;
+  dropLedger();
+}
+
+function dropLedger() {
   isLocked = true;
   clearIdleTimer();
   forgetSession();
@@ -2254,8 +2377,10 @@ function forgetSession() {
   closeSyncSetup();
   document.getElementById('keep-dialog').close();
   pickVersion(null);
+  answer(null);
   showSyncStatus();
   fetchFxRate(); // back to dollars, without asking anyone
+  showBtcPrice();
 }
 
 function resetIdleTimer() {
@@ -2322,11 +2447,10 @@ async function encryptAndSave(opts = {}) {
   const salt = sessionSalt;
   hasUnsavedChanges = true;
   try {
-    const { iv, ct } = await encryptPayload(payload, sessionKey);
+    // Salt and ciphertext share one key, so they always belong to the same password
+    const stored = await lockedRecord(payload, sessionKey, salt);
     if (ledger !== _newestSave) return; // a later save holds this change too
     if (storedRaw() !== _storedRaw && await keepOverOtherTab(opts)) return encryptAndSave(opts);
-    // Salt and ciphertext share one key, so they always belong to the same password
-    const stored = JSON.stringify({ iv, ct, salt });
     localStorage.setItem(STORAGE_ENC, stored);
     _storedRaw = stored;
     // Versions before 1.16 offer to clear everything when this key is missing
@@ -2433,7 +2557,9 @@ document.addEventListener('visibilitychange', () => {
 function formOpen() { return [...document.querySelectorAll('#app input:not(#tx-search)')].some(el => el.offsetParent); }
 
 async function showLedger() {
-  if (rateFor !== chosenCurrency()) await refreshPrices();
+  if (rateFor !== chosenCurrency() || !ledgerNote()) await refreshPrices();
+  applyNote();
+  showBtcPrice();
   renderAll();
 }
 
@@ -2448,7 +2574,7 @@ async function savedCopy() {
   return syncCopy({ ...ledger, savedAt: unsent[unsent.length - 1] || ledger.savedAt });
 }
 
-// Store only the sync settings. Changes the person did not save yet stay unsaved.
+// Store only the sync settings and the note about the amounts. Changes the person did not save yet stay unsaved.
 async function saveSyncState() {
   const key = sessionKey, salt = sessionSalt, sync = appData.sync;
   for (let i = 0; i < 5; i++) {
@@ -2456,7 +2582,9 @@ async function saveSyncState() {
     if (!key || !raw || storedSalt() !== salt) return;
     const enc = JSON.parse(raw);
     const ledger = JSON.parse(await decryptPayload(enc.iv, enc.ct, key));
-    const next = JSON.stringify({ ...await encryptPayload(JSON.stringify({ ...ledger, sync }), key), salt });
+    const note = ledgerNote(), s = ledger.settings;
+    if (note && s && s.currency === note.currency && !noteFor(s.currency, s.amounts)) s.amounts = note;
+    const next = await lockedRecord(JSON.stringify({ ...ledger, sync }), key, salt);
     if (localStorage.getItem(STORAGE_ENC) !== raw) continue; // saved meanwhile, start from that
     localStorage.setItem(STORAGE_ENC, next);
     if (_storedRaw === raw) _storedRaw = next;
@@ -2584,15 +2712,15 @@ function fmtSatsCompact(n) {
   return sign + Math.round(abs).toLocaleString() + ' sats';
 }
 
-function fmtFiat(n) {
-  const v = n * fxRate;
+function fmtFiat(n, note = { currency: shownCurrency(), rate: fxRate }) {
+  const v = n * note.rate;
   const rounded = Math.round(Math.abs(v));
   const str = rounded.toLocaleString('en-US');
-  return (v < 0 && rounded > 0 ? '-' : '') + csym() + str;
+  return (v < 0 && rounded > 0 ? '-' : '') + CURRENCIES[note.currency].symbol + str;
 }
 
 function toDisplayFiat(usd) {
-  return fxRate === 1 ? usd : Math.round(usd * fxRate * 100) / 100;
+  return fieldAmount(usd, fxRate);
 }
 
 function fromDisplayFiat(val) {
@@ -5417,7 +5545,7 @@ function openSettings() {
 
 // The strip above the bottom bar, and the sync window when it is open
 function showSyncStatus() {
-  document.getElementById('whereData').textContent = appData.sync.enabled ? 'encrypted copy on your sync relays' : 'never leaves this device';
+  document.getElementById('whereData').textContent = appData.sync.enabled ? 'locked copy on your sync servers' : 'never leaves this device';
   const note = document.getElementById('syncNote');
   note.textContent = saveFailed ? 'Not saved. Tap to try again'
     : appData.sync.enabled ? 'Not synced. Tap to see why' : 'Sync was turned off on another device';
@@ -5464,9 +5592,8 @@ function renderSyncSettings() {
   if (!sync.enabled) {
     body.innerHTML = problem +
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Pair multiple devices to keep Cache Flow data in sync via the Nostr network. ' +
-        'Your data stays encrypted under a sync key (nsec) only your devices know. ' +
-        'Off by default.' +
+        'Keep your data the same on all your devices. They share one sync code. ' +
+        'What is sent is locked, and only devices with the code can open it.' +
       '</div>' +
       '<button class="settings-btn" onclick="startSyncSetup()">Set up sync…</button>';
     return;
@@ -5474,50 +5601,50 @@ function renderSyncSettings() {
 
   if (!currentNsec) {
     body.innerHTML =
-      '<div class="sync-problem">Sync is not working. The sync key cannot be opened, which can happen when the password was changed in an older version of Cache Flow.</div>' +
-      '<div class="settings-help" style="margin-bottom:10px">Enter the key again. You find it where you saved it, or on another device under "Show full sync key".</div>' +
-      '<button class="settings-btn" onclick="startSyncSetup(\'paste\')">Enter sync key</button>' +
-      '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Disable sync</button>';
+      '<div class="sync-problem">Sync is not working. The sync code cannot be opened, which can happen when the password was changed in an older version of Cache Flow.</div>' +
+      '<div class="settings-help" style="margin-bottom:10px">Enter the code again. You find it where you saved it, or on another device under "Show sync code".</div>' +
+      '<button class="settings-btn" onclick="startSyncSetup(\'paste\')">Enter sync code</button>' +
+      '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Turn off sync</button>';
     return;
   }
 
+  const advanced = body.querySelector('details');
   let html = problem ? '<div class="settings-help">Not synced</div>' + problem : '';
-
-  // Identity (npub) display
-  html += '<div class="settings-help" style="margin-bottom:4px">Sync key (npub)</div>';
-  html += '<div style="font-family:var(--mono);font-size:12px;word-break:break-all;margin-bottom:8px;color:var(--text-muted)">' +
-          escHtml(sync.npub || '(unset)') + '</div>';
-  html += '<button class="settings-btn" onclick="showSyncKey()" style="margin-bottom:14px">Show full sync key (nsec)</button>';
-
-  // Relay list
-  html += '<div class="settings-help" style="margin-bottom:4px">Relays</div>';
-  html += '<div id="sync-relay-list">';
-  for (const url of (sync.relays || [])) {
-    html += '<div class="sync-relay-row">' +
-              '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-              '<button class="sync-relay-rm" onclick="removeSyncRelay(\'' + escAttr(url) + '\')" title="Remove relay">×</button>' +
-            '</div>';
-  }
-  html += '</div>';
-  html += '<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">' +
-            '<input type="text" class="settings-input" id="sync-relay-input" placeholder="wss://relay.example.com">' +
-            '<button class="settings-btn" onclick="addSyncRelay()">Add relay</button>' +
-          '</div>';
 
   // Status
   html += '<div class="settings-help" style="margin-bottom:10px">' + (_syncBusy ? 'Syncing…' : 'Last synced: ' + fmtSyncTimeAgo(sync.lastSyncedAt)) + '</div>';
   if (syncMissed.length) {
-    html += '<div class="settings-help" style="margin-bottom:10px">Not taken by: ' + escHtml(relayNames(syncMissed)) + '. You can remove these relays and add others.</div>';
+    html += '<div class="settings-help" style="margin-bottom:10px">These servers did not take your last change: ' + escHtml(relayNames(syncMissed)) + '. You can replace them under Advanced.</div>';
   }
 
   // Force pull / push
-  html += '<div style="display:flex;gap:8px;margin-bottom:6px">' +
-            '<button class="settings-btn" onclick="forcePullSync()" style="flex:1">Pull</button>' +
-            '<button class="settings-btn" onclick="forcePushSync()" style="flex:1">Push</button>' +
-          '</div>';
-  html += '<button class="settings-btn danger" onclick="disableSync()" style="margin-top:6px">Disable sync</button>';
+  html += '<button class="settings-btn" onclick="forcePullSync()" style="margin-bottom:8px">Get the latest</button>' +
+          '<button class="settings-btn" onclick="forcePushSync()" style="margin-bottom:8px">Send mine</button>' +
+          '<div class="settings-help" style="margin-bottom:14px">Get the latest brings the newest copy to this device. Send mine sends what is on this device. If both were changed, Cache Flow asks which one to keep.</div>' +
+          '<button class="settings-btn" onclick="showSyncKey()" style="margin-bottom:8px">Show sync code</button>' +
+          '<button class="settings-btn danger" onclick="disableSync()">Turn off sync</button>';
+
+  html += '<details' + (advanced && advanced.open ? ' open' : '') + ' style="margin-top:8px"><summary class="sync-summary">Advanced</summary>' +
+          '<div class="settings-help" style="margin-bottom:8px">' + SERVERS_HELP + '</div><div id="sync-relay-list">';
+  for (const url of (sync.relays || [])) html += syncServerRow(url, 'removeSyncRelay');
+  html += '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 14px">' +
+            '<input type="text" class="settings-input" id="sync-relay-input" placeholder="wss://relay.example.com" aria-label="Server address">' +
+            '<button class="settings-btn" onclick="addSyncRelay()">Add server</button>' +
+          '</div>' + syncPublicId(sync.npub) + '</details>';
 
   body.innerHTML = html;
+}
+
+const SERVERS_HELP = 'Sync uses public servers of the Nostr network, also called relays. Your devices need at least one server in common.';
+function syncServerRow(url, remove) {
+  return '<div class="sync-relay-row">' +
+           '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
+           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escAttr(url) + '\')" title="Remove server" aria-label="Remove server ' + escAttr(url) + '">×</button>' +
+         '</div>';
+}
+function syncPublicId(npub) {
+  return npub ? '<div class="settings-help" style="margin-bottom:4px">Public ID (npub)</div><div class="sync-code">' + escHtml(npub) + '</div>' : '';
 }
 
 // ── SYNC SETUP WIZARD ─────────────────────────────────────────────────────
@@ -5539,7 +5666,9 @@ function startSyncSetup(mode) {
   };
   // Reset transient finish-button state from any prior session of this wizard.
   const btn = document.getElementById('sync-setup-finish-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Enable sync'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Turn on sync'; }
+  document.getElementById('sync-setup-advanced').open = false;
+  document.querySelector('.sync-servers-help').textContent = SERVERS_HELP;
   document.getElementById('sync-setup-modal').classList.remove('hidden');
   syncSetupSetMode(mode || 'generate');
 }
@@ -5578,30 +5707,32 @@ function syncSetupRenderModeContent() {
 
   if (_syncSetupState.mode === 'generate') {
     const nsec = nsecEncode(_syncSetupState.secretKey);
-    const npub = npubFromSecret(_syncSetupState.secretKey);
     el.innerHTML =
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Save this sync key (nsec) somewhere safe - your password manager, an offline note, or a piece of paper. ' +
-        "You'll need it to add this account to other devices, and there's no recovery if it's lost." +
+        'This is your sync code. Save it somewhere safe, for example in your password manager. ' +
+        'You need it to add your other devices, and nobody can give you a lost code again.' +
       '</div>' +
-      '<div class="settings-section-label" style="margin-bottom:4px;text-align:left">Sync key (nsec)</div>' +
-      '<div style="font-family:var(--mono);font-size:11px;word-break:break-all;background:var(--surface2);padding:8px;border-radius:4px;margin-bottom:6px">' + escHtml(nsec) + '</div>' +
-      '<button class="settings-btn" onclick="syncSetupCopyNsec()" style="margin-bottom:14px">Copy nsec to clipboard</button>' +
-      '<div class="settings-section-label" style="margin-bottom:4px;text-align:left">Public identifier (npub)</div>' +
-      '<div style="font-family:var(--mono);font-size:11px;word-break:break-all;color:var(--text-muted);margin-bottom:14px">' + escHtml(npub) + '</div>' +
-      '<label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
-        '<input type="checkbox" id="sync-setup-saved-cb" onchange="syncSetupToggleSaved(this.checked)">' +
-        '<span class="settings-help" style="margin:0">I\'ve saved this sync key somewhere safe</span>' +
+      '<div class="sync-code">' + escHtml(nsec) + '</div>' +
+      '<button class="settings-btn" onclick="syncSetupCopyNsec()" style="margin-bottom:8px">Copy sync code</button>' +
+      '<label style="display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer">' +
+        '<input type="checkbox" id="sync-setup-saved-cb" onchange="syncSetupToggleSaved(this.checked)" style="width:24px;height:24px;margin:0;accent-color:var(--accent)">' +
+        '<span class="settings-help" style="margin:0">I saved my sync code</span>' +
       '</label>';
   } else {
     el.innerHTML =
       '<div class="settings-help" style="margin-bottom:10px">' +
-        'Paste the nsec from another Cache Flow device or your backup. ' +
+        'Enter the sync code from your other device. ' +
         'Cache Flow looks for the synced data first and changes nothing when it finds none.' +
       '</div>' +
-      '<input type="text" class="settings-input" id="sync-setup-paste-input" placeholder="nsec1..." oninput="syncSetupPasteValidate(this.value)" style="font-family:var(--mono);font-size:12px">' +
-      '<div id="sync-setup-paste-error" style="color:var(--red);font-size:13px;margin-top:6px"></div>';
+      '<input type="text" class="settings-input" id="sync-setup-paste-input" placeholder="nsec1..." aria-label="Sync code" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="syncSetupPasteValidate(this.value)">' +
+      '<div id="sync-setup-paste-error" role="alert" style="color:var(--red);font-size:14px;margin-top:6px"></div>';
   }
+  syncSetupShowId();
+}
+
+function syncSetupShowId() {
+  const sk = _syncSetupState.secretKey;
+  document.getElementById('sync-setup-id').innerHTML = syncPublicId(sk && npubFromSecret(sk));
 }
 
 function syncSetupCopyNsec() {
@@ -5609,7 +5740,7 @@ function syncSetupCopyNsec() {
   const nsec = nsecEncode(_syncSetupState.secretKey);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(nsec).then(
-      () => showToast('Sync key copied', 'success'),
+      () => showToast('Sync code copied', 'success'),
       () => showToast('Copy failed - select and copy manually', 'error')
     );
   } else {
@@ -5629,11 +5760,12 @@ function syncSetupPasteValidate(value) {
   if (!sk) {
     if (_syncSetupState.secretKey) _syncSetupState.secretKey.fill(0);
     _syncSetupState.secretKey = null;
-    errEl.textContent = value.trim() ? 'Invalid nsec format' : '';
+    errEl.textContent = value.trim() ? 'This is not a complete sync code. It starts with nsec1 and has 63 characters.' : '';
   } else {
     _syncSetupState.secretKey = sk;
     errEl.textContent = '';
   }
+  syncSetupShowId();
   syncSetupRefreshFinishButton();
 }
 
@@ -5641,13 +5773,8 @@ function syncSetupRenderRelayList() {
   const el = document.getElementById('sync-setup-relay-list');
   if (!el || !_syncSetupState) return;
   let html = '';
-  for (const url of _syncSetupState.relays) {
-    html += '<div class="sync-relay-row">' +
-              '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-              '<button class="sync-relay-rm" onclick="syncSetupRemoveRelay(\'' + escAttr(url) + '\')" title="Remove">×</button>' +
-            '</div>';
-  }
-  el.innerHTML = html || '<div class="settings-help" style="margin:6px 0">Add at least one relay below.</div>';
+  for (const url of _syncSetupState.relays) html += syncServerRow(url, 'syncSetupRemoveRelay');
+  el.innerHTML = html || '<div class="settings-help" style="margin:6px 0">Add at least one server below.</div>';
 }
 
 function syncSetupAddRelay() {
@@ -5655,7 +5782,7 @@ function syncSetupAddRelay() {
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
   const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showToast('Relay URL must start with wss:// or ws://', 'error'); return; }
+  if (!/^wss?:\/\//.test(url)) { showToast('A server address starts with wss:// or ws://', 'error'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
@@ -5673,7 +5800,7 @@ function syncSetupRemoveRelay(url) {
 function syncSetupRefreshFinishButton() {
   const btn = document.getElementById('sync-setup-finish-btn');
   if (!btn || !_syncSetupState) return;
-  if (_syncSetupState.run) { _syncSetupState.run = null; btn.textContent = 'Enable sync'; }
+  if (_syncSetupState.run) { _syncSetupState.run = null; btn.textContent = 'Turn on sync'; }
   let enabled = !!_syncSetupState.secretKey && _syncSetupState.relays.length > 0;
   if (_syncSetupState.mode === 'generate') enabled = enabled && _syncSetupState.saveConfirmed;
   btn.disabled = !enabled;
@@ -5689,7 +5816,7 @@ async function syncSetupFinish() {
     btn.disabled = false; btn.textContent = label;
     document.getElementById('sync-setup-error').textContent = text;
   };
-  btn.disabled = true; btn.textContent = 'Enabling…';
+  btn.disabled = true; btn.textContent = 'Turning on…';
   document.getElementById('sync-setup-error').textContent = '';
 
   const prevState = appData.sync, prevNsec = currentNsec;
@@ -5702,24 +5829,24 @@ async function syncSetupFinish() {
 
     // Joining: nothing is sent or changed until the synced ledger was found
     if (mode === 'paste') {
-      btn.textContent = 'Checking relays…';
+      btn.textContent = 'Looking for your data…';
       event = (await fetchLatestSyncEvent(relays, NostrTools.getPublicKey(sk), 'all')).event;
       if (!open()) return;
-      if (!event) return stop('Try again', 'No synced data was found for this key, so nothing was changed. Check your connection, open Cache Flow on your other device and press Push there. Then try again.');
-      if (event.content === '') return stop('Try again', 'Sync was turned off for this key. Create a new key on your other device.');
+      if (!event) return stop('Try again', 'No synced data was found for this code, so nothing was changed. Check your connection, open Cache Flow on your other device and tap Send mine there. Then try again.');
+      if (event.content === '') return stop('Try again', 'Sync was turned off for this code. Create a new sync code on your other device.');
       remote = await readSyncEvent(sk, event);
       if (!remote) return stop('Try again', 'Synced data was found but could not be read. Reload this page to get the newest version of Cache Flow.');
       if (!syncIsEmpty(remote)) {
         pick = syncIsEmpty(ledgerPayload()) ? 'other' : await askVersion('Two versions',
-          'Synced data was found, and this device has data too. Which version do you want to keep? The other one is replaced on all devices.', 'Synced data', remote, 'This device', appData.savedAt);
+          'Synced data was found, and this device has data too. Which version do you want to keep? The other one is replaced on all devices.', 'Synced data', remote, 'This device', appData.savedAt, null); // other data, so the note of this device does not fit
       }
       if (!open()) return;
-      if (!pick) return stop('Enable sync', '');
+      if (!pick) return stop('Turn on sync', '');
     }
 
     const encryptedNsec = await encryptNsecForStorage(sk);
     if (!open()) return;
-    if (pick === 'other') { applyRemoteSnapshot(remote); replaced = true; }
+    if (pick === 'other') { applyRemoteSnapshot(remote, null); replaced = true; }
     appData.sync = {
       ...defaultSyncState(),
       enabled: true,
@@ -5739,6 +5866,7 @@ async function syncSetupFinish() {
     if (pick === 'other') await showLedger();
     showSyncStatus();
     showToast(pick === 'other' ? 'This device now has the synced data' : 'Sync is on, sending your data…', 'success');
+    if (pick === 'other') tellOldVersion(event);
   } catch (err) {
     if (isLocked) return;
     if (!err.settled) { // settled: the other tab's version is on the screen now
@@ -5747,7 +5875,7 @@ async function syncSetupFinish() {
       currentNsec = prevNsec;
       if (replaced) { applySettings(); showLedger(); }
     }
-    if (open()) stop('Enable sync', 'Could not turn on sync: ' + (err && err.message || err));
+    if (open()) stop('Turn on sync', 'Could not turn on sync: ' + (err && err.message || err));
   }
 }
 
@@ -5761,17 +5889,19 @@ function sameLedger(a, b) {
   return ['balance', 'btcBalance', 'recurring', 'oneoffs', 'overrides', 'history', 'customCategories'].every(k => JSON.stringify(a[k]) === JSON.stringify(b[k]));
 }
 
-function syncSummary(p) {
-  return { entries: (p.recurring || []).length + (p.oneoffs || []).length, balance: fmtMoney(Number(p.balance) || 0), sats: Number(p.btcBalance) || 0 };
+function syncSummary(p, own = ledgerNote()) { // own: the note that counts when p has none
+  return { entries: (p.recurring || []).length + (p.oneoffs || []).length, balance: fmtFiat(Number(p.balance) || 0, noteIn(p, own)), sats: Number(p.btcBalance) || 0 };
 }
 
 // Show a decrypted remote copy. Keeps this device's own sync settings. Does NOT save.
-function applyRemoteSnapshot(remotePayload) {
+function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ? null : ledgerNote()) {
   if (!remotePayload || typeof remotePayload !== 'object') return;
   const preservedSync = appData.sync;
   Object.assign(appData, cleanPayload(remotePayload));
   appData.sync = preservedSync;
   fillDefaults();
+  const note = noteFor(chosenCurrency(), appData.settings.amounts, own);
+  if (note) appData.settings.amounts = note;
   applySettings();
 }
 
@@ -5779,7 +5909,7 @@ function applyRemoteSnapshot(remotePayload) {
 // Every sync goes through here: after a save, after unlock and from the buttons.
 //   copy   the ledger to send, taken while saving, so locking the app meanwhile does no harm
 //   first  the key was just created, so there is nothing to look for
-//   pull   Pull was pressed        force  send even when nothing changed
+//   pull   Get the latest was tapped  force  send even when nothing changed
 // Resolves to { ok, text }.
 function syncNow(opts = {}) {
   const st = appData.sync, sk = currentNsec && currentNsec.slice();
@@ -5811,8 +5941,8 @@ async function syncRound(st, sk, copy, opts) {
   const here = () => st === appData.sync && !isLocked;   // same unlocked session as when this started
   const stopped = { ok: false, text: '' };
   if (!st.enabled) return stopped;
-  if (!sk) return syncReport(st, false, 'The sync key could not be opened.');
-  if (!st.relays.length) return syncReport(st, false, 'There are no relays in the list.');
+  if (!sk) return syncReport(st, false, 'The sync code could not be opened.');
+  if (!st.relays.length) return syncReport(st, false, 'There are no servers in the list.');
 
   const found = opts.first ? { event: null, silent: [] }
     : await fetchLatestSyncEvent(st.relays, NostrTools.getPublicKey(sk), st.unsent.length || opts.force ? 'send' : 'quick');
@@ -5858,11 +5988,11 @@ async function syncRound(st, sk, copy, opts) {
       }
     }
     if (pick === 'empty') {
-      return syncReport(st, false, 'There is nothing on this device, so it was not sent. Press Pull to get the synced data back.');
+      return syncReport(st, false, 'There is nothing on this device, so it was not sent. Tap Get the latest to bring your data back.');
     }
     if (pick === null) {
       if (here()) _syncLater = event.id;
-      return syncReport(st, false, 'This device and another one were both changed. Press Pull to choose which version to keep.');
+      return syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.');
     }
     if (pick === 'other') {
       if (!here()) return stopped;
@@ -5871,6 +6001,7 @@ async function syncRound(st, sk, copy, opts) {
       await encryptAndSave({ send: false });
       await showLedger();
       showToast('Updated with the data from your other device', 'success');
+      tellOldVersion(event);
       return syncReport(st, true, 'Updated with the data from your other device');
     }
     if (isNew && here() && remote && !syncIsEmpty(remote)) {
@@ -5896,7 +6027,7 @@ async function syncRound(st, sk, copy, opts) {
   if (!st.enabled) return stopped;
   const sent = await publishSyncEvent(st.relays, outgoing);
   if (!sent.ok) {
-    return syncReport(st, false, 'No relay took your data (' + relayNames(sent.missed) + '). Cache Flow tries again at the next change or when you come back to it.');
+    return syncReport(st, false, 'No server took your data (' + relayNames(sent.missed) + '). Cache Flow tries again at the next change or when you come back to it.');
   }
   Object.assign(st, {
     lastSyncedEventId: outgoing.id, lastSyncedEventTime: outgoing.created_at, lastSyncedAt: Date.now(),
@@ -5906,7 +6037,7 @@ async function syncRound(st, sk, copy, opts) {
     syncMissed = sent.missed;
     await saveSyncState();
   }
-  return syncReport(st, true, 'Synced to ' + sent.ok + '/' + sent.total + ' relays');
+  return syncReport(st, true, 'Sent to ' + sent.ok + ' of ' + sent.total + ' servers');
 }
 
 // Forget the sync key and settings on this device. The ledger stays.
@@ -5944,7 +6075,7 @@ function removeSyncedCopy() {
 // ── Which of two versions to keep ──
 // Resolves to 'other', 'mine' or null (decide later). Used for two devices and for two tabs.
 let _versionDone = null;
-function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
+function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = ledgerNote()) {
   pickVersion(null);
   const when = iso => isNaN(new Date(iso || NaN)) ? 'Unknown date' : 'Saved ' + new Date(iso).toLocaleString();
   const box = (name, saved, sum) =>
@@ -5955,7 +6086,7 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt) {
   document.getElementById('version-title').textContent = title;
   document.getElementById('version-text').textContent = text;
   document.getElementById('version-boxes').innerHTML =
-    box(otherName, when(other.savedAt), syncSummary(other)) +
+    box(otherName, when(other.savedAt), syncSummary(other, own)) +
     box(mineName, saveFailed ? 'Now, not saved yet' : when(mineSavedAt), syncSummary(ledgerPayload()));
   document.getElementById('version-other').textContent = 'Use the other';
   document.getElementById('version-mine').textContent = 'Keep this one';
@@ -5987,16 +6118,16 @@ async function forcePushSync() {
 
 async function showSyncKey() {
   if (!currentNsec || !appData.sync.encryptedNsec) {
-    showToast('Sync is disabled or sync key not loaded', 'error');
+    showToast('Sync is off, or the sync code could not be opened', 'error');
     return;
   }
-  const pw = prompt('Re-enter your app password to reveal the sync key:');
+  const pw = prompt('Enter your app password to see the sync code:');
   if (!pw) return;
   try {
     const testKey = await deriveKey(pw, b642buf(storedSalt()));
     const nsecStr = await decryptPayload(appData.sync.encryptedNsec.iv, appData.sync.encryptedNsec.ct, testKey);
     if (!nsecStr || !nsecStr.startsWith('nsec1')) throw new Error('decryption produced unexpected output');
-    prompt('Your sync key (copy and store somewhere safe):', nsecStr);
+    prompt('Your sync code. Copy it and keep it somewhere safe:', nsecStr);
   } catch {
     showToast('Wrong password', 'error');
   }
@@ -6007,8 +6138,8 @@ async function addSyncRelay() {
   if (!input) return;
   const url = input.value.trim();
   if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showToast('Relay URL must start with wss:// or ws://', 'error'); return; }
-  if (appData.sync.relays.includes(url)) { showToast('Relay already in list', 'info'); input.value = ''; return; }
+  if (!/^wss?:\/\//.test(url)) { showToast('A server address starts with wss:// or ws://', 'error'); return; }
+  if (appData.sync.relays.includes(url)) { showToast('This server is already in the list', 'info'); input.value = ''; return; }
   appData.sync.relays.push(url);
   await saveSyncState();
   syncNow({ force: true });
@@ -6037,9 +6168,9 @@ function renderSyncOff(problem) {
       btn('Try again', 'turnOffSync(true)') + btn('Turn off anyway', 'turnOffSync(false)')
     : help('Turn sync off? Every device keeps its own data.') +
       btn('Only on this device', 'turnOffSync(false)') +
-      help('Your other devices keep syncing. The encrypted copy stays on the relays.') +
+      help('Your other devices keep syncing. The locked copy stays on the servers.') +
       (currentNsec ? btn('On all devices and remove the copy', 'turnOffSync(true)') +
-      help('Cache Flow asks the relays to remove the encrypted copy. A relay may still keep an old one.') : '') +
+      help('Cache Flow asks the servers to remove the locked copy. A server may still keep an old one.') : '') +
       btn('Cancel', 'renderSyncSettings()');
 }
 
@@ -6047,15 +6178,15 @@ async function turnOffSync(everywhere) {
   if (!appData.sync.enabled) { renderSyncSettings(); return; }
   if (everywhere) {
     const body = document.getElementById('sync-settings-body');
-    if (body) body.innerHTML = '<div class="settings-help">Removing the copy from the relays…</div>';
+    if (body) body.innerHTML = '<div class="settings-help">Removing the copy from the servers…</div>';
     const st = appData.sync, total = st.relays.length;
     let taken = 0, left;
     try { ({ taken, left } = await removeSyncedCopy()); } catch { left = st.relays; }
     if (st !== appData.sync || isLocked) return;
     if (left.length) {
       renderSyncOff(!taken
-        ? 'The relays did not answer, so nothing was removed. Sync is still on.'
-        : 'Removed from ' + (total - left.length) + ' of ' + total + ' relays. No confirmation from ' + relayNames(left) + ', so a copy may still be there.');
+        ? 'The servers did not answer, so nothing was removed. Sync is still on.'
+        : 'Removed from ' + (total - left.length) + ' of ' + total + ' servers. No confirmation from ' + relayNames(left) + ', so a copy may still be there.');
       return;
     }
   }
@@ -6066,10 +6197,63 @@ async function turnOffSync(everywhere) {
 
 async function setCurrencySetting(val) {
   if (!CURRENCIES[val]) return;
-  appData.settings.currency = val;
+  if (!await changeCurrency(val)) {
+    document.getElementById('settings-currency').value = chosenCurrency();
+    return;
+  }
   await refreshPrices();
   renderAll();
   await encryptAndSave();
+}
+
+// ── The note of this ledger, see AMOUNTS IN THE CHOSEN CURRENCY ──
+const NUMBER_STYLE = 'en-US'; // as fmtFiat
+const NOTE_SINCE   = '1.18.0';
+function ledgerNote() { return noteFor(chosenCurrency(), appData.settings.amounts); }
+
+// The note of a file or a synced copy. Without one its amounts moved with the rate of the day
+function noteIn(p, own) {
+  const s = p.settings || {}, cur = CURRENCIES[s.currency] ? s.currency : 'USD';
+  const rate = Number((p.exchangeRate || keptPrice(cur) || {})[p.exchangeRate ? 'value' : 'v']);
+  return noteFor(cur, s.amounts, own) || (rate > 0 ? { currency: cur, rate } : { currency: 'USD', rate: 1 });
+}
+
+const isFiat = x => x.unit !== 'sats' && x.direction !== 'btc-income';
+
+// One amount to show in a question
+function exampleAmount() {
+  if (appData.balance) return { value: appData.balance };
+  const item = [...appData.recurring, ...appData.oneoffs, ...appData.history].find(x => isFiat(x) && parseFloat(x.amount) > 0);
+  return item ? { value: parseFloat(item.amount) } : null;
+}
+
+// how: convert or keep the numbers. k: what one unit of the old currency is worth in the new one today, now: today's rate. 0 when not known
+function moveAmounts(cur, from, how, k, now) {
+  let rate = how === 'convert' ? Number((from.rate * k).toPrecision(12)) : from.rate;
+  // Older versions show stored numbers with today's rate, so store what gives the same there
+  if (now && rate !== now && (how === 'keep' || cur === 'USD' || !exampleAmount())) {
+    const scale = x => { if (x.amount != null && x.amount !== '') x.amount = parseFloat(x.amount) * rate / now; };
+    appData.balance = appData.balance * rate / now;
+    [...appData.recurring, ...appData.oneoffs, ...appData.history, recEditSnapshot].filter(x => x && isFiat(x)).forEach(scale);
+    appData.overrides.filter(o => appData.recurring.some(r => r.id === o.recurringId && isFiat(r))).forEach(scale);
+    if (how === 'convert') appData.history.forEach(h => { if (h.btcPriceAtTime) h.btcPriceAtTime *= rate / now; });
+    rate = now;
+  }
+  appData.settings.currency = cur;
+  appData.settings.amounts = { currency: cur, rate };
+}
+
+// Before 1.18.0 amounts moved with the rate of the day, and older versions still do that. From here on they stay
+// as they were shown last. Also after the currency was changed on a device with an older version.
+async function settleAmounts() {
+  const cur = chosenCurrency(), now = dayRate, note = appData.settings.amounts;
+  if (ledgerNote() || !now || rateFor !== cur) return;
+  const from = goodNote(note) ? note : { currency: 'USD', rate: 1 }, was = from.currency === 'USD' ? 1 : await rateOf(from.currency);
+  if (!was || ledgerNote() || appData.settings.amounts !== note || chosenCurrency() !== cur) return;
+  moveAmounts(cur, from, 'convert', now / was);
+  applyNote();
+  showBtcPrice();
+  if (!isLocked) await saveSyncState();
 }
 
 function retentionLabel(days) {
@@ -6279,6 +6463,7 @@ function handleDonateBtc(panelId) {
 // ── CACHE IMPORT ──────────────────────────────────────────────────────────
 
 let pendingImportItems = null;
+let pendingImportFrom = null; // currency of the file and the note of its amounts
 let pendingImportBalance = null;
 let pendingImportBtcBalance = null;
 
@@ -6320,6 +6505,11 @@ function presentCacheImport(json) {
   const incomeCount = items.filter(r => r.direction === 'income').length;
   const expenseCount = items.filter(r => r.direction === 'expense').length;
 
+  // Without a note Cache counted every number as dollars
+  const fileCur = CURRENCIES[json.currency] ? json.currency : 'USD';
+  pendingImportFrom = { cur: fileCur, note: noteFor(fileCur, json.amounts) || { currency: 'USD', rate: 1 } };
+  if (json.exchangeRate) keepPrice(fileCur, Number(json.exchangeRate.value), json.exchangeRate.date);
+
   pendingImportItems = items;
   pendingImportBalance = (typeof json.balance === 'number') ? json.balance : null;
   pendingImportBtcBalance = null;
@@ -6330,7 +6520,7 @@ function presentCacheImport(json) {
   const preview = document.getElementById('cache-import-preview');
   if (!preview) { showToast('Import is only available during initial setup', 'error'); return; }
   let summary = 'Found ' + items.length + ' recurring items (' + incomeCount + ' income, ' + expenseCount + ' expenses)';
-  if (pendingImportBalance !== null) summary += '<br>Balance: <span class="privacy-amt">' + fmtMoney(pendingImportBalance) + '</span>';
+  if (pendingImportBalance !== null) summary += '<br>Balance: <span class="privacy-amt">' + fmtFiat(pendingImportBalance, pendingImportFrom.note) + '</span>';
   if (pendingImportBtcBalance !== null) summary += '<br>BTC Balance: <span class="privacy-amt">' + fmtSats(pendingImportBtcBalance) + '</span>';
   preview.innerHTML = '<div class="import-preview">' + summary + '<br><br>' +
     '<div style="display:flex;justify-content:center;gap:8px;margin-top:4px">' +
@@ -6342,18 +6532,33 @@ async function confirmImport() {
   if (!pendingImportItems) return;
   if (tourDemoData) endTour();
 
+  // The amounts as Cache shows them. An empty Cache Flow also takes over the currency
+  const { cur: fileCur, note } = pendingImportFrom;
+  const takeOver = syncIsEmpty(appData) && chosenCurrency() === 'USD';
+  const cur = takeOver ? fileCur : shownCurrency();
+  const [was, now] = await Promise.all([rateOf(note.currency), rateOf(cur)]);
+  if (!pendingImportItems || isLocked) return;
+  const k = cur === note.currency ? 1 : was && now / was;
+  if (!k) {
+    ask({ title: 'No exchange rate', text: 'These amounts are in ' + CURRENCIES[note.currency].name + ', and Cache Flow does not know the exchange rate yet. Try again with a connection.', ok: 'OK', cancel: '' });
+    return;
+  }
+  if (takeOver) appData.settings = { ...appData.settings, currency: cur, amounts: { currency: cur, rate: now || note.rate } };
+  applyNote();
+  const taken = v => parseFloat(v) * note.rate * k / fxRate;
+
   pendingImportItems.forEach(item => {
     const existing = appData.recurring.find(r => r.sourceId === item.id);
     if (existing) {
       existing.name = item.name;
-      existing.amount = parseFloat(item.amount);
+      existing.amount = taken(item.amount);
       existing.frequency = item.frequency;
       existing.direction = item.direction;
     } else {
       appData.recurring.push({
         id: generateId(),
         name: item.name,
-        amount: parseFloat(item.amount),
+        amount: taken(item.amount),
         frequency: item.frequency,
         direction: item.direction,
         nextDue: calcNextDue(item.frequency),
@@ -6369,7 +6574,7 @@ async function confirmImport() {
   migrateRecurringUnits(appData.recurring);
 
   if (pendingImportBalance !== null) {
-    appData.balance = pendingImportBalance;
+    appData.balance = taken(pendingImportBalance);
     pendingImportBalance = null;
   }
   if (pendingImportBtcBalance !== null) {
@@ -6378,6 +6583,7 @@ async function confirmImport() {
   }
   appData.importedAt = new Date().toISOString();
   pendingImportItems = null;
+  if (takeOver) await refreshPrices();
   await encryptAndSave();
   switchTab('recurring');
   renderAll();
@@ -6390,6 +6596,115 @@ function cancelImport() {
   pendingImportBtcBalance = null;
   const el = document.getElementById('cache-import-preview');
   if (el) el.innerHTML = '';
+}
+
+// ── AMOUNTS IN THE CHOSEN CURRENCY ──────────────────────────────────────────
+// Cache and Cache Flow share this block. Each ledger has a note { currency, rate }:
+// stored number x rate = amount in that currency. The rate is fixed, so an amount stays what it was
+// when it was typed. The rate of the day is only for what has a price in dollars, like bitcoin.
+// Dollars always have the rate 1.
+let dayRate = 1; // from dollars to the chosen currency today, 0 when it is not known
+
+function goodNote(n) { return !!n && !!CURRENCIES[n.currency] && n.rate > 0 && n.rate < Infinity; }
+
+// The note for data from storage, a file or another device. Older versions do not write one. Then the
+// note this device has for the same currency (own) counts. null: not known
+function noteFor(cur, n, own) {
+  if (cur === 'USD') return { currency: 'USD', rate: 1 };
+  const fits = [n, own].find(x => goodNote(x) && x.currency === cur);
+  return fits ? { currency: cur, rate: Number(fits.rate) } : null;
+}
+
+// A stored number in a field: as it was typed, or in cents after a conversion
+function fieldAmount(n, rate) {
+  return rate === 1 && Number(Number(n).toFixed(6)) === Number(n) ? n : Math.round(n * rate * 100) / 100;
+}
+
+function applyNote() {
+  const n = ledgerNote();
+  dollarsOnly = !n && !dayRate;
+  fxRate = n ? n.rate : dayRate || 1;
+}
+
+// A price in dollars as a stored number, or null when there is no exchange rate
+function fromDollars(usd) { return dollarsOnly || dayRate === fxRate ? usd : dayRate ? usd * dayRate / fxRate : null; }
+
+// Today's rate from dollars, or the last known one. 0 when there is none
+function isOld(price) { return Date.now() - Date.parse(price.at) > 10 * 60 * 1000; }
+async function rateOf(cur) {
+  const kept = keptPrice(cur);
+  if (cur === 'USD') return 1;
+  if (kept && !isOld(kept)) return kept.v;
+  try { keepPrice(cur, (await askPrice('https://api.frankfurter.dev/v1/latest?from=USD&to=' + cur)).rates[cur]); } catch (_) {}
+  return (keptPrice(cur) || { v: 0 }).v;
+}
+
+function numberText(n, sign = '') {
+  const text = Math.abs(n).toLocaleString(NUMBER_STYLE, { maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 });
+  return '<span class="privacy-amt">' + (n < 0 ? '-' : '') + sign + text + '</span>';
+}
+function amountText(cur, n) { return numberText(n, CURRENCIES[cur].symbol); }
+
+// Asks what happens to the amounts and changes the currency. Resolves to false when nothing changed
+async function changeCurrency(cur) {
+  const from = ledgerNote() || { currency: 'USD', rate: 1 }, ex = from.currency !== cur && exampleAmount();
+  const slow = ex && setTimeout(() => showToast('Getting the exchange rate…'), 800);
+  const [was, now] = await Promise.all([rateOf(from.currency), rateOf(cur)]);
+  clearTimeout(slow);
+  const k = was && now ? now / was : 0;
+  if (isLocked) return false;
+  let how = k ? 'convert' : 'keep';
+  if (ex) {
+    const n = ex.value * from.rate, becomes = amount => amountText(from.currency, n) + ' becomes ' + amountText(cur, amount);
+    const old = [from.currency, cur].map(c => c !== 'USD' && keptPrice(c)).filter(p => p && isOld(p)).map(p => p.at).sort()[0];
+    how = await ask({
+      title: 'Change to ' + CURRENCIES[cur].name,
+      text: 'What should happen to the amounts you already have?' + (k ? '' : ' There is no exchange rate without a connection, so they can only keep their numbers.'),
+      options: [
+        { value: 'convert', html: 'Convert them once with ' + (old ? 'the rate from ' + dayLabel(old) : 'today\'s rate') + '. ' + becomes(n * k) },
+        { value: 'keep', html: 'Keep the numbers. ' + becomes(n) }
+      ].slice(k ? 0 : 1),
+      pick: how, ok: 'Change'
+    });
+    if (!how || isLocked) return false;
+  }
+  const last = ledgerNote() || { currency: 'USD', rate: 1 };
+  if (last.currency !== from.currency || last.rate !== from.rate) return changeCurrency(cur); // changed meanwhile in another tab or on another device
+  moveAmounts(cur, from, how, k, now);
+  applyNote();
+  return true;
+}
+
+// Told once when a copy comes from a device that still shows and stores amounts with the rate of the day
+let _toldOld = false;
+function tellOldVersion(event) {
+  const v = (event.tags.find(t => t[0] === 'client') || [])[2];
+  if (_toldOld || _askDone || !v || !versionLt(v, NOTE_SINCE) || chosenCurrency() === 'USD') return;
+  _toldOld = true;
+  ask({ title: 'Update your other device', text: 'Your other device has an older version of ' + APP_NAME + '. Reload it there, and check amounts you typed on it.', ok: 'OK', cancel: '' });
+}
+
+// ── One card for questions ──
+// Resolves to the picked value (true without options), or to null for Cancel, Esc and Back. Texts are HTML.
+let _askDone = null;
+function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', danger }) {
+  answer(null);
+  const d = document.getElementById('ask-dialog');
+  d.innerHTML = '<h2 id="ask-title">' + title + '</h2><p>' + text + '</p>' + extra +
+    (options || []).map(o => '<label class="ask-option"><input type="radio" name="ask" value="' + o.value + '"' + (o.value === pick ? ' checked' : '') +
+      ' onchange="document.getElementById(\'ask-ok\').disabled=false"><span>' + o.html + '</span></label>').join('') +
+    '<div class="keep-buttons">' + (cancel ? '<button onclick="answer(null)">' + cancel + '</button>' : '') +
+    '<button class="go' + (danger ? ' danger' : '') + '" id="ask-ok" onclick="answer((document.querySelector(\'#ask-dialog input:checked\')||{value:true}).value)"' +
+    (options && !pick ? ' disabled' : '') + '>' + ok + '</button></div>';
+  d.onclose = () => { if (!d.open) answer(null); };
+  d.showModal();
+  return new Promise(resolve => { _askDone = resolve; });
+}
+function answer(value) {
+  const done = _askDone;
+  _askDone = null;
+  document.getElementById('ask-dialog').close();
+  if (done) done(value);
 }
 
 // ── BACKUP REMINDER AND LAST KNOWN PRICES ───────────────────────────────────
@@ -6429,8 +6744,8 @@ async function askPrice(url) {
 function shownCurrency() { return dollarsOnly ? 'USD' : chosenCurrency(); }
 
 function useRate(rate) {
-  fxRate = rate ? rate.v : 1;
-  dollarsOnly = !rate;
+  dayRate = rate ? rate.v : 0;
+  applyNote();
   rateFor = chosenCurrency();
   const pair = document.getElementById('btcPairLabel');
   if (pair) pair.textContent = 'BTC / ' + shownCurrency();
@@ -6458,16 +6773,16 @@ async function fetchFxRate(hold) {
 function pickBtcPrice(price) {
   const kept = price > 0 ? null : keptBtcPrice();
   btcMissing = !(price > 0) && !kept;
-  btcAt = kept && Date.now() - Date.parse(kept.at) > 10 * 60 * 1000 ? kept.at : null;
+  btcAt = kept && isOld(kept) ? kept.at : null;
   return price > 0 ? price : kept ? kept.v : null;
 }
 
 function showPriceNote() {
   const parts = [];
   if (dollarsOnly && !rateAsked) parts.push('No exchange rate for ' + chosenCurrency() + ' yet, so amounts are in US dollars.');
-  if (rateAt) parts.push('Old exchange rate, from ' + dayLabel(rateAt) + '.');
+  if (rateAt && (hasBitcoin() || !ledgerNote())) parts.push('Old exchange rate, from ' + dayLabel(rateAt) + '.');
   if (btcAt && !btcAsked) parts.push('Old Bitcoin price, from ' + dayLabel(btcAt) + '.');
-  if (btcMissing && !btcAsked && hasBitcoin()) parts.push('No Bitcoin price yet, so bitcoin is not counted.');
+  if (!btcPrice && !btcAsked && !rateAsked && hasBitcoin()) parts.push('No Bitcoin price yet, so bitcoin is not counted.');
   const note = document.getElementById('priceNote');
   note.textContent = parts.join(' ');
   note.classList.toggle('hidden', !parts.length);
@@ -6475,7 +6790,7 @@ function showPriceNote() {
 
 // Every 5 minutes and when the connection is back
 function checkPrices() {
-  if (rateAt || dollarsOnly) refreshPrices(true);
+  if (rateAt || !dayRate) refreshPrices(true);
   else fetchBtcPrice(false);
 }
 window.addEventListener('online', checkPrices);
@@ -6485,7 +6800,7 @@ function pricesForExport() {
   const cur = chosenCurrency(), rate = keptPrice(cur), btc = keptBtcPrice();
   return {
     exchangeRate: rate && { value: rate.v, date: rate.at },
-    btcPriceAtExport: dollarsOnly ? null : btcPrice,
+    btcPriceAtExport: dollarsOnly ? null : btcUsd,
     btcPriceDate: btc && btc.at
   };
 }
@@ -6654,7 +6969,8 @@ function buildExportPayload(mask) {
 }
 
 function downloadExport(obj, filename) {
-  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const isText = typeof obj === 'string';
+  const blob = new Blob([isText ? obj : JSON.stringify(obj, null, 2)], { type: isText ? 'text/plain' : 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -6671,16 +6987,19 @@ function exportFilename(mask, encrypted) {
 
 // lock: app or own, tells the import which password to ask for
 async function exportLocked(key, salt, lock, mask) {
-  const { iv, ct } = await encryptPayload(JSON.stringify(buildExportPayload(mask)), key);
-  downloadExport({
+  const enc = await encryptPayload(JSON.stringify(buildExportPayload(mask)), key);
+  downloadExport(backupEnvelope({ ...enc, salt }, lock, mask), exportFilename(mask, true));
+}
+
+function backupEnvelope({ salt, iv, ct }, lock, masked) {
+  return {
     _cacheflow: ENC_EXPORT_MAGIC,
     version: ENC_EXPORT_VERSION,
     kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: PBKDF2_ITERS },
     cipher: 'AES-GCM',
-    salt, iv, ct, lock,
-    masked: mask,
+    salt, iv, ct, lock, masked,
     exportedAt: new Date().toISOString()
-  }, exportFilename(mask, true));
+  };
 }
 
 function showExportPasswordPrompt() {
@@ -6789,7 +7108,7 @@ function presentBackupPreview(json) {
 
   const rCount = json.recurring.length;
   const hCount = (json.history || []).length;
-  const bal = typeof json.balance === 'number' ? fmtMoney(json.balance) : '—';
+  const bal = typeof json.balance === 'number' ? fmtFiat(json.balance, noteIn(json)) : '—';
   const btc = typeof json.btcBalance === 'number' && json.btcBalance > 0 ? fmtSats(json.btcBalance) : null;
   const saved = json.savedAt ? new Date(json.savedAt).toLocaleDateString() : 'unknown';
 
@@ -6890,6 +7209,7 @@ async function confirmBackupImport() {
   refreshDisplayUnitToggle();
   applyPrivacyMode();
   takePrices(d, chosenCurrency(), 'BTC-USD');
+  if (!goodNote(appData.settings.amounts) && d.exchangeRate) appData.settings.amounts = noteIn(d); // as shown on the day of the backup
   await refreshPrices();
 
   pendingBackupData = null;
@@ -6908,7 +7228,7 @@ function cancelBackupImport() {
 // ── CLEAR ALL DATA ────────────────────────────────────────────────────────
 
 async function clearAllData() {
-  if (!confirm('Are you sure? This will permanently delete all your data.' + (appData.sync.enabled ? '\n\nYou use sync, so an encrypted copy stays on the relays and your other devices keep their data. To remove the copy, press Cancel and first turn sync off on all devices.' : ''))) return;
+  if (!confirm('Are you sure? This will permanently delete all your data.' + (appData.sync.enabled ? '\n\nYou use sync, so a locked copy stays on the servers and your other devices keep their data. To remove the copy, press Cancel and first turn sync off on all devices.' : ''))) return;
   if (!confirm('Really? This cannot be undone.')) return;
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
@@ -6928,51 +7248,51 @@ async function clearAllData() {
 // ── INLINE BALANCE EDITOR ─────────────────────────────────────────────────
 
 function startBalanceEdit() {
-  const balEl = document.getElementById('balanceDisplay');
-  const current = toDisplayFiat(appData.balance);
-  balEl.onclick = null;
-  balEl.className = 'sub-value';
-  balEl.innerHTML = '<input class="balance-edit-input" id="balance-edit" type="number" step="0.01" value="' + current + '">';
-  const input = document.getElementById('balance-edit');
-  input.focus();
-  input.select();
-  input.onkeydown = async function(e) {
-    if (e.key === 'Enter') {
-      const val = parseFloat(input.value);
-      if (!isNaN(val)) {
-        appData.balance = fromDisplayFiat(val);
-        await encryptAndSave();
-      }
-      renderAll();
-    } else if (e.key === 'Escape') {
-      renderAll();
-    }
-  };
-  input.onblur = function() { renderAll(); };
+  editBalance('balanceDisplay', '<input class="balance-edit-input" id="balance-edit" type="number" step="0.01" aria-label="Cash balance" value="' + toDisplayFiat(appData.balance) + '">', text => {
+    const val = parseFloat(text);
+    if (!isNaN(val)) appData.balance = fromDisplayFiat(val);
+  });
 }
 
 function startBtcBalanceEdit() {
-  const btcEl = document.getElementById('btcBalanceDisplay');
-  const current = appData.btcBalance;
-  btcEl.onclick = null;
-  btcEl.className = 'sub-value';
-  btcEl.innerHTML = '<input class="btc-balance-edit-input" id="btc-balance-edit" type="number" step="1" min="0" value="' + current + '" placeholder="sats">';
-  const input = document.getElementById('btc-balance-edit');
+  editBalance('btcBalanceDisplay', '<input class="btc-balance-edit-input" id="btc-balance-edit" type="number" step="1" min="0" aria-label="Bitcoin balance in sats" value="' + appData.btcBalance + '" placeholder="sats">', text => {
+    const val = parseInt(text, 10);
+    if (!isNaN(val) && val >= 0) appData.btcBalance = val;
+  });
+}
+
+// Enter and a tap somewhere else save, Escape cancels
+function editBalance(id, html, take) {
+  const el = document.getElementById(id);
+  el.onclick = null;
+  el.className = 'sub-value';
+  el.innerHTML = html;
+  const input = el.firstChild, before = input.value;
   input.focus();
   input.select();
-  input.onkeydown = async function(e) {
-    if (e.key === 'Enter') {
-      const val = parseInt(input.value, 10);
-      if (!isNaN(val) && val >= 0) {
-        appData.btcBalance = val;
-        await encryptAndSave();
-      }
-      renderAll();
-    } else if (e.key === 'Escape') {
-      renderAll();
+
+  // Safari on the iPhone keeps the field open after a tap elsewhere. A mouse that selects text may end outside
+  const tapped = e => { if (e.target !== input && (e.pointerType !== 'mouse' || document.activeElement !== input)) finish(true); };
+  let done = false;
+  function finish(save) {
+    if (done) return;
+    done = true;
+    document.removeEventListener('pointerup', tapped, true);
+    if (!input.isConnected || isLocked) return; // drawn again or locked meanwhile
+    if (save && input.value !== before) {
+      take(input.value);
+      encryptAndSave().catch(err => console.warn('Balance not saved:', err));
     }
+    renderBalanceHeader();
+    // The rest waits a moment, or a tapped button would be replaced before it gets the click
+    setTimeout(() => { if (!isLocked && !formOpen()) renderAll(); }, 400);
+  }
+  input.onkeydown = e => {
+    if (e.key === 'Enter') finish(true);
+    else if (e.key === 'Escape') finish(false);
   };
-  input.onblur = function() { renderAll(); };
+  input.onblur = () => setTimeout(() => { if (document.activeElement !== input) finish(true); }); // still active: only the window lost the focus
+  setTimeout(() => { if (!done) document.addEventListener('pointerup', tapped, true); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -7259,7 +7579,8 @@ async function submitQuickAdd() {
 // ── BTC PRICE TICKER ─────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-let btcPrice = null;
+let btcUsd   = null; // in dollars
+let btcPrice = null; // the same as a stored number, null when bitcoin cannot be counted
 let btcFetchedAt = null;
 
 async function fetchBtcPrice(manual) {
@@ -7276,10 +7597,10 @@ async function fetchBtcPrice(manual) {
   btcAsked = '';
   const fresh = price > 0;
   if (fresh) { keepPrice('BTC-USD', price); btcFetchedAt = new Date(); }
-  btcPrice = pickBtcPrice(price);
+  btcUsd = pickBtcPrice(price);
   showBtcPrice();
   showPriceNote();
-  if (!btcPrice && displayUnit === 'sats') {
+  if (!btcPrice && !rateAsked && displayUnit === 'sats') {
     displayUnit = 'fiat';
     appData.settings.displayUnit = 'fiat';
     renderAll();
@@ -7301,7 +7622,9 @@ async function fetchBtcPrice(manual) {
   if (manual) showToast(fresh ? 'BTC price updated' : 'Could not fetch BTC price', fresh ? 'success' : 'error');
 }
 
+// After every change of the Bitcoin price, the rate or the note
 function showBtcPrice() {
+  btcPrice = btcUsd && fromDollars(btcUsd);
   const disp = document.getElementById('btcPriceDisplay');
   disp.className = 'btc-price-val';
   disp.style.color = btcPrice ? '' : 'var(--text-dim)';
@@ -7312,17 +7635,18 @@ function showBtcPrice() {
 function chosenCurrency() { return CURRENCIES[appData.settings.currency] ? appData.settings.currency : 'USD'; }
 function hasBitcoin() { return appData.btcBalance > 0; }
 function lastSavedAt() { return appData.savedAt; }
-function keptBtcPrice() { return keptPrice('BTC-USD'); } // btcPrice is always in dollars
+function keptBtcPrice() { return keptPrice('BTC-USD'); }
 function livePrice() { return btcAt ? null : btcPrice; } // for what is written into the history
 
 // Rate and Bitcoin price together: after unlock, for a restored backup and for another currency
 // quiet: by itself, so nobody renders everything afterwards.
-// The rate must not change under an amount that is being typed.
+// The rate must not change under an amount that is being typed. It can only change while there is no note.
 async function refreshPrices(quiet) {
   if (quiet && formOpen()) return;
-  const rate = fetchFxRate(() => (quiet || !waited) && formOpen()), waited = dollarsOnly;
-  if (!btcPrice) btcPrice = pickBtcPrice(0);
-  const shown = rate.then(() => { showBtcPrice(); if (!formOpen()) renderAll(); });
+  const rate = fetchFxRate(() => quiet && !ledgerNote() && formOpen()), waited = dollarsOnly;
+  settleAmounts();
+  if (!btcUsd) btcUsd = pickBtcPrice(0);
+  const shown = rate.then(settleAmounts).then(() => { showBtcPrice(); showPriceNote(); refreshDisplayUnitToggle(); if (!formOpen()) renderAll(); });
   if (waited) await shown; // rather wait than show dollars first
   showBtcPrice();
   if (btcAt || btcMissing) fetchBtcPrice(false);
@@ -7354,8 +7678,8 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 // Sync-specific steps - appended to the full first-run tour, AND used standalone
 // as a "mini-tour" for existing users when they upgrade to a version that ships sync.
 const SYNC_TOUR_STEPS = [
-  { target: null, label: 'Cross-device sync', body: 'Cache Flow can now sync your data across devices over <strong>Nostr</strong>. Pair your phone, laptop, and tablet with a single <strong>sync key</strong> and changes on one device propagate to the others.<br><br>An encrypted copy then goes to public relays. Only devices with your sync key can read it. The relays can see when you use Cache Flow and your internet address. Off by default.' },
-  { target: '#settingsBtn', label: 'Where to set it up', body: 'Open <strong>Settings</strong> from the bottom bar, then click <strong>Configure sync…</strong> to start. The wizard will walk you through generating a fresh sync key (recommended) or pasting an existing one.', onEnter: () => switchTab('dashboard') }
+  { target: null, label: 'Cross-device sync', body: 'Cache Flow can keep your data the same on your phone, laptop and tablet. They share one <strong>sync code</strong>, and a change on one device shows up on the others.<br><br>A locked copy then goes to public servers. Only devices with your code can open it. The servers can see when you use Cache Flow and your internet address. Off by default.' },
+  { target: '#settingsBtn', label: 'Where to set it up', body: 'Open <strong>Settings</strong> from the bottom bar, then tap <strong>Configure sync…</strong>. Create a new sync code on your first device and enter it on the others.', onEnter: () => switchTab('dashboard') }
 ];
 
 const TOUR_STEPS = [
@@ -7605,16 +7929,8 @@ window.addEventListener('appinstalled', () => {
   try {
     const hasEncrypted = !!localStorage.getItem(STORAGE_ENC);
     if (hasEncrypted) {
-      if (!storedSalt()) {
-        if (confirm('Data appears corrupted (missing encryption metadata). Clear and start fresh?')) {
-          localStorage.removeItem(STORAGE_ENC);
-          localStorage.removeItem(STORAGE_META);
-          isFirstRun = true;
-          showLockScreen('set');
-          return;
-        }
-      }
       showLockScreen('unlock');
+      if (!lockedParts(localStorage.getItem(STORAGE_ENC))) showLockProblem(damagedData());
     } else {
       isFirstRun = true;
       // Show PWA install gate before password setup (first visit only)
@@ -7638,12 +7954,8 @@ window.addEventListener('appinstalled', () => {
       }
     }
   } catch (e) {
-    if (confirm('Error loading data: ' + e.message + '. Clear and start fresh?')) {
-      localStorage.removeItem(STORAGE_ENC);
-      localStorage.removeItem(STORAGE_META);
-    }
-    isFirstRun = true;
-    showLockScreen('set');
+    showLockScreen('unlock');
+    showLockProblem(storageBlocked());
   }
 
 })();
