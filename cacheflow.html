@@ -1036,7 +1036,7 @@
   <p>Safari can delete the data of a website you have not opened during 7 days of using Safari.<span id="keep-home"> An app on your Home Screen is not affected.</span></p>
   <ol id="keep-steps">
     <li>Tap <strong>Back up now</strong> and save the file.</li>
-    <li>Tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Share</strong> in Safari, then <strong>Add to Home Screen</strong>. Share can be in the menu next to the address.</li>
     <li>Open Cache Flow from your Home Screen. It starts empty, so set your password and use <strong>Import JSON</strong> in Settings with the file.</li>
   </ol>
   <p id="keep-mac">Make a backup now and then. If your data is ever gone, use <strong>Import JSON</strong> in Settings with the file.</p>
@@ -2433,7 +2433,7 @@ document.addEventListener('visibilitychange', () => {
 function formOpen() { return [...document.querySelectorAll('#app input:not(#tx-search)')].some(el => el.offsetParent); }
 
 async function showLedger() {
-  if (_pricesFor !== chosenCurrency()) await refreshPrices();
+  if (rateFor !== chosenCurrency()) await refreshPrices();
   renderAll();
 }
 
@@ -6408,6 +6408,7 @@ let rateAt      = null;  // date of the exchange rate in use, when it could not 
 let btcAt       = null;  // the same for the Bitcoin price
 let btcMissing  = false; // no Bitcoin price is known at all
 let dollarsOnly = false; // no exchange rate is known for the chosen currency, so amounts are shown in dollars
+let rateFor     = '';    // the chosen currency when the rate was set
 let rateAsked   = false; // waiting for an answer
 let btcAsked    = '';    // the currency in which the Bitcoin price was asked
 
@@ -6430,12 +6431,13 @@ function shownCurrency() { return dollarsOnly ? 'USD' : chosenCurrency(); }
 function useRate(rate) {
   fxRate = rate ? rate.v : 1;
   dollarsOnly = !rate;
+  rateFor = chosenCurrency();
   const pair = document.getElementById('btcPairLabel');
   if (pair) pair.textContent = 'BTC / ' + shownCurrency();
 }
 
-// Uses the last known rate until the answer is there
-async function fetchFxRate() {
+// Uses the last known rate until the answer is there. hold: tells whether the new rate has to wait
+async function fetchFxRate(hold) {
   const cur = chosenCurrency(), before = cur === 'USD' ? { v: 1 } : keptPrice(cur);
   useRate(before);
   rateAsked = cur !== 'USD';
@@ -6445,8 +6447,10 @@ async function fetchFxRate() {
     if (cur !== chosenCurrency()) return;
     rateAsked = false;
   }
-  if (fresh > 0) { keepPrice(cur, fresh); useRate({ v: fresh }); }
-  rateAt = fresh > 0 || !before ? null : before.at || null;
+  if (fresh > 0) keepPrice(cur, fresh);
+  const use = fresh > 0 && !(hold && hold());
+  if (use) useRate({ v: fresh });
+  rateAt = use || !before ? null : before.at || null;
   showPriceNote();
 }
 
@@ -6471,7 +6475,7 @@ function showPriceNote() {
 
 // Every 5 minutes and when the connection is back
 function checkPrices() {
-  if (rateAt || dollarsOnly) refreshPrices();
+  if (rateAt || dollarsOnly) refreshPrices(true);
   else fetchBtcPrice(false);
 }
 window.addEventListener('online', checkPrices);
@@ -6976,18 +6980,19 @@ function startBtcBalanceEdit() {
 // ══════════════════════════════════════════════════════════════════════════
 
 async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
+  const price = livePrice(); // can change during the animation
   // Validate btcPrice before animating or mutating state on btc-buy
   if (recurringId) {
     const rCheck = appData.recurring.find(x => x.id === recurringId);
     if (!rCheck) return;
-    if (rCheck.direction === 'btc-buy' && !livePrice()) {
+    if (rCheck.direction === 'btc-buy' && !price) {
       showToast('BTC price unavailable - cannot process', 'error');
       return;
     }
   } else if (oneoffId) {
     const oCheck = appData.oneoffs.find(x => x.id === oneoffId);
     if (!oCheck) return;
-    if (oCheck.direction === 'btc-buy' && !livePrice()) {
+    if (oCheck.direction === 'btc-buy' && !price) {
       showToast('BTC price unavailable - cannot process', 'error');
       return;
     }
@@ -7049,11 +7054,11 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     const isIncomeSide = entry.direction === 'income' || entry.direction === 'btc-income';
     if (isIncomeSide) {
       appData.btcBalance += sats;
-      entry.btcPriceAtTime = livePrice();
+      entry.btcPriceAtTime = price;
       toastMsg = privOn ? ('Received: ' + entry.name) : ('Received: ' + entry.name + ' - +' + fmtSats(sats));
     } else {
       appData.btcBalance -= sats;
-      entry.btcPriceAtTime = livePrice();
+      entry.btcPriceAtTime = price;
       toastMsg = privOn ? ('Paid: ' + entry.name) : ('Paid: ' + entry.name + ' - −' + fmtSats(sats));
     }
   } else if (entry.direction === 'expense') {
@@ -7064,15 +7069,15 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     toastMsg = 'Received: ' + entry.name;
   } else if (entry.direction === 'btc-income') {
     appData.btcBalance += Math.round(entry.amount);
-    entry.btcPriceAtTime = livePrice();
+    entry.btcPriceAtTime = price;
     toastMsg = privOn ? ('Received: ' + entry.name) : ('Received: ' + entry.name + ' - +' + fmtSats(Math.round(entry.amount)));
   } else if (entry.direction === 'btc-buy') {
-    if (!livePrice()) { showToast('BTC price unavailable - cannot process', 'error'); return; }
-    const satsReceived = Math.round((entry.amount / btcPrice) * 1e8);
+    if (!price) { showToast('BTC price unavailable - cannot process', 'error'); return; }
+    const satsReceived = Math.round((entry.amount / price) * 1e8);
     appData.balance -= entry.amount;
     appData.btcBalance += satsReceived;
     entry.satsReceived = satsReceived;
-    entry.btcPriceAtTime = livePrice();
+    entry.btcPriceAtTime = price;
     toastMsg = privOn ? ('DCA: ' + entry.name) : ('DCA: -' + fmtMoney(entry.amount) + ' → +' + fmtSats(satsReceived));
   }
 
@@ -7311,14 +7316,14 @@ function keptBtcPrice() { return keptPrice('BTC-USD'); } // btcPrice is always i
 function livePrice() { return btcAt ? null : btcPrice; } // for what is written into the history
 
 // Rate and Bitcoin price together: after unlock, for a restored backup and for another currency
-let _pricesFor = '';
-async function refreshPrices() {
-  if (formOpen()) return; // the rate must not change under an amount that is being typed
-  _pricesFor = chosenCurrency();
-  const rate = fetchFxRate(), waited = dollarsOnly;
+// quiet: by itself, so nobody renders everything afterwards.
+// The rate must not change under an amount that is being typed.
+async function refreshPrices(quiet) {
+  if (quiet && formOpen()) return;
+  const rate = fetchFxRate(() => (quiet || !waited) && formOpen()), waited = dollarsOnly;
   if (!btcPrice) btcPrice = pickBtcPrice(0);
-  if (waited) await rate; // rather wait than show dollars first
-  else rate.then(() => { showBtcPrice(); if (!formOpen()) renderAll(); });
+  const shown = rate.then(() => { showBtcPrice(); if (!formOpen()) renderAll(); });
+  if (waited) await shown; // rather wait than show dollars first
   showBtcPrice();
   if (btcAt || btcMissing) fetchBtcPrice(false);
 }
