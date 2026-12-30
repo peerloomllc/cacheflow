@@ -42,18 +42,23 @@ On first launch, set a password. This derives your encryption key. You can chang
 
 ## How it works
 
-All data stays on your device. The only network requests are:
+Your data stays on your device unless you turn on sync or save an export. The network requests are:
 
 | Request | Purpose |
 |---------|---------|
 | CoinGecko / Coinbase API | BTC price |
 | frankfurter.dev | Currency exchange rates |
+| Nostr relays | Sync, if you turn it on, sends an encrypted copy of your data |
 
 ### Data storage
 
 - `cacheflow-v1-enc` in localStorage: AES-256-GCM ciphertext of your data and the PBKDF2 salt (not secret)
 - `cacheflow-v1-meta` in localStorage: the salt of data last saved before 1.16
 - `cacheflow-v1-unsaved` in localStorage: AES-256-GCM ciphertext of a change from a tab that locked itself while another tab had a newer version. Removed once you choose which version to keep
+- `cacheflow-v1-prices` in localStorage: the last exchange rates and Bitcoin prices with their dates, for use without a connection
+- `cacheflow-v1-backup` in localStorage: the dates of the last backup and the last reminder
+
+An export is encrypted with your app password unless you choose another password or no lock.
 
 The password is never stored. The derived `CryptoKey` is held in memory only and cleared on lock or idle timeout.
 
@@ -75,7 +80,7 @@ Everything lives in one file (`cacheflow.html`):
 ## Security model
 
 - AES-256-GCM with PBKDF2-derived keys (310,000 iterations, SHA-256)
-- No plaintext ever hits disk; data is encrypted before writing to localStorage
+- Your data is encrypted before it is written to localStorage. Only an export you choose not to lock is readable
 - 15-minute idle auto-lock destroys the in-memory key
 - No server, no cookies, no analytics and no telemetry
 
