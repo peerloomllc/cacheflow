@@ -1342,6 +1342,7 @@ const CHANGELOG = [
     'If you undo a payment, dates you skipped stay skipped, and an amount or name you changed only for that date comes back',
     'A balance you type during the tour stays when the tour ends',
     'Ctrl+L goes to the address bar of your browser again and no longer locks the app',
+    'When you remove a server from the list, Cache Flow asks it to remove the locked copy too',
     'Report Issue opens the page of Cache Flow'
   ]},
   { version: '1.20.0', items: [
@@ -6192,16 +6193,34 @@ function removeSyncedCopy() {
     const look = await fetchLatestSyncEvent(st.relays, pubkeyHex, 'all');
     const up = look.answers.filter(a => a.ok).map(a => a.url);
     const t = Math.max(Math.floor(Date.now() / 1000), look.event ? look.event.created_at : 0, st.lastSyncedEventTime);
-    await publishSyncEvent(up, NostrTools.finalizeEvent({
-      kind: 5, created_at: t, content: '',
-      tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
-    }, sk));
+    await publishSyncEvent(up, deleteRequest(sk, pubkeyHex, t));
     const sent = await publishSyncEvent(up, buildSyncEvent(sk, '', t + 1));
     const after = await fetchLatestSyncEvent(up, pubkeyHex, 'all');
     return { taken: sent.ok, left: look.silent.concat(after.answers.filter(a => !a.ok || (a.event && a.event.content !== '')).map(a => a.url)) };
   }).finally(() => sk.fill(0));
   _syncTurn = run.catch(() => {});
   return run;
+}
+
+// Ask a server that left the list to delete its copy. Resolves to true when it has none any more.
+// The empty copy is not used here: it would turn sync off on the other devices.
+function removeCopyFrom(url) {
+  const sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
+  const run = _syncTurn.then(async () => {
+    const look = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    if (!look.event) return !look.silent.length;
+    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, Math.max(Math.floor(Date.now() / 1000), look.event.created_at)));
+    const after = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    return !after.event && !after.silent.length;
+  }).catch(() => false).finally(() => sk.fill(0));
+  _syncTurn = run;
+  return run;
+}
+function deleteRequest(sk, pubkeyHex, t) {
+  return NostrTools.finalizeEvent({
+    kind: 5, created_at: t, content: '',
+    tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
+  }, sk);
 }
 
 // ── Which of two versions to keep ──
@@ -6277,10 +6296,18 @@ async function addSyncRelay() {
 }
 
 async function removeSyncRelay(url) {
+  const name = relayNames([url]);
+  if (!await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache Flow asks it to remove the locked copy it has. Your other devices keep using it until you remove it there too.', ok: 'Remove' })) return;
+  if (!currentNsec || !appData.sync.relays.includes(url)) return;
   appData.sync.relays = (appData.sync.relays || []).filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
+  const gone = removeCopyFrom(url);
   await saveSyncState();
   renderSyncSettings();
+  const ok = await gone;
+  if (isLocked) return;
+  if (ok) showToast('Server removed', 'success');
+  else showProblem('A copy may still be there', name + ' is no longer in the list, but it did not confirm that the locked copy is gone.');
 }
 
 function disableSync() { renderSyncOff(''); }
