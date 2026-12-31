@@ -5771,7 +5771,7 @@ const SERVERS_HELP = 'Sync uses public servers of the Nostr network, also called
 function syncServerRow(url, remove) {
   return '<div class="sync-relay-row">' +
            '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escAttr(url) + '\')" title="Remove server" aria-label="Remove server ' + escAttr(url) + '">×</button>' +
+           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escAttr(url.replace(/[\\']/g, '\\$&')) + '\')" title="Remove server" aria-label="Remove server ' + escAttr(url) + '">×</button>' +
          '</div>';
 }
 function syncPublicId(npub) {
@@ -6085,6 +6085,10 @@ async function syncRound(st, sk, copy, opts) {
     return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache Flow tries again at the next change or when you come back to it.');
   }
 
+  if (!event && st.lastSyncedEventId && !opts.force) {
+    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine.');
+  }
+
   let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
   if (isNew && event.content === '') {
     if (here()) await stopSyncHere('Sync was turned off on another device. The data on this device is kept.');
@@ -6202,17 +6206,21 @@ function removeSyncedCopy() {
   return run;
 }
 
-// Ask a server that left the list to delete its copy. Resolves to true when it has none any more.
+// Ask a server that left the list to delete its copy, but only when all others have one that is at least as new.
+// Resolves to { gone, missing }: missing are the servers without the newest copy.
 // The empty copy is not used here: it would turn sync off on the other devices.
-function removeCopyFrom(url) {
+function removeCopyFrom(url, others) {
   const sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
   const run = _syncTurn.then(async () => {
     const look = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
-    if (!look.event) return !look.silent.length;
-    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, Math.max(Math.floor(Date.now() / 1000), look.event.created_at)));
+    if (!look.event) return { gone: !look.silent.length, missing: [] };
+    const { answers } = await fetchLatestSyncEvent(others, pubkeyHex, 'all');
+    const missing = others.filter(u => !answers.some(a => a.url === u && a.ok && a.event && a.event.created_at >= look.event.created_at));
+    if (missing.length) return { gone: false, missing };
+    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, look.event.created_at));
     const after = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
-    return !after.event && !after.silent.length;
-  }).catch(() => false).finally(() => sk.fill(0));
+    return { gone: !after.event && !after.silent.length, missing };
+  }).catch(() => ({ gone: false, missing: [] })).finally(() => sk.fill(0));
   _syncTurn = run;
   return run;
 }
@@ -6297,17 +6305,23 @@ async function addSyncRelay() {
 
 async function removeSyncRelay(url) {
   const name = relayNames([url]);
-  if (!await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache Flow asks it to remove the locked copy it has. Your other devices keep using it until you remove it there too.', ok: 'Remove' })) return;
-  if (!currentNsec || !appData.sync.relays.includes(url)) return;
-  appData.sync.relays = (appData.sync.relays || []).filter(r => r !== url);
+  const last = () => appData.sync.relays.length < 2 && !!showProblem('Add another server first', 'Sync needs at least one server. If you want to stop syncing, turn sync off.');
+  if (last() || !await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache Flow asks it to remove the locked copy it has. If you use other devices, make sure first that they have one of your other servers in their list.', ok: 'Remove' })) return;
+  if (!currentNsec) return;
+  showToast('Removing the server…');
+  await syncNow({ force: true }); // the other servers get the newest copy first
+  if (!currentNsec || !appData.sync.relays.includes(url) || last()) return;
+  appData.sync.relays = appData.sync.relays.filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
-  const gone = removeCopyFrom(url);
+  const asked = removeCopyFrom(url, appData.sync.relays.slice());
   await saveSyncState();
   renderSyncSettings();
-  const ok = await gone;
-  if (isLocked) return;
-  if (ok) showToast('Server removed', 'success');
-  else showProblem('A copy may still be there', name + ' is no longer in the list, but it did not confirm that the locked copy is gone.');
+  const { gone, missing } = await asked;
+  if (gone) { if (!isLocked) showToast('Server removed', 'success'); return; }
+  while (_askDone) await new Promise(r => setTimeout(r, 300)); // another question is open
+  showProblem(missing.length ? 'The copy there stays' : 'A copy may still be there', name + ' is no longer in the list. ' + (missing.length
+    ? 'Its locked copy stays, because these servers do not have your last change yet: ' + relayNames(missing) + '.'
+    : 'It did not confirm that the locked copy is gone.'));
 }
 
 function disableSync() { renderSyncOff(''); }
@@ -6391,6 +6405,7 @@ function moveAmounts(cur, from, how, k, now) {
   if (now && rate !== now && (how === 'keep' || cur === 'USD' || !exampleAmount())) {
     const scale = x => { if (x.amount != null && x.amount !== '') x.amount = parseFloat(x.amount) * rate / now; };
     appData.balance = appData.balance * rate / now;
+    if (tourTyped.balance) tourTyped.balance *= rate / now;
     [...appData.recurring, ...appData.oneoffs, ...appData.history, recEditSnapshot].filter(x => x && isFiat(x)).forEach(scale);
     appData.overrides.filter(o => appData.recurring.some(r => r.id === o.recurringId && isFiat(r))).forEach(scale);
     if (how === 'convert') appData.history.forEach(h => { if (h.btcPriceAtTime) h.btcPriceAtTime *= rate / now; });
@@ -7674,6 +7689,8 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
       recurringId: r.id,
       prevNextDue: r.nextDue
     };
+    const only = ['name', 'amount'].filter(k => ov && ov[k] != null); // changed for this date only, undo brings it back
+    if (only.length) entry.only = only;
     // An earlier date that is still open stays on the list
     upsertOverride(r.id, origDate, { skipped: true });
     moveToOpenDate(r);
@@ -7777,11 +7794,7 @@ async function undoPaid(historyId, btn) {
     const restoreDate = entry.dueDate || entry.prevNextDue;
     if (r && restoreDate) {
       removeOverride(r.id, restoreDate);
-      // A name or amount that was changed for this date only
-      const only = {};
-      if (entry.name !== r.name) only.name = entry.name;
-      if (Math.abs(entry.amount - (parseFloat(r.amount) || 0)) >= 0.005) only.amount = entry.amount;
-      if (Object.keys(only).length) upsertOverride(r.id, restoreDate, only);
+      if (entry.only) upsertOverride(r.id, restoreDate, Object.fromEntries(entry.only.map(k => [k, entry[k]])));
     }
     if (r && restoreDate && (!r.nextDue || restoreDate < r.nextDue)) {
       const was = r.nextDue;
