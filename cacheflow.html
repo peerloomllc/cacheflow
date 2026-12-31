@@ -1033,8 +1033,8 @@
     <div class="settings-section">
       <div class="settings-section-label" style="margin-bottom:8px">Sync code</div>
       <div style="display:flex;gap:8px">
-        <button class="settings-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1">New sync code</button>
-        <button class="settings-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1">I have a code</button>
+        <button class="settings-btn" id="sync-mode-generate" onclick="syncSetupSetMode('generate')" style="flex:1;white-space:normal">New sync code</button>
+        <button class="settings-btn" id="sync-mode-paste" onclick="syncSetupSetMode('paste')" style="flex:1;white-space:normal">I have a code</button>
       </div>
     </div>
 
@@ -1140,7 +1140,7 @@
       <div class="about-section-label" style="margin-bottom:8px">Contact</div>
       <div class="about-links-row">
         <a class="about-link" href="mailto:peerloomllc@proton.me?subject=%5BCache%20Flow%5D%20Feedback" title="Send email">&#9993; Email</a>
-        <a class="about-link" href="https://github.com/peerloomllc/cache/issues" target="_blank" rel="noopener">&#128027; Report Issue</a>
+        <a class="about-link" href="https://github.com/peerloomllc/cacheflow/issues" target="_blank" rel="noopener">&#128027; Report Issue</a>
       </div>
     </div>
     <hr class="about-divider">
@@ -1320,7 +1320,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
 // Text follows the text size set on the phone, up to 140%
 function followTextSize() {
@@ -1338,6 +1338,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) foll
 const APP_NAME    = 'Cache Flow';
 const FILE_NAME   = 'cacheflow'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.21.0', items: [
+    'If you undo a payment, dates you skipped stay skipped, and an amount or name you changed only for that date comes back',
+    'A balance you type during the tour stays when the tour ends',
+    'Ctrl+L goes to the address bar of your browser again and no longer locks the app',
+    'When you remove a server from the list, Cache Flow asks it to remove the locked copy too',
+    'If there is no copy on your servers any more, Cache Flow tells you what to do and does not send an older version by itself',
+    'Report Issue opens the page of Cache Flow'
+  ]},
   { version: '1.20.0', items: [
     'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
     'Cache Flow follows the text size set on your phone, and long names go to a second line instead of being cut off',
@@ -1975,6 +1983,10 @@ function getSyncPool() {
   return _syncPool;
 }
 
+// The same server can be written in several ways, for example with a / at the end
+function plainUrl(url) {
+  try { return NostrTools.utils.normalizeURL(url.trim()).replace(/\/$/, ''); } catch (_) { return url.trim(); }
+}
 function relayNames(urls) { return urls.map(u => u.replace(/^wss?:\/\//, '')).join(', '); }
 
 async function sendToRelay(url, event) {
@@ -2451,10 +2463,6 @@ function cancelChangePassword() {
 
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && isChangingPw) cancelChangePassword();
-  if (e.ctrlKey && e.key === 'l' && !isLocked) {
-    e.preventDefault();
-    lockApp();
-  }
 });
 
 // ── LOCK / IDLE ───────────────────────────────────────────────────────────
@@ -2748,6 +2756,7 @@ function applyLoadedPayload(p) {
 function readSyncState(p) {
   const sync = Object.assign(defaultSyncState(), p.sync);
   if (p.sync && !Array.isArray(p.sync.unsent)) sync.unsent = p.savedAt ? [p.savedAt] : []; // before 1.16 nobody knew
+  sync.relays = [...new Set(sync.relays.map(plainUrl))];
   return sync;
 }
 
@@ -5768,7 +5777,7 @@ const SERVERS_HELP = 'Sync uses public servers of the Nostr network, also called
 function syncServerRow(url, remove) {
   return '<div class="sync-relay-row">' +
            '<div class="sync-relay-url">' + escHtml(url) + '</div>' +
-           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escAttr(url) + '\')" title="Remove server" aria-label="Remove server ' + escAttr(url) + '">×</button>' +
+           '<button class="sync-relay-rm" onclick="' + remove + '(\'' + escAttr(escHtml(url.replace(/[\\']/g, '\\$&'))) + '\')" title="Remove server" aria-label="Remove server ' + escAttr(url) + '">×</button>' +
          '</div>';
 }
 function syncPublicId(npub) {
@@ -5911,8 +5920,8 @@ function syncSetupAddRelay() {
   if (!_syncSetupState) return;
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
@@ -6040,6 +6049,7 @@ function applyRemoteSnapshot(remotePayload, own = syncIsEmpty(ledgerPayload()) ?
 //   copy   the ledger to send, taken while saving, so locking the app meanwhile does no harm
 //   first  the key was just created, so there is nothing to look for
 //   pull   Get the latest was tapped  force  send even when nothing changed
+//   servers  the list of servers is changing, which is no reason to send an older ledger
 // Resolves to { ok, text }.
 function syncNow(opts = {}) {
   const st = appData.sync, sk = currentNsec && currentNsec.slice();
@@ -6082,6 +6092,10 @@ async function syncRound(st, sk, copy, opts) {
     return syncReport(st, false, 'No answer from ' + relayNames(found.silent) + '. Cache Flow tries again at the next change or when you come back to it.');
   }
 
+  if (!event && st.lastSyncedEventId && (!opts.force || opts.servers)) {
+    return syncReport(st, false, 'There is no copy on your servers any more. If you changed the servers on another device, make the same change here under Advanced. If not, tap Send mine on the device with your newest changes.');
+  }
+
   let isNew = !!event && event.id !== st.lastSyncedEventId && event.created_at >= st.lastSyncedEventTime;
   if (isNew && event.content === '') {
     if (here()) await stopSyncHere('Sync was turned off on another device. The data on this device is kept.');
@@ -6122,7 +6136,7 @@ async function syncRound(st, sk, copy, opts) {
     }
     if (pick === null) {
       if (here()) _syncLater = event.id;
-      return syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.');
+      return { ...syncReport(st, false, 'This device and another one were both changed. Tap Get the latest to choose which one to keep.'), undecided: true };
     }
     if (pick === 'other') {
       if (!here()) return stopped;
@@ -6190,16 +6204,38 @@ function removeSyncedCopy() {
     const look = await fetchLatestSyncEvent(st.relays, pubkeyHex, 'all');
     const up = look.answers.filter(a => a.ok).map(a => a.url);
     const t = Math.max(Math.floor(Date.now() / 1000), look.event ? look.event.created_at : 0, st.lastSyncedEventTime);
-    await publishSyncEvent(up, NostrTools.finalizeEvent({
-      kind: 5, created_at: t, content: '',
-      tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
-    }, sk));
+    await publishSyncEvent(up, deleteRequest(sk, pubkeyHex, t));
     const sent = await publishSyncEvent(up, buildSyncEvent(sk, '', t + 1));
     const after = await fetchLatestSyncEvent(up, pubkeyHex, 'all');
     return { taken: sent.ok, left: look.silent.concat(after.answers.filter(a => !a.ok || (a.event && a.event.content !== '')).map(a => a.url)) };
   }).finally(() => sk.fill(0));
   _syncTurn = run.catch(() => {});
   return run;
+}
+
+// Ask a server that left the list to delete its copy, but only when all others have one that is at least as new.
+// Resolves to { gone, missing }: missing are the servers without the newest copy.
+// The empty copy is not used here: it would turn sync off on the other devices.
+function removeCopyFrom(url, others) {
+  const sk = currentNsec.slice(), pubkeyHex = NostrTools.getPublicKey(sk);
+  const run = _syncTurn.then(async () => {
+    const look = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    if (!look.event) return { gone: !look.silent.length, missing: [] };
+    const { answers } = await fetchLatestSyncEvent(others, pubkeyHex, 'all');
+    const missing = others.filter(u => !answers.some(a => a.url === u && a.ok && a.event && a.event.created_at >= look.event.created_at));
+    if (missing.length) return { gone: false, missing };
+    await publishSyncEvent([url], deleteRequest(sk, pubkeyHex, look.event.created_at));
+    const after = await fetchLatestSyncEvent([url], pubkeyHex, 'all');
+    return { gone: !after.event && !after.silent.length, missing };
+  }).catch(() => ({ gone: false, missing: [] })).finally(() => sk.fill(0));
+  _syncTurn = run;
+  return run;
+}
+function deleteRequest(sk, pubkeyHex, t) {
+  return NostrTools.finalizeEvent({
+    kind: 5, created_at: t, content: '',
+    tags: [['a', SYNC_EVENT_KIND + ':' + pubkeyHex + ':' + SYNC_EVENT_DTAG], ['k', String(SYNC_EVENT_KIND)]]
+  }, sk);
 }
 
 // ── Which of two versions to keep ──
@@ -6264,21 +6300,39 @@ async function showSyncKey() {
 async function addSyncRelay() {
   const input = document.getElementById('sync-relay-input');
   if (!input) return;
-  const url = input.value.trim();
-  if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
+  if (!input.value.trim()) return;
+  const url = plainUrl(input.value);
+  if (!/^\s*wss?:\/\//i.test(input.value)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (appData.sync.relays.includes(url)) { showToast('This server is already in the list', 'info'); input.value = ''; return; }
   appData.sync.relays.push(url);
   await saveSyncState();
-  syncNow({ force: true });
+  syncNow({ force: true, servers: true });
   renderSyncSettings();
 }
 
 async function removeSyncRelay(url) {
-  appData.sync.relays = (appData.sync.relays || []).filter(r => r !== url);
+  const name = relayNames([url]);
+  const last = () => appData.sync.relays.length < 2 && !!showProblem('Add another server first', 'Sync needs at least one server. If you want to stop syncing, turn sync off.');
+  if (last() || !await ask({ title: 'Remove this server?', text: escHtml(name) + ' gets no more copies from this device, and Cache Flow asks it to remove the locked copy it has. If you use other devices, make sure first that they have one of your other servers in their list.', ok: 'Remove' })) return;
+  if (!currentNsec) return;
+  const row = [...document.querySelectorAll('#sync-relay-list .sync-relay-row')].find(r => r.firstChild.textContent === url);
+  if (row) row.innerHTML = '<div class="settings-help">Removing ' + escHtml(name) + '. This can take a while if it does not answer…</div>';
+  const round = await syncNow({ force: true, servers: true }); // the other servers get the newest copy first
+  if (isLocked) return;
+  renderSyncSettings();
+  if (round.undecided) return; // this server may be the only one with the other version
+  if (!currentNsec || !appData.sync.relays.includes(url) || last()) return;
+  appData.sync.relays = appData.sync.relays.filter(r => r !== url);
   syncMissed = syncMissed.filter(r => r !== url);
+  const asked = removeCopyFrom(url, appData.sync.relays.slice());
   await saveSyncState();
   renderSyncSettings();
+  const { gone, missing } = await asked;
+  if (gone) { if (!isLocked) showToast('Server removed', 'success'); return; }
+  while (_askDone) await new Promise(r => setTimeout(r, 300)); // another question is open
+  showProblem(missing.length ? 'The copy there stays' : 'A copy may still be there', name + ' is no longer in the list. ' + (missing.length
+    ? 'Its locked copy stays, because these servers do not have your last change yet: ' + relayNames(missing) + '.'
+    : 'It did not confirm that the locked copy is gone.'));
 }
 
 function disableSync() { renderSyncOff(''); }
@@ -6362,6 +6416,7 @@ function moveAmounts(cur, from, how, k, now) {
   if (now && rate !== now && (how === 'keep' || cur === 'USD' || !exampleAmount())) {
     const scale = x => { if (x.amount != null && x.amount !== '') x.amount = parseFloat(x.amount) * rate / now; };
     appData.balance = appData.balance * rate / now;
+    if (tourTyped.balance) tourTyped.balance *= rate / now;
     [...appData.recurring, ...appData.oneoffs, ...appData.history, recEditSnapshot].filter(x => x && isFiat(x)).forEach(scale);
     appData.overrides.filter(o => appData.recurring.some(r => r.id === o.recurringId && isFiat(r))).forEach(scale);
     if (how === 'convert') appData.history.forEach(h => { if (h.btcPriceAtTime) h.btcPriceAtTime *= rate / now; });
@@ -7568,7 +7623,9 @@ function editBalance(id, html, take) {
     document.removeEventListener('pointercancel', pressed, true);
     if (!input.isConnected || isLocked) return; // drawn again or locked meanwhile
     if (save && input.value !== before) {
+      const key = cash ? 'balance' : 'btcBalance', old = appData[key];
       take(input.value);
+      if (tourDemoData && appData[key] !== old) tourTyped[key] = appData[key];
       encryptAndSave().catch(err => console.warn('Balance not saved:', err));
     }
     renderBalanceHeader();
@@ -7643,6 +7700,8 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
       recurringId: r.id,
       prevNextDue: r.nextDue
     };
+    const only = ['name', 'amount'].filter(k => ov && ov[k] != null); // changed for this date only, undo brings it back
+    if (only.length) entry.only = only;
     // An earlier date that is still open stays on the list
     upsertOverride(r.id, origDate, { skipped: true });
     moveToOpenDate(r);
@@ -7744,9 +7803,16 @@ async function undoPaid(historyId, btn) {
   if (entry.recurringId) {
     const r = appData.recurring.find(x => x.id === entry.recurringId);
     const restoreDate = entry.dueDate || entry.prevNextDue;
-    if (r && restoreDate) removeOverride(r.id, restoreDate);
+    if (r && restoreDate) {
+      removeOverride(r.id, restoreDate);
+      if (entry.only) upsertOverride(r.id, restoreDate, Object.fromEntries(entry.only.map(k => [k, entry[k]])));
+    }
     if (r && restoreDate && (!r.nextDue || restoreDate < r.nextDue)) {
+      const was = r.nextDue;
       r.nextDue = restoreDate;
+      // Every date up to the one that was next is paid or skipped already
+      const step = { ...r };
+      for (moveToNextDate(step); step.nextDue < was; moveToNextDate(step)) upsertOverride(r.id, step.nextDue, { skipped: true });
       // Later dates that were paid stay paid
       appData.history.forEach(h => {
         if (h.recurringId === r.id && h.dueDate > restoreDate) upsertOverride(r.id, h.dueDate, { skipped: true });
@@ -7981,7 +8047,7 @@ const SYNC_TOUR_STEPS = [
 
 const TOUR_STEPS = [
   { target: null, label: 'Welcome', body: 'Welcome to <strong>Cache Flow</strong>, your encrypted personal cash flow planner.<br><br>There is no PeerLoom server, no account and no tracking. Your data is encrypted and stored in this browser. It stays on this device unless you turn on sync or save an export.' },
-  { target: '#btcBar', label: 'Live BTC Ticker', body: 'The <strong>Bitcoin price ticker</strong> updates from CoinGecko every 90 seconds. Your BTC holdings are automatically converted to fiat so you always see a combined balance.' },
+  { target: '#btcBar', label: 'Live BTC Ticker', body: 'The <strong>Bitcoin price ticker</strong> updates every 5 minutes. Your BTC holdings are automatically converted to fiat so you always see a combined balance.' },
   { target: '.balance-display', label: 'Combined Balance', body: 'Your <strong>combined balance</strong> merges cash and BTC into one number. Below it you can see your <strong>cash balance</strong> and <strong>BTC balance in sats</strong> with its fiat equivalent. Tap either to edit inline.' },
   { target: '.summary-bar', label: 'Monthly Summary', body: 'The <strong>summary bar</strong> at the top of the <strong>Dashboard</strong> shows your projected monthly <strong>income</strong> and <strong>expenses</strong> along with <strong>net cash flow</strong> from all recurring items in both fiat and BTC.', onEnter: () => switchTab('dashboard') },
   { target: '#chartMtd', label: 'Month-to-Date Expenses', body: 'The <strong>month-to-date expenses</strong> chart breaks down what you have actually spent so far this month, by category. Sats expenses are converted to fiat and BTC purchases show as <strong>BTC DCA</strong>.', onEnter: () => switchTab('dashboard') },
@@ -7993,6 +8059,7 @@ const TOUR_STEPS = [
 ];
 let tourIndex = -1;
 let tourDemoData = false;
+let tourTyped = {}; // balances typed during the tour, they stay when the examples go
 let currentTourSteps = TOUR_STEPS;
 
 const TOUR_DEMO_RECURRING = [
@@ -8008,13 +8075,14 @@ function injectDemoData() {
   appData.btcBalance = 1500000;
   appData.recurring = TOUR_DEMO_RECURRING.slice();
   tourDemoData = true;
+  tourTyped = {};
   renderAll();
 }
 
 // What replaces the examples when the tour ends
 function withoutExamples() {
   const example = id => String(id).startsWith('_demo');
-  return { balance: 0, btcBalance: 0, recurring: appData.recurring.filter(r => !example(r.id)), history: appData.history.filter(h => !example(h.recurringId)) };
+  return { balance: 0, btcBalance: 0, ...tourTyped, recurring: appData.recurring.filter(r => !example(r.id)), history: appData.history.filter(h => !example(h.recurringId)) };
 }
 
 function clearDemoData() {

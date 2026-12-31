@@ -8,7 +8,7 @@ Companion app to [Cache](https://github.com/peerloomllc/cache) (a net worth ledg
 
 ## Features
 
-- Recurring transactions with flexible frequencies: weekly, biweekly, monthly, quarterly, annual and custom day intervals
+- Recurring transactions with flexible frequencies: weekly, biweekly, monthly, quarterly, every 6 months and annual
 - One-off transactions for non-recurring income and expenses
 - Dashboard with balance header, income/expense summary, spending breakdown donut chart, balance history sparkline and financial runway estimate
 - 12-month rolling forecast with weekly drill-down, projected balance and net cash flow

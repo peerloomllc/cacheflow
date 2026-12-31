@@ -40,6 +40,7 @@ Everything lives in one file organized in this order:
 ## Key Design Decisions
 
 - **Encryption**: AES-256-GCM + PBKDF2 (600k iterations for new passwords, `rounds` in the stored record, 310k when it is missing) via Web Crypto API. Session key held in memory, cleared on lock. Salt and ciphertext together in `cacheflow-v1-enc` (`cacheflow-v1-meta` holds the salt of data last saved before 1.16).
+- **Amounts in the chosen currency**: `appData.settings.amounts` is `{ currency, rate }`. Stored number x `rate` = amount in the chosen currency. The rate is fixed and is 1 for dollars. `dayRate` is today's rate and only for bitcoin. The block "AMOUNTS IN THE CHOSEN CURRENCY" is the same in Cache.
 - **Single balance model**: One checking account balance, adjusted by Paid/Received actions. No multi-account.
 - **Transaction lifecycle**: Recurring items have `nextDue` dates. `markPaid()` adjusts balance, pushes to `history[]`, advances `nextDue`. History pruned on save to the user-configurable retention window (Settings → History Retention; default 30 days, `0` = keep everything).
 - **Sync**: Every sync goes through `syncNow()`, which looks for a newer copy before it sends. The code is shared with Cache by copying; only `syncIsEmpty`, `sameLedger`, `syncSummary`, `ledgerPayload` and `applyRemoteSnapshot` differ per app.
