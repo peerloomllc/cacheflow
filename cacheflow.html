@@ -1140,7 +1140,7 @@
       <div class="about-section-label" style="margin-bottom:8px">Contact</div>
       <div class="about-links-row">
         <a class="about-link" href="mailto:peerloomllc@proton.me?subject=%5BCache%20Flow%5D%20Feedback" title="Send email">&#9993; Email</a>
-        <a class="about-link" href="https://github.com/peerloomllc/cache/issues" target="_blank" rel="noopener">&#128027; Report Issue</a>
+        <a class="about-link" href="https://github.com/peerloomllc/cacheflow/issues" target="_blank" rel="noopener">&#128027; Report Issue</a>
       </div>
     </div>
     <hr class="about-divider">
@@ -1320,7 +1320,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
 // Text follows the text size set on the phone, up to 140%
 function followTextSize() {
@@ -1338,6 +1338,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) foll
 const APP_NAME    = 'Cache Flow';
 const FILE_NAME   = 'cacheflow'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.21.0', items: [
+    'If you undo a payment, dates you skipped stay skipped, and an amount or name you changed only for that date comes back',
+    'A balance you type during the tour stays when the tour ends',
+    'Ctrl+L goes to the address bar of your browser again and no longer locks the app',
+    'Report Issue opens the page of Cache Flow'
+  ]},
   { version: '1.20.0', items: [
     'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
     'Cache Flow follows the text size set on your phone, and long names go to a second line instead of being cut off',
@@ -2451,10 +2457,6 @@ function cancelChangePassword() {
 
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && isChangingPw) cancelChangePassword();
-  if (e.ctrlKey && e.key === 'l' && !isLocked) {
-    e.preventDefault();
-    lockApp();
-  }
 });
 
 // ── LOCK / IDLE ───────────────────────────────────────────────────────────
@@ -7568,7 +7570,9 @@ function editBalance(id, html, take) {
     document.removeEventListener('pointercancel', pressed, true);
     if (!input.isConnected || isLocked) return; // drawn again or locked meanwhile
     if (save && input.value !== before) {
+      const key = cash ? 'balance' : 'btcBalance', old = appData[key];
       take(input.value);
+      if (tourDemoData && appData[key] !== old) tourTyped[key] = appData[key];
       encryptAndSave().catch(err => console.warn('Balance not saved:', err));
     }
     renderBalanceHeader();
@@ -7744,9 +7748,20 @@ async function undoPaid(historyId, btn) {
   if (entry.recurringId) {
     const r = appData.recurring.find(x => x.id === entry.recurringId);
     const restoreDate = entry.dueDate || entry.prevNextDue;
-    if (r && restoreDate) removeOverride(r.id, restoreDate);
+    if (r && restoreDate) {
+      removeOverride(r.id, restoreDate);
+      // A name or amount that was changed for this date only
+      const only = {};
+      if (entry.name !== r.name) only.name = entry.name;
+      if (Math.abs(entry.amount - (parseFloat(r.amount) || 0)) >= 0.005) only.amount = entry.amount;
+      if (Object.keys(only).length) upsertOverride(r.id, restoreDate, only);
+    }
     if (r && restoreDate && (!r.nextDue || restoreDate < r.nextDue)) {
+      const was = r.nextDue;
       r.nextDue = restoreDate;
+      // Every date up to the one that was next is paid or skipped already
+      const step = { ...r };
+      for (moveToNextDate(step); step.nextDue < was; moveToNextDate(step)) upsertOverride(r.id, step.nextDue, { skipped: true });
       // Later dates that were paid stay paid
       appData.history.forEach(h => {
         if (h.recurringId === r.id && h.dueDate > restoreDate) upsertOverride(r.id, h.dueDate, { skipped: true });
@@ -7981,7 +7996,7 @@ const SYNC_TOUR_STEPS = [
 
 const TOUR_STEPS = [
   { target: null, label: 'Welcome', body: 'Welcome to <strong>Cache Flow</strong>, your encrypted personal cash flow planner.<br><br>There is no PeerLoom server, no account and no tracking. Your data is encrypted and stored in this browser. It stays on this device unless you turn on sync or save an export.' },
-  { target: '#btcBar', label: 'Live BTC Ticker', body: 'The <strong>Bitcoin price ticker</strong> updates from CoinGecko every 90 seconds. Your BTC holdings are automatically converted to fiat so you always see a combined balance.' },
+  { target: '#btcBar', label: 'Live BTC Ticker', body: 'The <strong>Bitcoin price ticker</strong> updates every 5 minutes. Your BTC holdings are automatically converted to fiat so you always see a combined balance.' },
   { target: '.balance-display', label: 'Combined Balance', body: 'Your <strong>combined balance</strong> merges cash and BTC into one number. Below it you can see your <strong>cash balance</strong> and <strong>BTC balance in sats</strong> with its fiat equivalent. Tap either to edit inline.' },
   { target: '.summary-bar', label: 'Monthly Summary', body: 'The <strong>summary bar</strong> at the top of the <strong>Dashboard</strong> shows your projected monthly <strong>income</strong> and <strong>expenses</strong> along with <strong>net cash flow</strong> from all recurring items in both fiat and BTC.', onEnter: () => switchTab('dashboard') },
   { target: '#chartMtd', label: 'Month-to-Date Expenses', body: 'The <strong>month-to-date expenses</strong> chart breaks down what you have actually spent so far this month, by category. Sats expenses are converted to fiat and BTC purchases show as <strong>BTC DCA</strong>.', onEnter: () => switchTab('dashboard') },
@@ -7993,6 +8008,7 @@ const TOUR_STEPS = [
 ];
 let tourIndex = -1;
 let tourDemoData = false;
+let tourTyped = {}; // balances typed during the tour, they stay when the examples go
 let currentTourSteps = TOUR_STEPS;
 
 const TOUR_DEMO_RECURRING = [
@@ -8008,13 +8024,14 @@ function injectDemoData() {
   appData.btcBalance = 1500000;
   appData.recurring = TOUR_DEMO_RECURRING.slice();
   tourDemoData = true;
+  tourTyped = {};
   renderAll();
 }
 
 // What replaces the examples when the tour ends
 function withoutExamples() {
   const example = id => String(id).startsWith('_demo');
-  return { balance: 0, btcBalance: 0, recurring: appData.recurring.filter(r => !example(r.id)), history: appData.history.filter(h => !example(h.recurringId)) };
+  return { balance: 0, btcBalance: 0, ...tourTyped, recurring: appData.recurring.filter(r => !example(r.id)), history: appData.history.filter(h => !example(h.recurringId)) };
 }
 
 function clearDemoData() {
