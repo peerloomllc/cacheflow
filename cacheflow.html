@@ -28,22 +28,22 @@
 <style>
   :root {
     --bg:#0d0f0e; --surface:#141714; --surface2:#1a1e1a;
-    --border:#252a25; --border-light:#2e352e;
-    --accent:#a8d08d; --accent-dim:#6a9e52; --accent-glow:rgba(168,208,141,0.12);
+    --border:#252a25; --border-light:#2e352e; --edge:#606b60;
+    --accent:#a8d08d; --accent-dim:#6a9e52; --accent-glow:rgba(168,208,141,0.12); --accent-hover:#bfe0a0;
     --red:#e07070; --red-dim:#a84f4f; --red-glow:rgba(224,112,112,0.10);
     --gold:#d4a843; --btc:#f7931a; --btc-glow:rgba(247,147,26,0.10);
     --text:#e8ede8; --text-muted:#9aab9a; --text-dim:#7d917d;
-    --radius:6px;
+    --radius:6px; --tap:28px;
     --mono:'DM Mono',monospace; --serif:'DM Serif Display',serif; --sans:'DM Sans',sans-serif;
   }
   [data-theme="light"] {
     --bg:#f4f6f4; --surface:#ffffff; --surface2:#edf0ed;
-    --border:#d0d8d0; --border-light:#bec8be;
-    --accent:#3d7a22; --accent-dim:#5a9e3a; --accent-glow:rgba(61,122,34,0.10);
+    --border:#d0d8d0; --border-light:#bec8be; --edge:#7f8e7f;
+    --accent:#386f1f; --accent-dim:#457a2c; --accent-glow:rgba(61,122,34,0.10); --accent-hover:#2c5a18;
     --red:#c0392b; --red-dim:#a83226; --red-glow:rgba(192,57,43,0.08);
-    --gold:#b8860b; --btc:#e67e00; --btc-glow:rgba(230,126,0,0.08);
+    --gold:#7f5c08; --btc:#935100; --btc-glow:rgba(230,126,0,0.08);
     --text:#1a1e1a; --text-muted:#4a5a4a; --text-dim:#5f705f;
-    --radius:6px;
+    --radius:6px; --tap:28px;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -104,11 +104,11 @@
   .lock-subtitle{font-family:var(--mono);font-size:15px;color:var(--text-dim);text-align:center;letter-spacing:1px;margin-top:2px}
   .lock-field{display:flex;flex-direction:column;gap:6px}
   .lock-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim)}
-  .lock-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:19px;padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
+  .lock-input{background:var(--surface2);border:1px solid var(--edge);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:19px;padding:10px 12px;outline:none;transition:border-color .15s;width:100%}
   .lock-input:focus{border-color:var(--accent-dim)}
   .lock-input.error{border-color:var(--red);animation:shake .3s ease}
   .lock-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:1px;padding:11px;min-height:44px;border:none;border-radius:4px;cursor:pointer;transition:background .15s;width:100%}
-  .lock-btn:hover{background:#bfe0a0}
+  .lock-btn:hover{background:var(--accent-hover)}
   .lock-btn:disabled{opacity:.5;cursor:not-allowed}
   .lock-btn.secondary{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .lock-btn.secondary:hover{border-color:var(--text-dim);color:var(--text);background:transparent}
@@ -123,14 +123,16 @@
   .lock-progress.active{display:block}
 
   /* ── TOAST ── */
-  .toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%) translateY(8px);z-index:1000;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transition:opacity .2s, transform .2s;pointer-events:none}
+  dialog.window{position:fixed;inset:0;z-index:999;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;color:inherit;background:rgba(0,0,0,0.6);align-items:center;justify-content:center}
+  dialog.window[open]{display:flex;animation:fadeIn .15s ease}
+  dialog.window::backdrop{background:none}
+  dialog.window h2{margin:0;outline:none}
+
+  .toast{position:fixed;inset:auto auto 60px 50%;margin:0;transform:translateX(-50%) translateY(8px);z-index:1000;background:var(--surface2);border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:16px;padding:10px 18px;border-radius:5px;opacity:0;transition:opacity .2s, transform .2s;pointer-events:none}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .toast.success{border-color:var(--accent-dim);color:var(--accent)}
-  .toast.error{border-color:var(--red-dim);color:var(--red)}
 
   /* ── DONATE MODAL ── */
-  #donate-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #donate-modal.hidden{display:none}
 
   /* ── HEADER ── */
   header{position:fixed;top:0;left:0;right:0;z-index:50;border-bottom:1px solid var(--border);padding:14px 36px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
@@ -166,7 +168,7 @@
   .summary-item{padding:16px 32px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;cursor:help}
   .summary-item:last-child{border-right:none}
   .s-label{font-family:var(--mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
-  .s-info{font-size:11px;color:var(--text-dim);opacity:.6;margin-left:4px;letter-spacing:0;vertical-align:middle}
+  .s-info{font-size:12px;color:var(--text-dim);margin-left:4px;letter-spacing:0;text-transform:none;vertical-align:middle}
   .s-value{font-family:var(--mono);font-size:25px;font-weight:500}
   .s-value.income{color:var(--accent)}
   .s-value.expense{color:var(--red)}
@@ -205,10 +207,10 @@
   .tx-row.due-today:hover{background:rgba(255,255,255,0.07)}
   .tx-row.btc-row{background:rgba(247,147,26,0.04);border-left:2px solid var(--btc)}
   .tx-row.btc-row:hover{background:rgba(247,147,26,0.07)}
-  .tx-row.paid-row{opacity:.5}
+  .tx-row.paid-row > :nth-child(-n+2){--text:var(--text-dim);--text-muted:var(--text-dim);--accent:var(--text-dim);--btc:var(--text-dim);--red:var(--text-dim)}
   .tx-row.paid-fade-in{animation:fadeUp .6s ease both}
   .tx-row.paid-row .tx-name{text-decoration:line-through;color:var(--text-dim)}
-  .tx-name{font-size:18px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx-name{font-size:18px;color:var(--text);overflow-wrap:anywhere}
   .tx-meta{font-family:var(--mono);font-size:14px;color:var(--text-dim);margin-top:2px;display:flex;align-items:center;gap:6px}
   .freq-badge{border:1px solid var(--border-light);padding:1px 4px;border-radius:2px;letter-spacing:.5px;text-transform:uppercase}
   .cat-badge{font-family:var(--mono);font-size:14px;letter-spacing:.3px;color:var(--text-muted)}
@@ -238,13 +240,13 @@
   .form-actions{display:flex;align-items:flex-end;gap:8px;margin-left:auto}
   .form-field{display:flex;flex-direction:column;gap:3px}
   .form-field label{font-family:var(--mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
-  .form-input{background:var(--surface);border:1px solid var(--border-light);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:6px 8px;outline:none;transition:border-color .15s}
+  .form-input{background:var(--surface);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:6px 8px;outline:none;transition:border-color .15s}
   .form-input:focus{border-color:var(--accent-dim)}
   input[type="date"]{color-scheme:dark}
   input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.7) sepia(0.3) hue-rotate(80deg);cursor:pointer}
-  .form-select{background:var(--surface);border:1px solid var(--border-light);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:6px 28px 6px 8px;outline:none;cursor:pointer}
+  .form-select{background:var(--surface);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:6px 28px 6px 8px;outline:none;cursor:pointer}
   .form-btn{background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:14px;font-weight:500;padding:6px 14px;border:1px solid transparent;border-radius:3px;cursor:pointer;transition:background .15s;box-sizing:border-box;line-height:1.4;min-width:80px;text-align:center}
-  .form-btn:hover{background:#bfe0a0}
+  .form-btn:hover{background:var(--accent-hover)}
   .form-btn.cancel{background:transparent;border:1px solid var(--border);color:var(--text-dim)}
   .form-btn.cancel:hover{border-color:var(--text-dim);color:var(--text)}
 
@@ -262,11 +264,11 @@
   .rec-kind-btn.active{background:var(--accent-glow);color:var(--accent)}
   .rec-kind-btn.active.env{background:var(--gold-glow,rgba(226,185,61,.15));color:var(--gold,#e2b93d)}
   .rec-kind-btn:hover:not(.active){color:var(--text)}
-  .env-badge{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:1px 5px;border-radius:2px;background:var(--gold-glow,rgba(226,185,61,.15));color:var(--gold,#e2b93d);vertical-align:middle}
+  .env-badge{font-family:var(--mono);font-size:12px;letter-spacing:1px;padding:1px 5px;border-radius:2px;background:var(--gold-glow,rgba(226,185,61,.15));color:var(--gold,#e2b93d);vertical-align:middle}
   .env-progress{margin-top:4px;text-align:right}
   .env-progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:2px}
   .env-progress-fill{height:100%;transition:width .3s ease,background .2s}
-  .env-progress-text{font-family:var(--mono);font-size:11px;letter-spacing:.3px}
+  .env-progress-text{font-family:var(--mono);font-size:12px;letter-spacing:.3px}
   .dir-toggle{display:flex;width:100%;border:1px solid var(--border-light);border-radius:3px;overflow:hidden}
   .dir-toggle button{flex:1 1 0;min-width:0;background:none;border:none;color:var(--text-dim);font-family:var(--mono);font-size:14px;padding:6px 10px;cursor:pointer;transition:all .15s;text-align:center;white-space:nowrap}
   .dir-toggle button.active{background:var(--accent-glow);color:var(--accent)}
@@ -294,10 +296,10 @@
   .filter-active{border-color:var(--accent) !important;background:var(--accent-glow) !important;color:var(--text) !important}
   .filter-clear-btn{background:var(--surface);border:1px solid var(--accent-dim);color:var(--accent);font-family:var(--mono);font-size:13px;padding:5px 9px;border-radius:3px;cursor:pointer;white-space:nowrap;line-height:1.2}
   .filter-clear-btn:hover{background:var(--accent-glow)}
-  .toggle-track{width:28px;height:14px;border-radius:7px;background:var(--border);position:relative;transition:background .2s}
-  .toggle-track.on{background:var(--accent-dim)}
-  .toggle-knob{width:10px;height:10px;border-radius:50%;background:var(--text-dim);position:absolute;top:2px;left:2px;transition:all .2s}
-  .toggle-track.on .toggle-knob{left:16px;background:var(--accent)}
+  .toggle-track{width:28px;height:14px;border-radius:7px;background:var(--edge);position:relative;transition:background .2s}
+  .toggle-track.on{background:var(--accent)}
+  .toggle-knob{width:10px;height:10px;border-radius:50%;background:var(--bg);position:absolute;top:2px;left:2px;transition:all .2s}
+  .toggle-track.on .toggle-knob{left:16px}
   .date-group-header{padding:5px 16px;background:var(--surface2);font-family:var(--mono);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);border-bottom:1px solid var(--border)}
   .month-group-header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface2);font-family:var(--mono);font-size:15px;letter-spacing:1px;color:var(--text-muted);border-bottom:1px solid var(--border);user-select:none;transition:background .1s}
   .month-group-header:hover{background:var(--surface);color:var(--text)}
@@ -328,8 +330,6 @@
   .forecast-table .f-bal-neg{color:var(--red);font-weight:500}
 
   /* ── SETTINGS MODAL ── */
-  #settings-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #settings-modal.hidden{display:none}
   .settings-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:760px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px;animation:fadeUp .2s ease}
   .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 28px;align-items:start;grid-template-areas:"theme      pw" "currency   sync" "categories export" "history    history" "danger     danger"}
   .ga-theme{grid-area:theme}
@@ -356,10 +356,8 @@
   .settings-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
   .settings-btn:disabled{opacity:.4;cursor:not-allowed}
   .settings-btn:disabled:hover{border-color:var(--border-light);color:var(--text-muted);background:transparent}
-  #sync-setup-modal,#sync-config-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #sync-setup-modal.hidden,#sync-config-modal.hidden{display:none}
   .sync-setup-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;display:flex;flex-direction:column;gap:16px;animation:fadeUp .2s ease}
-  .settings-input{background:var(--surface2);border:1px solid var(--border-light);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:15px;padding:9px 14px;outline:none;transition:border-color .15s;width:100%;cursor:pointer;box-sizing:border-box;height:42px}
+  .settings-input{background:var(--surface2);border:1px solid var(--edge);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:16px;padding:9px 14px;outline:none;transition:border-color .15s;width:100%;cursor:pointer;box-sizing:border-box;height:42px}
   .settings-input:focus{border-color:var(--accent-dim)}
   .settings-divider{border:none;border-top:1px solid var(--border);margin:4px 0}
   .sync-summary{display:flex;align-items:center;min-height:44px;font-family:var(--mono);font-size:15px;color:var(--text);cursor:pointer;list-style:none;user-select:none}
@@ -406,14 +404,12 @@
   dialog .lock-label{display:block;margin-bottom:6px}
   dialog .lock-error{margin:8px 0}
   .ask-wide{width:100%;min-height:44px;margin-bottom:16px;font-family:var(--mono);font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--accent-dim);background:transparent;color:var(--text)}
-  #version-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #version-modal.hidden{display:none}
   #version-text{color:var(--text-muted)}
   #version-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .version-box{border:1px solid var(--border-light);border-radius:6px;padding:12px;font-family:var(--mono);font-size:14px;line-height:1.6;color:var(--text-muted)}
   .cc-group-label{font-family:var(--mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin:8px 0 4px}
   .cc-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border-light);border-radius:4px;margin-bottom:4px;background:var(--surface2)}
-  .cc-name{flex:1;font-family:var(--mono);font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cc-name{flex:1;font-family:var(--mono);font-size:15px;color:var(--text);overflow-wrap:anywhere}
   .cc-act{background:transparent;border:1px solid var(--border-light);color:var(--text-muted);font-family:var(--mono);font-size:13px;padding:4px 8px;border-radius:4px;cursor:pointer;transition:all .15s}
   .cc-act:hover{border-color:var(--accent-dim);color:var(--accent)}
   .cc-act.danger:hover{border-color:var(--red-dim);color:var(--red);background:var(--red-glow)}
@@ -440,7 +436,7 @@
   .bar-btn-privacy:hover{border-color:var(--accent);color:var(--accent)}
   .bar-btn-privacy.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:500}
   .bar-btn-primary{background:var(--accent);color:var(--bg);font-weight:500}
-  .bar-btn-primary:hover{background:#bfe0a0}
+  .bar-btn-primary:hover{background:var(--accent-hover)}
 
   /* ── PRIVACY MODE - blur monetary values ── */
   body[data-privacy="on"] .balance-value,
@@ -472,8 +468,6 @@
   }
 
   /* ── ABOUT MODAL ── */
-  #about-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #about-modal.hidden{display:none}
   .about-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:18px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
   .about-section-label{font-family:var(--mono);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-dim);text-align:center;margin-bottom:2px}
   .about-body{font-family:var(--mono);font-size:15px;color:var(--text-muted);line-height:1.7}
@@ -492,8 +486,6 @@
   .about-close-btn:hover{border-color:var(--text-dim);color:var(--text)}
 
   /* ── WHAT'S NEW MODAL ── */
-  #whats-new-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
-  #whats-new-modal.hidden{display:none}
   .whats-new-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 36px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px;animation:fadeUp .2s ease;max-height:90vh;overflow-y:auto}
   .whats-new-title{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:-.3px;text-align:center}
   .whats-new-version{font-family:var(--mono);font-size:15px;color:var(--accent);text-align:center;letter-spacing:1px}
@@ -518,26 +510,26 @@
   .rec-table th.sortable{cursor:pointer;user-select:none}
   .rec-table th.sortable:hover{color:var(--text)}
   .rec-table th.sortable.sorted{color:var(--accent)}
-  .sort-arrow{font-size:11px;margin-left:2px}
-  .sort-hint{font-size:10px;margin-left:3px;opacity:.45}
+  .sort-arrow{font-size:12px;margin-left:2px}
+  .sort-hint{font-size:12px;margin-left:3px}
   .rec-table th.r{text-align:right}
   .rec-table td{font-family:var(--mono);font-size:16px;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
   .rec-table td.r{text-align:right}
   .rec-table tr:hover td{background:rgba(255,255,255,.015)}
-  .rec-table tr.rec-disabled td{opacity:.45}
-  .rec-name-cell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0}
-  .rec-inline-input{background:var(--surface);border:1px solid var(--border-light);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:4px 8px;outline:none;width:100%;transition:border-color .15s}
+  .rec-table tr.rec-disabled:not(.rec-editing) td:not(:first-child){--text:var(--text-dim);--text-muted:var(--text-dim);--accent:var(--text-dim);--btc:var(--text-dim);--red:var(--text-dim);color:var(--text-dim)}
+  .rec-name-cell{overflow-wrap:anywhere;max-width:0}
+  .rec-inline-input{background:var(--surface);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;padding:4px 8px;outline:none;width:100%;transition:border-color .15s}
   .rec-inline-input:focus{border-color:var(--accent-dim)}
-  .rec-inline-select{background:var(--surface);border:1px solid var(--border-light);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:15px;line-height:1.2;padding:4px 6px;outline:none;cursor:pointer;width:100%;max-width:100%;box-sizing:border-box;height:28px;appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 7px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:22px}
+  .rec-inline-select{background:var(--surface);border:1px solid var(--edge);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:16px;line-height:1.2;padding:4px 6px;outline:none;cursor:pointer;width:100%;max-width:100%;box-sizing:border-box;height:28px;appearance:none;-webkit-appearance:none;-moz-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 7px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:22px}
   .rec-amt-cell{cursor:pointer;padding:4px 12px;white-space:nowrap}
   .rec-amt-cell:hover{background:rgba(168,208,141,.06);border-radius:3px}
   .rec-inline-amount{width:100%;max-width:100%;box-sizing:border-box;text-align:right}
   .rec-delete-btn{background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:3px;transition:all .15s}
   .rec-delete-btn:hover{color:var(--red);background:var(--red-glow)}
-  .rec-toggle{width:28px;height:14px;border-radius:7px;background:var(--border);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
-  .rec-toggle.on{background:var(--accent-dim)}
-  .rec-toggle-knob{width:10px;height:10px;border-radius:50%;background:var(--text-dim);position:absolute;top:2px;left:2px;transition:all .2s}
-  .rec-toggle.on .rec-toggle-knob{left:16px;background:var(--accent)}
+  .rec-toggle{border:0;padding:0;width:28px;height:14px;border-radius:7px;background:var(--edge);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+  .rec-toggle.on{background:var(--accent)}
+  .rec-toggle-knob{width:10px;height:10px;border-radius:50%;background:var(--bg);position:absolute;top:2px;left:2px;transition:all .2s}
+  .rec-toggle.on .rec-toggle-knob{left:16px}
   .rec-add-bar{padding:8px 16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .rec-add-btn{background:none;border:1px solid var(--border-light);color:var(--text);font-family:var(--mono);font-size:14px;letter-spacing:1px;padding:6px 14px;border-radius:var(--radius);cursor:pointer;transition:all .15s}
   .rec-add-btn:hover{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-glow)}
@@ -557,28 +549,30 @@
     .balance-top-row{justify-content:center;gap:8px}
     .balance-label{display:none}
     .balance-value{font-size:24px;line-height:1.05}
-    .fs-unit-toggle .unit-btn{padding:4px 9px;font-size:11px}
+    .fs-unit-toggle .unit-btn{padding:4px 9px;font-size:12px}
     .balance-sub-lines{margin-top:2px;justify-content:center;gap:10px}
-    .balance-sub-lines .sub-label{font-size:11px;letter-spacing:.8px}
+    .balance-sub-lines .sub-label{font-size:12px;letter-spacing:.8px}
     .balance-sub-lines .sub-value{font-size:14px}
-    .summary-bar{grid-template-columns:1fr 1fr 1fr}
-    .summary-item{padding:8px 4px;gap:1px}
-    .s-label{font-size:10px;letter-spacing:1px}
+    .summary-bar{display:flex;flex-wrap:wrap}
+    .summary-item{flex:1 1 30%;padding:8px 4px;gap:1px}
+    .s-label{font-size:12px;letter-spacing:1px}
     .s-value{font-size:18px}
     .tx-toolbar{padding:8px 10px;gap:6px}
-    .tx-toolbar-left{width:100%;justify-content:center}
+    .tx-toolbar-left{width:100%;justify-content:center;text-align:center;white-space:normal}
+    .mtd-month-select{max-width:100%}
+    #view-forecast .section-header{flex-wrap:wrap;gap:8px}
     .tx-toolbar>div:last-child{width:100%;justify-content:center}
     .horizon-btn{min-width:34px;height:34px;font-size:18px}
     .collapse-all-btn{padding:6px 10px;min-height:34px;font-size:12px}
     .tx-btn{min-height:34px;padding:6px 11px}
-    .chart-type-btn{padding:7px 14px;font-size:11px}
+    .chart-type-btn{padding:7px 14px;font-size:12px}
     .rec-toggle{width:34px;height:18px;border-radius:9px}
     .rec-toggle-knob{width:14px;height:14px;top:2px;left:2px}
     .rec-toggle.on .rec-toggle-knob{left:18px}
     .tx-filter-row{padding:6px 10px !important;gap:6px !important;justify-content:space-between}
     .tx-filter-row #tx-search{flex:1 1 100% !important}
     .tx-filter-row #tx-cat-filter{flex:1 1 auto !important;max-width:none !important;min-width:0}
-    .tab-nav{padding:0}
+    .tab-nav{padding:0;overflow:auto hidden;scrollbar-width:none;justify-content:safe center}
     .tab-btn{padding:9px 8px;font-size:12px;letter-spacing:.5px}
     .tab-nav .tab-btn:first-child{padding-left:4px}
     .tab-nav .tab-btn:last-child{padding-right:4px}
@@ -596,7 +590,7 @@
     .inline-form .form-field.toggle-field{min-width:0}
     .form-actions{grid-column:1 / -1;width:100%;justify-content:center;gap:10px;margin-left:0;margin-top:2px}
     .form-actions .form-btn{flex:1 1 0;max-width:200px;text-align:center;min-height:38px}
-    .settings-card{max-width:calc(100vw - 32px);padding:24px 20px}
+    .settings-card,.sync-setup-card{max-width:calc(100vw - 32px);padding:24px 20px}
     .lock-card,.pwa-gate-card{max-width:calc(100vw - 32px);padding:24px 20px}
     .forecast-table th,.forecast-table td{padding:8px 10px;font-size:14px;white-space:nowrap}
     .forecast-table th:first-child,.forecast-table td:first-child{position:sticky;left:0;z-index:2;box-shadow:2px 0 6px -2px rgba(0,0,0,.35)}
@@ -606,7 +600,7 @@
     .forecast-table tr.negative-balance td:first-child{background:var(--surface2)}
     .save-bar{padding:10px 12px;justify-content:center;gap:8px;flex-wrap:nowrap}
     .save-hint{display:none}
-    .btn-group{flex-wrap:nowrap;flex-shrink:0;gap:6px}
+    .btn-group{flex-wrap:nowrap;min-width:0;gap:6px}
     .btn-group .bar-btn{padding:8px 10px;font-size:14px;white-space:nowrap;flex-shrink:0}
     .bar-btn-label{display:none}
     .bar-btn-privacy .privacy-label{display:none}
@@ -622,7 +616,7 @@
     .rec-table tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px;padding:10px 12px;border-bottom:1px solid var(--border)}
     .rec-table td{padding:0;border:none;min-width:0;display:inline-flex;align-items:center;font-size:15px}
     .rec-table td:nth-child(1){order:1}
-    .rec-table td:nth-child(2){order:2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:none;font-size:16px}
+    .rec-table td:nth-child(2){order:2;flex:1;min-width:0;overflow-wrap:anywhere;max-width:none;font-size:16px}
     .rec-table td:nth-child(5){order:3;text-align:right;font-size:16px;padding:0}
     .rec-table td:nth-child(8){order:4}
     .rec-table tr::after{content:"";flex-basis:100%;height:0;order:5}
@@ -660,7 +654,7 @@
     .rec-table tr.rec-editing .rec-inline-select{width:100%;font-size:16px;padding:5px 22px 5px 8px;text-align:left;height:34px}
     .btc-bar{padding:4px 12px;gap:6px}
     .btc-price-label{display:none}
-    .btc-bar-right{font-size:11px;margin-top:0}
+    .btc-bar-right{font-size:12px;margin-top:0}
     .runway-days{font-size:45px}
     #tour-tooltip{width:calc(100vw - 32px);max-width:340px}
     .rec-table tr:not(.rec-editing) td.rec-amt-cell:has(.env-progress){order:4;flex:1 1 100%;flex-direction:column;align-items:stretch;gap:4px;margin-top:4px;text-align:left}
@@ -705,13 +699,13 @@
   .chart-body canvas{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;justify-content:center}
   .chart-type-toggle{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;font-family:var(--mono);margin-top:10px}
-  .chart-type-btn{background:transparent;border:none;color:var(--text-dim);padding:4px 12px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:color .15s, background .15s}
+  .chart-type-btn{background:transparent;border:none;color:var(--text-dim);padding:4px 12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:color .15s, background .15s}
   .chart-type-btn:hover{color:var(--text)}
   .chart-type-btn.active{background:var(--accent-glow);color:var(--accent)}
   .chart-type-btn + .chart-type-btn{border-left:1px solid var(--border)}
   .mtd-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
   .mtd-controls .chart-type-toggle{margin-top:0}
-  .mtd-month-select{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text-muted);font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:4px 24px 4px 10px;outline:none;cursor:pointer}
+  .mtd-month-select{background:var(--surface2);border:1px solid var(--edge);border-radius:6px;color:var(--text-muted);font-family:var(--mono);font-size:16px;letter-spacing:1px;text-transform:uppercase;padding:4px 24px 4px 10px;outline:none;cursor:pointer}
   .mtd-month-select:hover{color:var(--text)}
   .mtd-month-select:focus{border-color:var(--accent-dim)}
   .budgets-list{padding:14px 20px 18px;display:flex;flex-direction:column;gap:14px}
@@ -764,7 +758,7 @@
   .tour-nav{display:flex;gap:8px;align-items:center}
   .tour-nav button{font-family:var(--mono);font-size:15px;padding:8px 16px;border-radius:4px;cursor:pointer;border:none;transition:background .15s}
   .tour-nav .tour-next{background:var(--accent);color:var(--bg);font-weight:500}
-  .tour-nav .tour-next:hover{background:#bfe0a0}
+  .tour-nav .tour-next:hover{background:var(--accent-hover)}
   .tour-nav .tour-back{background:transparent;border:1px solid var(--border-light);color:var(--text-muted)}
   .tour-nav .tour-back:hover{border-color:var(--text-dim);color:var(--text)}
   .tour-nav .tour-skip{background:transparent;color:var(--text-dim);margin-left:auto;font-size:14px;padding:8px 10px}
@@ -777,6 +771,35 @@
   .fc-tooltip .tt-date{color:var(--text);font-weight:500;margin-bottom:2px}
   .fc-tooltip .tt-cash{color:var(--accent)}
   .fc-tooltip .tt-btc{color:var(--btc)}
+
+  /* ── TAP AREAS ── at least 28 px with a mouse and 44 px on phones, small buttons keep their look and get a larger area around them */
+  :is(.row-btn,.rec-toggle,.fs-unit-toggle .unit-btn){position:relative}
+  :is(.row-btn,.rec-toggle,.fs-unit-toggle .unit-btn)::after{content:'';position:absolute;top:50%;left:50%;width:max(100%,var(--tap));height:max(100%,var(--tap));transform:translate(-50%,-50%)}
+  .fs-unit-toggle{overflow:visible}
+  .chart-type-btn{min-height:28px}
+  .horizon-btn{min-width:28px;height:28px}
+  .rec-unit-btn{min-width:28px}
+  .about-body a{display:inline-block;padding:4px;margin:-4px}
+  @media(max-width:900px),(pointer:coarse){
+    button:not(.row-btn),select,summary,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),a.about-link{min-height:44px}
+    :root{--tap:44px}
+    :is(.row-btn,.rec-toggle,.fs-unit-toggle .unit-btn){min-height:0}
+    .balance-top-row,.balance-sub-lines,.balance-sub-pair{min-height:44px;margin-top:0}
+    .balance-sub-pair{align-items:center}
+    :is(.tx-btn,.rec-delete-btn,.horizon-btn,.rec-unit-btn){min-width:44px}
+    .month-group-header{min-height:44px}
+    .tx-name,.rec-name-cell{hyphens:auto}
+    .about-body a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+    .save-bar .bar-btn:not(.bar-btn-primary){min-width:44px}
+    .rec-table tr:not(.rec-editing) :is(.rec-name-cell,.rec-amt-cell){min-height:44px}
+  }
+
+  /* ── KEYBOARD AND LESS MOTION ── */
+  :where(.row-btn){background:none;border:0;border-radius:3px;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;cursor:inherit;min-width:0}
+  :is(button,a,input,select,summary,[tabindex="0"]):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .row-btn:focus-visible{outline-offset:-1px}
+  dialog h2:focus{outline:none}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 </style>
 <script>
 /* === Vendored library (do not edit by hand) ==============================
@@ -914,9 +937,9 @@
 </div>
 
 <!-- ══ SETTINGS MODAL ══ -->
-<div id="settings-modal" class="hidden" onclick="if(event.target===this)closeSettings()">
+<dialog id="settings-modal" class="window" aria-labelledby="settings-title" onclick="if(event.target===this)closeSettings()" onclose="if(!this.open)closeSettings()">
   <div class="settings-card">
-    <div class="settings-title">Settings</div>
+    <h2 class="settings-title" id="settings-title" tabindex="-1" autofocus>Settings</h2>
 
     <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleCacheImport(event)">
 
@@ -989,22 +1012,22 @@
     <hr class="settings-divider">
     <button class="settings-btn" onclick="closeSettings()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ SYNC CONFIG MODAL ══ -->
-<div id="sync-config-modal" class="hidden" onclick="if(event.target===this)closeSyncConfig()">
+<dialog id="sync-config-modal" class="window" aria-labelledby="sync-config-title" onclick="if(event.target===this)closeSyncConfig()" onclose="if(!this.open)closeSyncConfig()">
   <div class="sync-setup-card">
-    <div class="settings-title">Cross-device sync</div>
+    <h2 class="settings-title" id="sync-config-title" tabindex="-1" autofocus>Cross-device sync</h2>
     <div id="sync-settings-body"></div>
     <hr class="settings-divider">
     <button class="settings-btn" onclick="closeSyncConfig()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ SYNC SETUP WIZARD ══ -->
-<div id="sync-setup-modal" class="hidden" onclick="if(event.target===this)closeSyncSetup()">
+<dialog id="sync-setup-modal" class="window" aria-labelledby="sync-setup-title" onclick="if(event.target===this)closeSyncSetup()" onclose="if(!this.open)closeSyncSetup()">
   <div class="sync-setup-card">
-    <div class="settings-title">Set up cross-device sync</div>
+    <h2 class="settings-title" id="sync-setup-title" tabindex="-1" autofocus>Set up cross-device sync</h2>
     <div class="settings-help sent-note">Sync sends a locked copy of your data to the servers listed under Advanced. They cannot read it. They can see that it comes from Cache Flow, when you use the app, how big the copy is and your internet address. A copy can stay there after you turn sync off.</div>
 
     <div class="settings-section">
@@ -1040,12 +1063,12 @@
     </div>
     <div class="sync-problem" id="sync-setup-error" style="margin:12px 0 0"></div>
   </div>
-</div>
+</dialog>
 
 <!-- ══ TWO VERSIONS: other device or other tab ══ -->
-<div id="version-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="version-title">
+<dialog id="version-modal" class="window" aria-labelledby="version-title" onclose="if(!this.open)pickVersion(null)">
   <div class="sync-setup-card">
-    <div class="settings-title" id="version-title"></div>
+    <h2 class="settings-title" id="version-title" tabindex="-1" autofocus></h2>
     <div class="settings-help" id="version-text"></div>
     <div id="version-boxes"></div>
     <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -1054,10 +1077,10 @@
     </div>
     <button class="settings-btn" onclick="pickVersion(null)">Decide later</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ QUESTIONS ══ -->
-<dialog id="ask-dialog" aria-labelledby="ask-title"></dialog>
+<dialog id="ask-dialog" aria-labelledby="ask-title" aria-describedby="ask-text"></dialog>
 
 <!-- ══ KEEP YOUR DATA (Safari tab) ══ -->
 <dialog id="keep-dialog" aria-labelledby="keep-title">
@@ -1076,9 +1099,9 @@
 </dialog>
 
 <!-- ══ ABOUT MODAL ══ -->
-<div id="about-modal" class="hidden" onclick="if(event.target===this)closeAbout()">
+<dialog id="about-modal" class="window" aria-labelledby="about-title" onclick="if(event.target===this)closeAbout()" onclose="if(!this.open)closeAbout()">
   <div class="about-card">
-    <div class="settings-title">About Cache Flow</div>
+    <h2 class="settings-title" id="about-title" tabindex="-1" autofocus>About Cache Flow</h2>
     <hr class="about-divider">
     <div>
       <div class="about-section-label">Design Philosophy</div>
@@ -1126,7 +1149,7 @@
     </div>
     <button class="about-close-btn" onclick="closeAbout()">Close</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ SAVE BAR (bottom menu) ══ -->
 <div class="save-bar" style="display:none">
@@ -1150,9 +1173,9 @@
 </div>
 
 <!-- ══ DONATE REMINDER ══ -->
-<div id="donate-modal" class="hidden" onclick="if(event.target===this)dismissDonateReminder()">
+<dialog id="donate-modal" class="window" aria-labelledby="donate-title" onclick="if(event.target===this)dismissDonateReminder()" onclose="if(!this.open&&!isLocked)dismissDonateReminder()">
   <div class="about-card">
-    <div class="settings-title">Support Cache Flow</div>
+    <h2 class="settings-title" id="donate-title" tabindex="-1" autofocus>Support Cache Flow</h2>
     <hr class="about-divider">
     <div>
       <div class="about-body">Cache Flow is free and open source. If you find it useful, please consider supporting its development.</div>
@@ -1165,26 +1188,26 @@
     <hr class="about-divider">
     <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">
       <button class="form-btn" onclick="dismissDonateReminder()" style="width:160px">Maybe Later</button>
-      <button class="form-btn" onclick="permanentlyDismissDonate()" style="width:160px;font-size:13px;opacity:0.7">Already Donated</button>
+      <button class="form-btn" onclick="permanentlyDismissDonate()" style="width:160px">Already Donated</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ══ WHAT'S NEW MODAL ══ -->
-<div id="whats-new-modal" class="hidden" onclick="if(event.target===this)dismissWhatsNew()">
+<dialog id="whats-new-modal" class="window" aria-labelledby="whats-new-title" onclick="if(event.target===this)dismissWhatsNew()" onclose="if(!this.open&&!isLocked)dismissWhatsNew()">
   <div class="whats-new-card">
-    <div class="whats-new-title">What's New</div>
+    <h2 class="whats-new-title" id="whats-new-title" tabindex="-1" autofocus>What's New</h2>
     <div class="whats-new-version" id="whats-new-version"></div>
     <hr class="about-divider">
     <ul class="whats-new-list" id="whats-new-list"></ul>
     <button class="whats-new-btn" onclick="dismissWhatsNew()">Got It</button>
   </div>
-</div>
+</dialog>
 
 <!-- ══ GUIDED TOUR ══ -->
 <div id="tour-overlay" class="hidden"></div>
 <div id="tour-spotlight" class="hidden"></div>
-<div id="tour-tooltip" class="hidden">
+<div id="tour-tooltip" class="hidden" role="dialog" aria-labelledby="tour-label" aria-describedby="tour-body">
   <div class="tour-step-label" id="tour-label"></div>
   <div class="tour-step-body" id="tour-body"></div>
   <div class="tour-nav">
@@ -1196,7 +1219,7 @@
 </div>
 
 <!-- ══ TOAST ══ -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <!-- ══ PWA INSTALL GATE ══ -->
 <div id="pwa-install-gate" class="hidden">
@@ -1297,10 +1320,34 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
+// Text follows the text size set on the phone, up to 140%
+function followTextSize() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body;width:calc(100px * env(preferred-text-scale, 1))';
+  document.documentElement.append(probe);
+  const iphone = navigator.maxTouchPoints > 0 && CSS.supports('font', '-apple-system-body');
+  const size = iphone ? parseFloat(getComputedStyle(probe).fontSize) / 17 : probe.offsetWidth / 100;
+  probe.remove();
+  document.documentElement.style.setProperty('-webkit-text-size-adjust', Math.round(Math.min(1.4, Math.max(1, size)) * 100) + '%');
+  dispatchEvent(new Event('resize'));
+}
+followTextSize();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) followTextSize(); });
 const APP_NAME    = 'Cache Flow';
 const FILE_NAME   = 'cacheflow'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.20.0', items: [
+    'Text, hints and field borders are easier to see, in light and dark. The smallest letters are larger',
+    'Cache Flow follows the text size set on your phone, and long names go to a second line instead of being cut off',
+    'Buttons and fields are easier to hit with a finger',
+    'Questions and problems show in one kind of window, with Cancel always on the left. A problem no longer disappears before you can read it',
+    'You can use the app with the keyboard, and screen readers announce windows, fields and buttons',
+    'Animations stop if your phone or computer asks for less motion',
+    'On a phone the numbers in the forecast chart are large enough to read',
+    'Tapping from one balance to the other opens it with the first tap'
+  ]},
   { version: '1.19.0', items: [
     'Changing your password asks for the current one first',
     'New passwords get a stronger lock, and Cache Flow tells you how good a new password is. Change your password once to get it for the data you have',
@@ -1651,6 +1698,10 @@ function refreshCategorySelect(selectEl, dir, selected) {
   selectEl.innerHTML = buildCategoryOptions(dir, selected);
 }
 
+function badCategoryName(name) {
+  return !name.trim() ? 'Enter a name.' : name.trim().startsWith('__') ? 'Choose another name.' : '';
+}
+
 async function handleCategoryChange(selectEl) {
   if (!selectEl) return;
   if (selectEl.value !== '__add_new__') {
@@ -1661,14 +1712,8 @@ async function handleCategoryChange(selectEl) {
   const dir = selectEl.dataset.dir || 'expense';
   const group = categoryGroupForDir(dir);
   const prev = selectEl.dataset.prev || '';
-  const raw = prompt('Name for new ' + group + ' category:');
-  const name = (raw || '').trim();
+  const name = (await askText({ title: 'New ' + group + ' category', label: 'Name', ok: 'Add', check: badCategoryName }) || '').trim();
   if (!name) {
-    selectEl.value = prev;
-    return;
-  }
-  if (name.startsWith('__')) {
-    showToast('Invalid category name', 'error');
     selectEl.value = prev;
     return;
   }
@@ -1768,25 +1813,15 @@ function renderCustomCategoriesList() {
 
 async function renameCustomCategory(group, oldName) {
   if (!appData.customCategories || !appData.customCategories[group]) return;
-  const list = appData.customCategories[group];
-  const idx = list.indexOf(oldName);
-  if (idx === -1) return;
-  const raw = prompt('Rename "' + oldName + '" to:', oldName);
+  if (!appData.customCategories[group].includes(oldName)) return;
+  const raw = await askText({ title: 'Rename category', label: 'Name', value: oldName, ok: 'Rename', check: v => {
+    const lower = v.trim().toLowerCase();
+    const taken = CATEGORIES[group].concat(appData.customCategories[group]).some(s => s !== oldName && s.toLowerCase() === lower);
+    return badCategoryName(v) || (taken ? 'There is already a category with this name.' : '');
+  } });
   if (raw === null) return;
-  const newName = raw.trim();
-  if (!newName || newName === oldName) return;
-  if (newName.startsWith('__')) {
-    showToast('Invalid category name', 'error');
-    return;
-  }
-  const lower = newName.toLowerCase();
-  const builtIn = CATEGORIES[group];
-  const collision = builtIn.find(s => s.toLowerCase() === lower) ||
-                    list.find((s, i) => i !== idx && s.toLowerCase() === lower);
-  if (collision) {
-    showToast('Category already exists', 'error');
-    return;
-  }
+  const newName = raw.trim(), list = appData.customCategories[group], idx = list.indexOf(oldName);
+  if (newName === oldName || idx === -1) return;
   list[idx] = newName;
   rewriteCategoryInGroup(group, oldName, newName);
   await encryptAndSave();
@@ -1797,14 +1832,11 @@ async function renameCustomCategory(group, oldName) {
 
 async function deleteCustomCategory(group, name) {
   if (!appData.customCategories || !appData.customCategories[group]) return;
-  const list = appData.customCategories[group];
-  const idx = list.indexOf(name);
-  if (idx === -1) return;
+  if (!appData.customCategories[group].includes(name)) return;
   const usages = countCategoryUsages(group, name);
-  const msg = usages > 0
-    ? 'Delete "' + name + '"? ' + usages + ' transaction' + (usages === 1 ? '' : 's') + ' will become Uncategorized.'
-    : 'Delete "' + name + '"?';
-  if (!confirm(msg)) return;
+  if (!await ask({ title: 'Delete "' + escHtml(name) + '"?', text: usages > 0 ? usages + (usages === 1 ? ' transaction becomes' : ' transactions become') + ' Uncategorized.' : 'Nothing uses this category.', ok: 'Delete', danger: true })) return;
+  const list = appData.customCategories[group], idx = list.indexOf(name);
+  if (idx === -1) return;
   list.splice(idx, 1);
   rewriteCategoryInGroup(group, name, null);
   await encryptAndSave();
@@ -2037,6 +2069,7 @@ async function decryptNsecFromStorage(encrypted) {
 let toastTimer;
 function showToast(msg, type) {
   const el = document.getElementById('toast');
+  if (el.showPopover) { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } // above an open window
   el.textContent = msg;
   el.className = 'toast show' + (type ? ' ' + type : '');
   clearTimeout(toastTimer);
@@ -2121,7 +2154,7 @@ function setStickyOffsets() {
     if (pwaRem) _stickyObserver.observe(pwaRem);
   }
 }
-window.addEventListener('resize', () => { if (document.getElementById('app').style.display !== 'none') setStickyOffsets(); });
+window.addEventListener('resize', () => { if (document.getElementById('app').style.display !== 'none') { setStickyOffsets(); if (currentTab === 'forecast') renderForecast(); } });
 
 function setLockProgress(id, barId, pct, active) {
   const wrap = document.getElementById(id);
@@ -2425,8 +2458,8 @@ document.addEventListener('keydown', function(e) {
 });
 
 // ── LOCK / IDLE ───────────────────────────────────────────────────────────
-function lockApp() {
-  if (saveFailed && !confirm('Your last change could not be saved. Lock anyway? It will be lost.')) return;
+async function lockApp() {
+  if (saveFailed && !await ask({ title: 'Lock without saving?', text: 'Your last change could not be saved. It is lost when you lock now.', ok: 'Lock', danger: true })) return;
   dropLedger();
 }
 
@@ -2454,9 +2487,9 @@ function forgetSession() {
   _syncLater = null;
   closeSyncConfig();
   closeSyncSetup();
-  document.getElementById('keep-dialog').close();
   pickVersion(null);
   answer(null);
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
   showSyncStatus();
   fetchFxRate(); // back to dollars, without asking anyone
   showBtcPrice();
@@ -2488,12 +2521,12 @@ function resetIdleTimer() {
         });
       } catch (e) {
         console.warn('Save before lock failed', e);
-        showToast('Could not save, so the app was not locked', 'error');
+        showProblem('Cache Flow is not locked', 'Your last change could not be saved, so Cache Flow stayed open. Press Save to try again.');
         resetIdleTimer();
         return;
       }
     }
-    lockApp();
+    dropLedger();
   }, IDLE_TIMEOUT);
 }
 
@@ -2553,14 +2586,14 @@ async function encryptAndSave(opts = {}) {
     saveFailed = true;
     showSyncStatus();
     renderAll();
-    showToast(e.otherTab ? 'Not saved. Another tab has a newer version' : 'Could not save. Your change is not stored yet', 'error');
+    if (!e.otherTab) showProblem('Not saved', 'Your change could not be stored on this device. It is still open here, so press Save to try again.');
     throw e;
   }
   _newestSave = null;
   clearUnsaved();
   noteSaved(ledger);
   if (send) {
-    syncNow({ ...opts, copy }).then(r => { if (r.text && opts.first) showToast(r.text, r.ok ? 'success' : 'error'); });
+    syncNow({ ...opts, copy }).then(r => { if (r.text && opts.first) r.ok ? showToast(r.text, 'success') : showProblem('Not synced', r.text); });
   }
 }
 
@@ -2577,7 +2610,7 @@ async function keepOverOtherTab(opts) {
   const raw = storedRaw();
   const enc = JSON.parse(localStorage.getItem(STORAGE_ENC) || 'null');
   if (!enc || !sessionKey || storedSalt() !== sessionSalt) {
-    if (confirm('The password was changed or Cache Flow was reset in another tab, so this tab can no longer save.\n\nOK reloads this page. Your last change here is lost.\nCancel lets you export a backup first.')) {
+    if (await ask({ title: 'This tab can no longer save', text: 'The password was changed or Cache Flow was reset in another tab. Reload this page to go on. Your last change here is then lost, so press Cancel if you want to export a backup first.', ok: 'Reload' })) {
       location.reload();
     }
     throw stop(false);
@@ -2609,7 +2642,7 @@ async function offerUnsaved(savedAt) {
   if (!enc) return;
   if (enc.salt !== sessionSalt) {
     localStorage.removeItem(STORAGE_UNSAVED);
-    showToast('A change from before the password change could not be kept', 'error');
+    showProblem('A change is gone', 'A change from before the password change could not be kept.');
     return;
   }
   const other = JSON.parse(await decryptPayload(enc.iv, enc.ct, sessionKey));
@@ -3075,13 +3108,13 @@ function renderBalanceHeader() {
   // Cash sub-line - always shown in fiat
   const bal = appData.balance;
   const balEl = document.getElementById('balanceDisplay');
-  balEl.textContent = fmtFiat(bal);
+  balEl.innerHTML = '<button class="row-btn" title="Edit cash balance">' + escHtml(fmtFiat(bal)) + '</button>';
   balEl.className = 'sub-value editable' + (bal < 0 ? ' negative' : '');
   balEl.onclick = startBalanceEdit;
 
   // BTC sub-line
   const btcEl = document.getElementById('btcBalanceDisplay');
-  btcEl.textContent = fmtSats(appData.btcBalance);
+  btcEl.innerHTML = '<button class="row-btn" title="Edit bitcoin balance">' + escHtml(fmtSats(appData.btcBalance)) + '</button>';
   btcEl.className = 'sub-value editable btc-value';
   btcEl.onclick = startBtcBalanceEdit;
 }
@@ -3561,7 +3594,7 @@ function openTxFilteredByCategory(category, monthKey) {
   switchTab('transactions');
   renderTransactions();
   if (monthKey) scrollToTxMonth(monthKey);
-  else window.scrollTo({ top: 0, behavior: 'smooth' });
+  else window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 
 // Scroll the Transactions view to a given month group, landing it just below the
@@ -3569,12 +3602,12 @@ function openTxFilteredByCategory(category, monthKey) {
 function scrollToTxMonth(monthKey) {
   requestAnimationFrame(function() {
     const header = document.querySelector('[data-month-header="' + monthKey + '"]');
-    if (!header) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (!header) { window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
     const stickyTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top'), 10) || 0;
     const txHead = document.querySelector('.tx-sticky-head');
     const txHeadH = txHead ? txHead.offsetHeight : 0;
     const y = header.getBoundingClientRect().top + window.scrollY - stickyTop - txHeadH - 8;
-    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, y), behavior: calm.matches ? 'auto' : 'smooth' });
     header.classList.remove('tx-month-flash');
     void header.offsetWidth; // reflow so the animation restarts on repeat drill-downs
     header.classList.add('tx-month-flash');
@@ -3622,7 +3655,7 @@ function mkChart(canvasId, legendId, labels, values, colors, type) {
     borderColor: themeColor('#2e352e', '#d0d8d0'),
     borderWidth: 1,
     titleColor: themeColor('#e8ede8', '#1a1e1a'),
-    bodyColor: themeColor('#7a8a7a', '#5a6a5a'),
+    bodyColor: themeColor('#9aab9a', '#4a5a4a'),
     padding: 10,
     callbacks: {
       label: function(c) {
@@ -3651,16 +3684,16 @@ function mkChart(canvasId, legendId, labels, values, colors, type) {
     const valueScale = {
       beginAtZero: true,
       ticks: {
-        color: themeColor('#7a8a7a', '#5a6a5a'),
-        font: { family: 'monospace', size: 11 },
+        color: themeColor('#9aab9a', '#4a5a4a'),
+        font: { family: 'monospace', size: 12 },
         callback: function(v) { return fmtMoney(v); }
       },
       grid: { color: themeColor('rgba(255,255,255,0.05)', 'rgba(0,0,0,0.05)') }
     };
     const categoryScale = {
       ticks: {
-        color: themeColor('#7a8a7a', '#5a6a5a'),
-        font: { family: 'monospace', size: 11 },
+        color: themeColor('#9aab9a', '#4a5a4a'),
+        font: { family: 'monospace', size: 12 },
         autoSkip: false,
         maxRotation: useHorizontal ? 0 : 45,
         minRotation: 0
@@ -4028,7 +4061,7 @@ function rebuildRecSection(dir) {
 
   let html = '<div class="rec-section-header" onclick="toggleRecCollapse(\'' + dir + '\')">';
   html += '<span class="rec-section-arrow">' + arrow + '</span>';
-  html += '<span class="rec-section-label">' + label + '</span>';
+  html += '<button class="rec-section-label row-btn" aria-expanded="' + !collapsed + '">' + label + '</button>';
   html += '<span class="rec-section-total" style="color:' + color + '" data-rec-total-' + dir + '>' + (items.length ? fmtMoney(total) + '/mo' : '') + '</span>';
   html += '</div>';
   html += '<div class="collapse-body" data-rec-body-' + dir + '' + (collapsed ? ' style="display:none"' : '') + '>';
@@ -4046,12 +4079,13 @@ function rebuildRecSection(dir) {
     html += '<thead><tr>';
     html += '<th></th>';
     const sc = (c) => recSortCol === c ? ' sorted' : '';
-    html += '<th class="sortable' + sc('name') + '" onclick="sortRecSection(\'' + dir + '\',\'name\')">' + sortHeader('name', 'Name') + '</th>';
-    html += '<th class="sortable' + sc('category') + '" onclick="sortRecSection(\'' + dir + '\',\'category\')">' + sortHeader('category', 'Category') + '</th>';
-    html += '<th class="sortable' + sc('frequency') + '" onclick="sortRecSection(\'' + dir + '\',\'frequency\')">' + sortHeader('frequency', 'Frequency') + '</th>';
-    html += '<th class="sortable r' + sc('amount') + '" onclick="sortRecSection(\'' + dir + '\',\'amount\')">' + sortHeader('amount', 'Amount') + '</th>';
-    html += '<th class="sortable' + sc('nextDue') + '" onclick="sortRecSection(\'' + dir + '\',\'nextDue\')">' + sortHeader('nextDue', 'Start Date') + '</th>';
-    html += '<th class="sortable' + sc('endDate') + '" onclick="sortRecSection(\'' + dir + '\',\'endDate\')">' + sortHeader('endDate', 'End Date') + '</th>';
+    const sortState = c => recSortCol === c ? ' aria-sort="' + (recSortAsc ? 'ascending' : 'descending') + '"' : '';
+    html += '<th class="sortable' + sc('name') + '"' + sortState('name') + ' onclick="sortRecSection(\'' + dir + '\',\'name\')"><button class="row-btn">' + sortHeader('name', 'Name') + '</button></th>';
+    html += '<th class="sortable' + sc('category') + '"' + sortState('category') + ' onclick="sortRecSection(\'' + dir + '\',\'category\')"><button class="row-btn">' + sortHeader('category', 'Category') + '</button></th>';
+    html += '<th class="sortable' + sc('frequency') + '"' + sortState('frequency') + ' onclick="sortRecSection(\'' + dir + '\',\'frequency\')"><button class="row-btn">' + sortHeader('frequency', 'Frequency') + '</button></th>';
+    html += '<th class="sortable r' + sc('amount') + '"' + sortState('amount') + ' onclick="sortRecSection(\'' + dir + '\',\'amount\')"><button class="row-btn">' + sortHeader('amount', 'Amount') + '</button></th>';
+    html += '<th class="sortable' + sc('nextDue') + '"' + sortState('nextDue') + ' onclick="sortRecSection(\'' + dir + '\',\'nextDue\')"><button class="row-btn">' + sortHeader('nextDue', 'Start Date') + '</button></th>';
+    html += '<th class="sortable' + sc('endDate') + '"' + sortState('endDate') + ' onclick="sortRecSection(\'' + dir + '\',\'endDate\')"><button class="row-btn">' + sortHeader('endDate', 'End Date') + '</button></th>';
     html += '<th></th>';
     html += '</tr></thead><tbody data-rec-tbody-' + dir + '>';
     getSortedItems(items).forEach(r => { html += buildRecRow(r); });
@@ -4082,14 +4116,14 @@ function buildRecRow(r) {
   let html = '<tr data-rec-row="' + r.id + '" class="' + (!r.enabled ? 'rec-disabled ' : '') + (editing ? 'rec-editing' : '') + '">';
 
   // Enable toggle
-  html += '<td><div class="rec-toggle' + (r.enabled ? ' on' : '') + '" onclick="toggleRecEnabled(\'' + r.id + '\')">';
-  html += '<div class="rec-toggle-knob"></div></div></td>';
+  html += '<td><button class="rec-toggle' + (r.enabled ? ' on' : '') + '" role="switch" aria-checked="' + !!r.enabled + '" aria-label="' + escAttr(r.name || '(unnamed)') + ' counts" onclick="toggleRecEnabled(\'' + r.id + '\')">';
+  html += '<span class="rec-toggle-knob"></span></button></td>';
 
   // Name
   if (editing) {
     html += '<td class="rec-name-cell"><input class="rec-inline-input" id="rec-name-' + r.id + '" value="' + escAttr(r.name) + '" placeholder="Name" onkeydown="if(event.key===\'Enter\')saveRecEdit(\'' + r.id + '\');if(event.key===\'Escape\')cancelRecEdit()"></td>';
   } else {
-    html += '<td class="rec-name-cell" style="cursor:pointer" onclick="startRecEdit(\'' + r.id + '\')">' + escHtml(r.name || '(unnamed)') + '</td>';
+    html += '<td class="rec-name-cell" style="cursor:pointer" onclick="startRecEdit(\'' + r.id + '\')"><button class="row-btn" title="Edit">' + escHtml(r.name || '(unnamed)') + '</button></td>';
   }
 
   // Category
@@ -4187,8 +4221,8 @@ function buildRecRow(r) {
   // Delete / Save buttons
   if (editing) {
     html += '<td class="rec-actions-cell"><div class="rec-actions-row">';
-    html += '<button class="form-btn rec-action-btn" onclick="saveRecEdit(\'' + r.id + '\')">Save</button>';
     html += '<button class="form-btn cancel rec-action-btn" onclick="cancelRecEdit()">Cancel</button>';
+    html += '<button class="form-btn rec-action-btn" onclick="saveRecEdit(\'' + r.id + '\')">Save</button>';
     html += '</div></td>';
   } else {
     html += '<td><button class="rec-delete-btn" onclick="deleteRecurringItem(\'' + r.id + '\')" title="Delete">\u2715</button></td>';
@@ -4412,7 +4446,7 @@ async function deleteRecurringItem(id) {
   const r = appData.recurring.find(x => x.id === id);
   if (!r) return;
   const name = r.name || '(unnamed)';
-  if (!confirm('Delete "' + name + '"? This cannot be undone.')) return;
+  if (!await ask({ title: 'Delete "' + escHtml(name) + '"?', text: 'You cannot undo this.', ok: 'Delete', danger: true })) return;
   const dir = r.direction;
   const sectionKey = dir.startsWith('btc-') ? 'btc' : dir;
   if (recEditingId === id) recEditingId = null;
@@ -4537,8 +4571,8 @@ function renderTransactions() {
   html += '<button class="quick-add-btn" onclick="showQuickAdd()">+ Quick Add</button>';
   html += '</div></div>';
   html += '<div class="tx-filter-row" style="padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
-  html += '<input class="form-input' + (txSearchQuery ? ' filter-active' : '') + '" id="tx-search" type="text" placeholder="Search transactions\u2026" value="' + escAttr(txSearchQuery) + '" oninput="txSearchQuery=this.value;renderTransactions()" style="flex:1 1 200px;min-width:0;font-size:15px;padding:6px 10px">';
-  html += '<select class="form-select' + (txCategoryFilter ? ' filter-active' : '') + '" id="tx-cat-filter" onchange="txCategoryFilter=this.value;renderTransactions()" style="font-size:15px;padding:6px 24px 6px 8px;flex:0 0 auto;max-width:200px" title="Filter by category">';
+  html += '<input class="form-input' + (txSearchQuery ? ' filter-active' : '') + '" id="tx-search" type="text" placeholder="Search transactions\u2026" value="' + escAttr(txSearchQuery) + '" oninput="txSearchQuery=this.value;renderTransactions()" style="flex:1 1 200px;min-width:0;padding:6px 10px">';
+  html += '<select class="form-select' + (txCategoryFilter ? ' filter-active' : '') + '" id="tx-cat-filter" onchange="txCategoryFilter=this.value;renderTransactions()" style="padding:6px 24px 6px 8px;flex:0 0 auto;max-width:200px" title="Filter by category">';
   html += '<option value=""' + (!txCategoryFilter ? ' selected' : '') + '>All categories</option>';
   availableCats.forEach(c => {
     html += '<option value="' + escAttr(c) + '"' + (txCategoryFilter === c ? ' selected' : '') + '>' + escHtml(c) + '</option>';
@@ -4590,7 +4624,7 @@ function renderTransactions() {
     const arrow = collapsed ? '\u25b6' : '\u25bc';
 
     html += '<div class="month-group-header" onclick="toggleMonth(\'' + monthKey + '\')" style="cursor:pointer" data-month-header="' + monthKey + '">';
-    html += '<div style="display:flex;align-items:center;gap:8px"><span class="collapse-arrow" style="font-size:11px">' + arrow + '</span>' + monthLabel + '</div>';
+    html += '<div style="display:flex;align-items:center;gap:8px"><span class="collapse-arrow" style="font-size:12px">' + arrow + '</span><button class="row-btn" aria-expanded="' + !collapsed + '">' + monthLabel + '</button></div>';
     html += '<span style="color:' + (monthTotal >= 0 ? 'var(--accent)' : 'var(--red)') + '">' + (monthTotal >= 0 ? '+' : '') + fmtMoney(monthTotal) + '</span>';
     html += '</div>';
     html += '<div class="collapse-body" data-month-body="' + monthKey + '"' + (collapsed ? ' style="display:none"' : '') + '>';
@@ -4605,7 +4639,7 @@ function renderTransactions() {
 
       const txKey = (rid || oid) + '-' + i.date;
       html += '<div class="' + rowClass + '" data-tx-key="' + txKey + '"' + (clickable ? ' style="cursor:pointer" onclick="toggleEditTx(\'' + editKey + '\')"' : '') + '>';
-      html += '<div><div class="tx-name">' + escHtml(i.name) + '</div>';
+      html += '<div>' + (clickable ? '<button class="tx-name row-btn" aria-expanded="' + (editingTxId === editKey) + '">' + escHtml(i.name) + '</button>' : '<div class="tx-name">' + escHtml(i.name) + '</div>');
       html += '<div class="tx-meta">';
       if (i.isPaid) {
         html += '<span class="paid-badge">paid ' + fmtRelative(i.paidAt) + '</span>';
@@ -4623,7 +4657,7 @@ function renderTransactions() {
         const sign = (i.direction === 'income') ? ' + ' : ' − ';
         const amtCls = isBtc ? 'tx-eq-amt btc' : (isIncome ? 'tx-eq-amt income' : 'tx-eq-amt expense');
         const afterCls = 'tx-eq-after' + (i.runningBalance < 0 ? ' negative' : '');
-        const dca = (i.direction === 'btc-buy') ? '<span style="font-size:11px"> DCA</span>' : '';
+        const dca = (i.direction === 'btc-buy') ? '<span style="font-size:12px"> DCA</span>' : '';
         html += '<div class="tx-eq">';
         html += '<span class="tx-eq-before">' + fmtMoney(i.balanceBefore) + '</span>';
         html += '<span class="' + amtCls + '">' + sign + fmtMoney(i.amount) + dca + '</span>';
@@ -5051,7 +5085,7 @@ async function skipTransaction(recurringId, oneoffId, btn, originalDate) {
 async function deleteRecurring(id) {
   const r = appData.recurring.find(x => x.id === id);
   if (!r) return;
-  if (!confirm('Delete "' + r.name + '"? This cannot be undone.')) return;
+  if (!await ask({ title: 'Delete "' + escHtml(r.name || '(unnamed)') + '"?', text: 'You cannot undo this.', ok: 'Delete', danger: true })) return;
   appData.recurring = appData.recurring.filter(x => x.id !== id);
   editingTxId = null;
   await encryptAndSave();
@@ -5168,7 +5202,7 @@ async function submitAddRecurring() {
   const freq = document.getElementById('ar-freq').value;
   const cat = document.getElementById('ar-cat')?.value || null;
   const due = document.getElementById('ar-due').value;
-  if (!name || !amount || !due) { showToast('Fill in all fields', 'error'); return; }
+  if (!name || !amount || !due) { showProblem('Something is missing', 'Enter a name, an amount and a date.'); return; }
 
   appData.recurring.push({
     id: generateId(),
@@ -5329,7 +5363,7 @@ function renderForecast() {
   }
 
   // ── Chart ──
-  const W = 800, H = 270, PAD_L = 72, PAD_R = hasBtcData ? 78 : 20, PAD_T = 20, PAD_B = 58;
+  const W = Math.min(800, Math.max(300, container.clientWidth - 18)), H = 270, PAD_L = 72, PAD_R = hasBtcData ? 78 : 20, PAD_T = 20, PAD_B = 58;
   const chartW = W - PAD_L - PAD_R, chartH = H - PAD_T - PAD_B;
   const allCashVals = balPoints.map(p => p.cashBalance);
   const allVals = [...allCashVals, 0];
@@ -5368,7 +5402,7 @@ function renderForecast() {
   for (let v = minV; v <= maxV + step * 0.01; v += step) {
     const gy = cy(v).toFixed(1);
     svg += '<line x1="' + PAD_L + '" y1="' + gy + '" x2="' + (W - PAD_R) + '" y2="' + gy + '" stroke="var(--border)" stroke-width="0.5" />';
-    svg += '<text x="' + (PAD_L - 6) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" fill="var(--text-dim)" font-family="var(--mono)" font-size="11">' + fmtMoney(v) + '</text>';
+    svg += '<text x="' + (PAD_L - 6) + '" y="' + (parseFloat(gy) + 4) + '" text-anchor="end" fill="var(--text-dim)" font-family="var(--mono)" font-size="12">' + fmtMoney(v) + '</text>';
   }
 
   // BTC secondary Y-axis (right side)
@@ -5391,18 +5425,18 @@ function renderForecast() {
     btcRange = btcMaxV - btcMinV || 1;
     for (var bv = btcMinV; bv <= btcMaxV + btcStep * 0.01; bv += btcStep) {
       var bgy = cyBtc(bv).toFixed(1);
-      svg += '<text x="' + (W - PAD_R + 6) + '" y="' + (parseFloat(bgy) + 4) + '" text-anchor="start" fill="var(--btc)" font-family="var(--mono)" font-size="11" opacity="0.85">' + fmtSatsAxis(bv) + '</text>';
+      svg += '<text x="' + (W - PAD_R + 6) + '" y="' + (parseFloat(bgy) + 4) + '" text-anchor="start" fill="var(--btc)" font-family="var(--mono)" font-size="12">' + fmtSatsAxis(bv) + '</text>';
     }
   }
 
   // X-axis labels (month markers, date-based positioning)
   const xLabelY = PAD_T + chartH + 18;
-  const labelStep = months.length <= 12 ? 1 : months.length <= 18 ? 2 : 3;
+  const labelStep = Math.max(months.length <= 12 ? 1 : months.length <= 18 ? 2 : 3, Math.ceil(months.length * 52 / chartW));
   months.forEach((m, i) => {
-    if (i % labelStep === 0 || i === months.length - 1) {
+    if ((i % labelStep === 0 && months.length - 1 - i >= labelStep / 2) || i === months.length - 1) {
       const mDate = new Date(today.getFullYear(), today.getMonth() + i, 1);
       var mx = cxDate(mDate < balPoints[0].date ? balPoints[0].date : mDate > balPoints[balPoints.length - 1].date ? balPoints[balPoints.length - 1].date : mDate);
-      svg += '<text x="' + mx.toFixed(1) + '" y="' + xLabelY + '" text-anchor="middle" fill="var(--text-dim)" font-family="var(--mono)" font-size="11">' + m.shortLabel + '</text>';
+      svg += '<text x="' + mx.toFixed(1) + '" y="' + xLabelY + '" text-anchor="middle" fill="var(--text-dim)" font-family="var(--mono)" font-size="12">' + m.shortLabel + '</text>';
     }
   });
 
@@ -5428,10 +5462,10 @@ function renderForecast() {
   const legendY = H - 8;
   const legendCx = W / 2;
   if (hasBtcData) {
-    svg += '<text x="' + (legendCx - 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="11">\u2014 $ Cash</text>';
-    svg += '<text x="' + (legendCx + 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--btc)" font-family="var(--mono)" font-size="11">\u2014 \u20bf Bitcoin</text>';
+    svg += '<text x="' + (legendCx - 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="12">\u2014 $ Cash</text>';
+    svg += '<text x="' + (legendCx + 70) + '" y="' + legendY + '" text-anchor="middle" fill="var(--btc)" font-family="var(--mono)" font-size="12">\u2014 \u20bf Bitcoin</text>';
   } else {
-    svg += '<text x="' + legendCx + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="11">\u2014 $ Balance</text>';
+    svg += '<text x="' + legendCx + '" y="' + legendY + '" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-size="12">\u2014 $ Balance</text>';
   }
 
   svg += '</svg>';
@@ -5550,7 +5584,7 @@ function renderForecast() {
     h += '<td class="f-expense">' + fmtMoney(m.exp) + '</td>';
     h += '<td class="' + (m.net >= 0 ? 'f-net-pos' : 'f-net-neg') + '">' + (m.net >= 0 ? '+' : '') + fmtMoney(m.net) + '</td>';
     h += '<td class="' + (m.balance >= 0 ? 'f-bal-pos' : 'f-bal-neg') + '">' + fmtMoney(m.balance) + '</td>';
-    if (hasBtcData) h += '<td style="color:var(--btc);opacity:0.85">' + fmtSats(m.btcSats || 0) + '</td>';
+    if (hasBtcData) h += '<td style="color:var(--btc)">' + fmtSats(m.btcSats || 0) + '</td>';
     h += '</tr>';
     return h;
   }
@@ -5634,7 +5668,7 @@ function openSettings() {
   resetExportOptions();
   cancelBackupImport();
   showBackupNote();
-  document.getElementById('settings-modal').classList.remove('hidden');
+  openWindow('settings-modal');
 }
 
 // The strip above the bottom bar, and the sync window when it is open
@@ -5645,7 +5679,7 @@ function showSyncStatus() {
     : appData.sync.enabled ? 'Not synced. Tap to see why' : 'Sync was turned off on another device';
   note.classList.toggle('hidden', !saveFailed && !syncProblem);
   const typing = document.getElementById('sync-relay-input');
-  const open = !document.getElementById('sync-config-modal').classList.contains('hidden');
+  const open = document.getElementById('sync-config-modal').open;
   if (open && !_syncOffOpen && !(typing && typing.value)) renderSyncSettings();
 }
 
@@ -5657,11 +5691,11 @@ function openSyncNote() {
 function openSyncConfig() {
   closeSettings();
   renderSyncSettings();
-  document.getElementById('sync-config-modal').classList.remove('hidden');
+  openWindow('sync-config-modal');
 }
 
 function closeSyncConfig() {
-  document.getElementById('sync-config-modal').classList.add('hidden');
+  closeWindow('sync-config-modal');
 }
 
 function fmtSyncTimeAgo(ms) {
@@ -5763,7 +5797,7 @@ function startSyncSetup(mode) {
   if (btn) { btn.disabled = true; btn.textContent = 'Turn on sync'; }
   document.getElementById('sync-setup-advanced').open = false;
   document.querySelector('.sync-servers-help').textContent = SERVERS_HELP;
-  document.getElementById('sync-setup-modal').classList.remove('hidden');
+  openWindow('sync-setup-modal');
   syncSetupSetMode(mode || 'generate');
 }
 
@@ -5772,7 +5806,7 @@ function closeSyncSetup() {
   _syncSetupState = null;
   document.getElementById('sync-setup-mode-content').innerHTML = '';
   document.getElementById('sync-setup-id').innerHTML = '';
-  document.getElementById('sync-setup-modal').classList.add('hidden');
+  closeWindow('sync-setup-modal');
 }
 
 function syncSetupSetMode(mode) {
@@ -5837,10 +5871,10 @@ function syncSetupCopyNsec() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(nsec).then(
       () => showToast('Sync code copied', 'success'),
-      () => showToast('Copy failed - select and copy manually', 'error')
+      () => showProblem('Could not copy', 'Select the sync code and copy it yourself.')
     );
   } else {
-    showToast('Clipboard unavailable - select and copy manually', 'error');
+    showProblem('Could not copy', 'Select the sync code and copy it yourself.');
   }
 }
 
@@ -5878,7 +5912,7 @@ function syncSetupAddRelay() {
   const input = document.getElementById('sync-setup-relay-input');
   if (!input) return;
   const url = input.value.trim();
-  if (!/^wss?:\/\//.test(url)) { showToast('A server address starts with wss:// or ws://', 'error'); return; }
+  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (_syncSetupState.relays.includes(url)) { showToast('Already added', 'info'); input.value = ''; return; }
   _syncSetupState.relays.push(url);
   input.value = '';
@@ -6063,7 +6097,7 @@ async function syncRound(st, sk, copy, opts) {
     }
     if (remote && syncIsEmpty(remote)) send = true;
     if (!remote) {
-      if (!(opts.force && here() && confirm('The synced copy cannot be read. Replace it with the data on this device?'))) {
+      if (!(opts.force && here() && await ask({ title: 'Replace the synced copy?', text: 'It cannot be read. The data on this device takes its place.', ok: 'Replace' }) && here())) {
         return syncReport(st, false, 'The synced copy could not be read. Reload this page to get the newest version, then try again.');
       }
     } else if (!syncIsEmpty(remote) && (isNew || copy.empty)) {
@@ -6186,11 +6220,11 @@ function askVersion(title, text, otherName, other, mineName, mineSavedAt, own = 
     box(mineName, saveFailed ? 'Now, not saved yet' : when(mineSavedAt), syncSummary(ledgerPayload()));
   document.getElementById('version-other').textContent = 'Use the other';
   document.getElementById('version-mine').textContent = 'Keep this one';
-  document.getElementById('version-modal').classList.remove('hidden');
+  openWindow('version-modal');
   return new Promise(resolve => { _versionDone = resolve; });
 }
 function pickVersion(choice) {
-  document.getElementById('version-modal').classList.add('hidden');
+  closeWindow('version-modal');
   document.getElementById('version-boxes').innerHTML = '';
   const done = _versionDone;
   _versionDone = null;
@@ -6202,7 +6236,7 @@ async function forcePullSync() {
   const run = syncNow({ pull: true });
   renderSyncSettings();
   const r = await run;
-  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
+  if (r.text) r.ok ? showToast(r.text, 'success') : showProblem('Not synced', r.text);
 }
 
 async function forcePushSync() {
@@ -6210,12 +6244,12 @@ async function forcePushSync() {
   const run = syncNow({ force: true });
   renderSyncSettings();
   const r = await run;
-  if (r.text) showToast(r.text, r.ok ? 'success' : 'error');
+  if (r.text) r.ok ? showToast(r.text, 'success') : showProblem('Not synced', r.text);
 }
 
 async function showSyncKey() {
   if (!currentNsec || !appData.sync.encryptedNsec) {
-    showToast('Sync is off, or the sync code could not be opened', 'error');
+    showProblem('No sync code', 'Sync is off, or the sync code could not be opened.');
     return;
   }
   if (!await askPassword('Show sync code', 'Enter your app password to see your sync code.', 'Show') || !currentNsec) return;
@@ -6232,7 +6266,7 @@ async function addSyncRelay() {
   if (!input) return;
   const url = input.value.trim();
   if (!url) return;
-  if (!/^wss?:\/\//.test(url)) { showToast('A server address starts with wss:// or ws://', 'error'); return; }
+  if (!/^wss?:\/\//.test(url)) { showProblem('Check the address', 'A server address starts with wss:// or ws://.'); return; }
   if (appData.sync.relays.includes(url)) { showToast('This server is already in the list', 'info'); input.value = ''; return; }
   appData.sync.relays.push(url);
   await saveSyncState();
@@ -6360,7 +6394,7 @@ async function setHistoryRetention(val) {
   if (days > 0) {
     const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
     const toRemove = (appData.history || []).filter(h => new Date(h.paidAt).getTime() <= cutoff).length;
-    if (toRemove > 0 && !confirm('Set history retention to ' + retentionLabel(days) + '?\n\nThis permanently removes ' + toRemove + ' paid/received ' + (toRemove === 1 ? 'entry' : 'entries') + ' older than the new window. This cannot be undone.')) {
+    if (toRemove > 0 && !await ask({ title: 'Keep less history?', text: toRemove + (toRemove === 1 ? ' paid or received entry is' : ' paid or received entries are') + ' older than ' + retentionLabel(days) + ' and will be removed. You cannot undo this.', ok: 'Remove', danger: true })) {
       const sel = document.getElementById('settings-history-retention');
       const prev = appData.settings.historyRetentionDays;
       if (sel) sel.value = String(prev == null ? 30 : prev);
@@ -6376,7 +6410,7 @@ async function setHistoryRetention(val) {
 async function setDisplayUnit(unit) {
   if (unit !== 'fiat' && unit !== 'sats') return;
   if (unit === 'sats' && !btcPrice) {
-    showToast('BTC price unavailable - cannot denominate in sats', 'error');
+    showProblem('No Bitcoin price', 'Amounts cannot be shown in sats while the Bitcoin price is not known.');
     return;
   }
   displayUnit = unit;
@@ -6416,20 +6450,16 @@ function applyPrivacyMode() {
 function closeSettings() {
   cancelEncryptedExport();
   cancelBackupImport();
-  document.getElementById('settings-modal').classList.add('hidden');
+  closeWindow('settings-modal');
 }
 
-function openAbout() { document.getElementById('about-modal').classList.remove('hidden'); }
-function closeAbout() { document.getElementById('about-modal').classList.add('hidden'); document.getElementById('ln-panel').style.display='none'; }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('about-modal').classList.contains('hidden')) closeAbout(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('sync-config-modal').classList.contains('hidden')) closeSyncConfig(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('sync-setup-modal').classList.contains('hidden')) closeSyncSetup(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('donate-modal').classList.contains('hidden')) dismissDonateReminder(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('whats-new-modal').classList.contains('hidden')) dismissWhatsNew(); });
+function openAbout() { openWindow('about-modal'); }
+function closeAbout() { closeWindow('about-modal'); document.getElementById('ln-panel').style.display='none'; }
 
 const CHANGELOG_SEEN_KEY = 'cacheflow-changelog-seen';
 
 function checkWhatsNew() {
+  if (isLocked || isChangingPw) return;
   const seen = localStorage.getItem(CHANGELOG_SEEN_KEY);
   if (seen === APP_VERSION) return;
   // For first-time users (no seen key), show only the current version's entry —
@@ -6462,7 +6492,7 @@ function checkWhatsNew() {
     });
     listEl.innerHTML = html;
   }
-  document.getElementById('whats-new-modal').classList.remove('hidden');
+  openWindow('whats-new-modal');
 }
 
 // Compare semver-ish strings ("1.10.0" > "1.9.0"). Components beyond the first
@@ -6483,7 +6513,7 @@ const SYNC_TOUR_INTRODUCED_IN = '1.10.0';
 
 function dismissWhatsNew() {
   const previousSeen = localStorage.getItem(CHANGELOG_SEEN_KEY);
-  document.getElementById('whats-new-modal').classList.add('hidden');
+  closeWindow('whats-new-modal');
   localStorage.setItem(CHANGELOG_SEEN_KEY, APP_VERSION);
   // For existing users (previousSeen exists and is older than the sync release),
   // launch the sync mini-tour after a short delay so the modal close animation
@@ -6502,18 +6532,18 @@ function checkDonateReminder() {
   if (val === 'never') return;
   const last = parseInt(val, 10);
   if (last && (Date.now() - last) < DONATE_INTERVAL_MS) return;
-  document.getElementById('donate-modal').classList.remove('hidden');
+  openWindow('donate-modal');
 }
 
 function dismissDonateReminder() {
-  localStorage.setItem(DONATE_REMIND_KEY, String(Date.now()));
-  document.getElementById('donate-modal').classList.add('hidden');
+  if (localStorage.getItem(DONATE_REMIND_KEY) !== 'never') localStorage.setItem(DONATE_REMIND_KEY, String(Date.now()));
+  closeWindow('donate-modal');
   document.getElementById('donate-ln-panel').style.display = 'none';
 }
 
 function permanentlyDismissDonate() {
   localStorage.setItem(DONATE_REMIND_KEY, 'never');
-  document.getElementById('donate-modal').classList.add('hidden');
+  closeWindow('donate-modal');
   document.getElementById('donate-ln-panel').style.display = 'none';
   showToast('Thank you for your support!', 'success');
 }
@@ -6575,12 +6605,12 @@ async function handleCacheImport(event) {
   try {
     const json = JSON.parse(await file.text());
     if (json && json._cache === 'cache-encrypted-backup') {
-      if (json.version > ENC_EXPORT_VERSION) showToast('That file was written by a newer version of Cache', 'error');
+      if (json.version > ENC_EXPORT_VERSION) showProblem('Import did not work', 'A newer version of Cache made this file. Reload the page to get the newest version, then try again.');
       else showImportPasswordPrompt(json, 'cache-import-preview', presentCacheImport);
     }
     else presentCacheImport(json);
   } catch (e) {
-    showToast('Invalid JSON file: ' + e.message, 'error');
+    showProblem('Import did not work', 'This file cannot be read. Choose a JSON file you exported.');
   }
 }
 
@@ -6588,13 +6618,13 @@ function presentCacheImport(json) {
   json = cleanPayload(json);
   if (json && json._masked) {
     cancelImport();
-    showToast('That file has masked amounts and cannot be imported', 'error');
+    showProblem('Import did not work', 'The amounts in this file are masked, so it cannot be imported.');
     return;
   }
 
   if (!json || !Array.isArray(json.recurring)) {
     cancelImport();
-    showToast('No recurring data found in file', 'error');
+    showProblem('Import did not work', 'There are no recurring items in this file.');
     return;
   }
 
@@ -6615,14 +6645,14 @@ function presentCacheImport(json) {
     pendingImportBtcBalance = btcEntries.filter(e => !e._autoCollateral).reduce((s, e) => s + (parseInt(e.value, 10) || 0), 0);
   }
   const preview = document.getElementById('cache-import-preview');
-  if (!preview) { showToast('Import is only available during initial setup', 'error'); return; }
+  if (!preview) { showProblem('Import did not work', 'A file from Cache can only be imported while you set up Cache Flow.'); return; }
   let summary = 'Found ' + items.length + ' recurring items (' + incomeCount + ' income, ' + expenseCount + ' expenses)';
   if (pendingImportBalance !== null) summary += '<br>Balance: <span class="privacy-amt">' + fmtFiat(pendingImportBalance, pendingImportFrom.note) + '</span>';
   if (pendingImportBtcBalance !== null) summary += '<br>BTC Balance: <span class="privacy-amt">' + fmtSats(pendingImportBtcBalance) + '</span>';
   preview.innerHTML = '<div class="import-preview">' + summary + '<br><br>' +
     '<div style="display:flex;justify-content:center;gap:8px;margin-top:4px">' +
-    '<button class="form-btn" onclick="confirmImport()">Confirm Import</button>' +
-    '<button class="form-btn cancel" onclick="cancelImport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelImport()">Cancel</button>' +
+    '<button class="form-btn" onclick="confirmImport()">Confirm Import</button></div></div>';
 }
 
 async function confirmImport() {
@@ -6781,13 +6811,103 @@ function tellOldVersion(event) {
   ask({ title: 'Update your other device', text: 'Your other device has an older version of ' + APP_NAME + '. Reload it there, and check amounts you typed on it.', ok: 'OK', cancel: '' });
 }
 
+// ── For the keyboard and screen readers ──
+if (calm.matches) Chart.defaults.animation = false;
+// The part a row or header opens, and if it is open
+function areaOf(btn) { const row = btn.hasAttribute('aria-expanded') && btn.closest('.rec-section-header, .month-group-header, .tx-row'); return row && row.nextElementSibling; }
+function isOpen(area) { return area.style.display !== 'none' && area.style.maxHeight !== '0px'; }
+// Runs after every change of the page
+function describePage() {
+  for (const btn of document.querySelectorAll('.row-btn')) {
+    const area = areaOf(btn);
+    if (!area) continue;
+    const open = isOpen(area);
+    if (btn.getAttribute('aria-expanded') !== String(open)) btn.setAttribute('aria-expanded', open);
+    if (area.inert === open) area.inert = !open;
+  }
+  // A field is called what the text next to it says
+  for (const field of document.querySelectorAll('input:not([aria-label], [type=file], [inert] *), select:not([aria-label], [inert] *)')) {
+    if (field.labels.length) continue;
+    const cell = field.closest('td'), head = cell && cell.closest('table').tHead;
+    let name = cell && (cell.dataset.label || (head && head.rows[0].cells[cell.cellIndex] || {}).textContent) || '';
+    for (let el = field; !name && el && !el.matches('dialog, .view'); el = el.parentElement) {
+      for (let s = el.previousElementSibling; !name && s; s = s.previousElementSibling) {
+        if (!s.querySelector('input, select, button') && /[a-z]{2}/i.test(s.textContent)) name = s.textContent;
+      }
+    }
+    if (name) field.setAttribute('aria-label', name.trim().replace(/\s+/g, ' ').slice(0, 80));
+  }
+  // A button with only a sign on it is called what its tip says
+  for (const btn of document.querySelectorAll('button[title]:not([aria-label])')) {
+    if (!/[a-z]/i.test(btn.textContent)) btn.setAttribute('aria-label', btn.title);
+  }
+  // The keyboard does not reach what is behind the lock screen
+  const covered = ['lock-screen', 'pwa-install-gate'].some(id => document.getElementById(id).checkVisibility());
+  for (const el of document.body.children) {
+    if (!el.matches('#lock-screen, #pwa-install-gate, #pwa-reminder, #toast, dialog')) el.inert = covered;
+  }
+  if (!_keyDown) backToPlace();
+}
+
+// When the page draws a row again, the keyboard goes back to the same button or at least to the same row.
+// Only for someone who uses the keyboard: after a tap or a click the next key would go to the wrong place
+let _place = null, _key = '', _keyDown = false;
+function alike(area, el) { return [...area.querySelectorAll(el.classList.length ? '.' + CSS.escape(el.classList[0]) : el.tagName)]; }
+function rememberPlace(el) {
+  // A field that took the place of a button goes back to that button
+  if (!_key || el === document.body || el.closest('dialog') || (_place && !_place.el.isConnected && !el.matches('button, [role=switch]'))) return;
+  const areas = [];
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const q = a.dataset.recRow ? '[data-rec-row="' + a.dataset.recRow + '"]' : a.dataset.editFor ? '[data-edit-for="' + a.dataset.editFor + '"]' : a.id ? '#' + CSS.escape(a.id) : '';
+    if (q) areas.push({ q, n: alike(a, el).indexOf(el) });
+    if (a.matches('.view')) break;
+  }
+  _place = { el, areas, text: el.textContent };
+}
+function backToPlace() {
+  if (!_place || !_key || document.activeElement !== document.body) return;
+  const win = [...document.querySelectorAll('dialog[open]')].pop();
+  if (win) { const title = win.querySelector('h2[tabindex]'); if (title) title.focus({ preventScroll: true }); return; }
+  if (_place.el.isConnected && _place.el.checkVisibility()) return;
+  const field = _place.el.matches('input, select');
+  if (field && !['Enter', 'Escape', 'Tab'].includes(_key)) return;
+  for (const { q, n } of _place.areas) {
+    let area = document.querySelector(q);
+    if (area && area.dataset.editFor && !area.checkVisibility()) area = area.previousElementSibling;
+    if (!area || !area.checkVisibility()) continue;
+    const same = alike(area, _place.el), named = same.filter(b => _place.text && b.textContent === _place.text);
+    let to = [named.length === 1 && named[0], same[n], area.querySelector('.row-btn'), area.querySelector('button')].find(b => b && b.checkVisibility());
+    if (!to) continue;
+    if (field && _key === 'Tab') { // the field was left, so go on to the next one
+      const all = [...document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')].filter(e => !e.disabled && e.checkVisibility() && !e.closest('[inert]'));
+      to = all[all.indexOf(to) + (_shift ? -1 : 1)] || to;
+    }
+    _place = null;
+    to.focus({ preventScroll: true });
+    return;
+  }
+}
+let _shift = false;
+document.addEventListener('focusin', e => rememberPlace(e.target));
+document.addEventListener('pointerdown', () => { _key = ''; _place = null; }, true);
+// Not while a key is down, or the key would press the button it lands on
+document.addEventListener('keydown', e => { _key = e.key; _shift = e.shiftKey; _keyDown = true; rememberPlace(document.activeElement || document.body); }, true);
+document.addEventListener('keyup', () => { _keyDown = false; setTimeout(backToPlace); }, true);
+window.addEventListener('blur', () => { _keyDown = false; });
+new MutationObserver(describePage).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+// ── Windows ──
+// The browser keeps the keyboard inside, closes with Esc and Back and returns to where it was
+function openWindow(id) { const d = document.getElementById(id); if (!d.open) d.showModal(); }
+function closeWindow(id) { document.getElementById(id).close(); }
+
 // ── One card for questions ──
 // Resolves to the picked value (true without options), or to null for Cancel, Esc and Back. Texts are HTML.
-let _askDone = null;
+let _askDone = null, _askWait = 0;
 function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', danger }) {
   answer(null);
   const d = document.getElementById('ask-dialog');
-  d.innerHTML = '<h2 id="ask-title">' + title + '</h2><p>' + text + '</p>' + extra +
+  d.innerHTML = '<h2 id="ask-title">' + title + '</h2>' + (text ? '<p id="ask-text">' + text + '</p>' : '') + extra +
     (options || []).map(o => '<label class="ask-option"><input type="radio" name="ask" value="' + o.value + '"' + (o.value === pick ? ' checked' : '') +
       ' onchange="document.getElementById(\'ask-ok\').disabled=false"><span>' + o.html + '</span></label>').join('') +
     '<div class="keep-buttons">' + (cancel ? '<button onclick="answer(null)">' + cancel + '</button>' : '') +
@@ -6795,6 +6915,11 @@ function ask({ title, text, options, pick, extra = '', ok, cancel = 'Cancel', da
     (options && !pick ? ' disabled' : '') + '>' + ok + '</button></div>';
   d.onclose = () => { if (!d.open) answer(null); };
   d.showModal();
+  // The key press or the double tap that opened this card does not answer it too
+  if (window.event && event.type === 'keydown') event.preventDefault();
+  d.style.pointerEvents = 'none';
+  clearTimeout(_askWait);
+  _askWait = setTimeout(() => { d.style.pointerEvents = ''; }, 500);
   return new Promise(resolve => { _askDone = resolve; });
 }
 function answer(value) {
@@ -6806,32 +6931,43 @@ function answer(value) {
   if (done) done(value);
 }
 
-// Asks for the app password. Resolves to true once it is right, or to null
-function askPassword(title, text, okLabel) {
-  const done = ask({ title, text, ok: okLabel, extra:
-    '<label class="lock-label" for="ask-pw">App password</label>' +
-    '<input class="lock-input" type="password" id="ask-pw" autocomplete="current-password">' +
-    '<div class="lock-error" id="ask-pw-error" role="alert"></div>' });
-  const input = document.getElementById('ask-pw'), ok = document.getElementById('ask-ok'), error = document.getElementById('ask-pw-error');
-  const check = async () => {
-    if (ok.disabled) return;
-    if (!input.value) { error.textContent = 'Enter your app password.'; input.focus(); return; }
-    ok.disabled = true;
+// For everything that did not work. The text is plain, not HTML
+function showProblem(title, text) { return isLocked ? null : ask({ title, text: escHtml(text), ok: 'OK', cancel: '' }); }
+
+// Asks for one line of text. check gives back what is wrong with it, or ''. Resolves to the text, or to null
+function askText({ title, text, label, value = '', type = 'text', ok, check }) {
+  const done = ask({ title, text, ok, extra:
+    '<label class="lock-label" for="ask-input">' + label + '</label>' +
+    '<input class="lock-input" type="' + type + '" id="ask-input" autocomplete="' + (type === 'password' ? 'current-password' : 'off') + '">' +
+    '<div class="lock-error" id="ask-error" role="alert"></div>' });
+  const input = document.getElementById('ask-input'), go = document.getElementById('ask-ok'), error = document.getElementById('ask-error');
+  input.value = value;
+  const submit = async () => {
+    if (go.disabled) return;
+    go.disabled = true;
     error.textContent = '';
-    try {
-      await openStored(input.value);
-      if (input.isConnected) answer(true);
-    } catch (e) {
-      ok.disabled = false;
-      error.textContent = e.plain ? e.message : 'The password could not be checked. Reload the page and try again.';
-      input.value = '';
-      input.focus();
-    }
+    const problem = await check(input.value);
+    if (!input.isConnected) return; // answered or locked meanwhile
+    if (!problem) { answer(input.value); return; }
+    go.disabled = false;
+    error.textContent = problem;
+    if (type === 'password') input.value = '';
+    input.focus();
   };
-  ok.onclick = check;
-  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); check(); } };
+  go.onclick = submit;
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+  input.select();
   input.focus();
   return done;
+}
+
+// Resolves to true once the app password is right, or to null
+function askPassword(title, text, ok) {
+  return askText({ title, text, ok, label: 'App password', type: 'password', check: async pw => {
+    if (!pw) return 'Enter your app password.';
+    try { await openStored(pw); return ''; }
+    catch (e) { return e.plain ? e.message : 'The password could not be checked. Reload the page and try again.'; }
+  } }).then(pw => pw === null ? null : true);
 }
 
 // For a button right below the text it copies
@@ -7146,8 +7282,8 @@ function showExportPasswordPrompt() {
     '<input type="password" class="settings-input" id="export-pw2" placeholder="Confirm password" aria-label="Repeat the password" style="margin-top:8px;cursor:text" autocomplete="new-password">' +
     '<div class="lock-error" id="export-pw-error" role="alert" style="margin-top:8px"></div>' +
     '<div class="form-btn-row">' +
-    '<button class="form-btn" id="export-pw-go" onclick="confirmEncryptedExport()">Encrypt</button>' +
-    '<button class="form-btn cancel" onclick="cancelEncryptedExport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelEncryptedExport()">Cancel</button>' +
+    '<button class="form-btn" id="export-pw-go" onclick="confirmEncryptedExport()">Encrypt</button></div></div>';
 
   showPasswordHint('export-strength', '');
   const pw1 = document.getElementById('export-pw');
@@ -7207,11 +7343,11 @@ async function handleBackupImport(event) {
 
     if (json && json._cacheflow === ENC_EXPORT_MAGIC) {
       if (json.version > ENC_EXPORT_VERSION) {
-        showToast('That backup was written by a newer version of Cache Flow', 'error');
+        showProblem('Import did not work', 'A newer version of Cache Flow made this backup. Reload the page to get the newest version, then try again.');
         return;
       }
       if (json.masked) {
-        showToast('That backup has masked amounts and cannot be restored', 'error');
+        showProblem('Import did not work', 'The amounts in this backup are masked, so it cannot be restored.');
         return;
       }
       showImportPasswordPrompt(json, 'backup-import-preview', presentBackupPreview);
@@ -7220,7 +7356,7 @@ async function handleBackupImport(event) {
 
     presentBackupPreview(json);
   } catch (e) {
-    showToast('Invalid JSON file: ' + e.message, 'error');
+    showProblem('Import did not work', 'This file cannot be read. Choose a JSON file you exported.');
   }
 }
 
@@ -7229,13 +7365,13 @@ async function handleBackupImport(event) {
 function presentBackupPreview(json) {
   if (!json || !Array.isArray(json.recurring)) {
     cancelBackupImport();
-    showToast('Not a valid Cache Flow backup', 'error');
+    showProblem('Import did not work', 'This is not a backup of Cache Flow.');
     return;
   }
 
   if (json._masked) {
     cancelBackupImport();
-    showToast('That backup has masked amounts and cannot be restored', 'error');
+    showProblem('Import did not work', 'The amounts in this backup are masked, so it cannot be restored.');
     return;
   }
 
@@ -7255,8 +7391,8 @@ function presentBackupPreview(json) {
   const preview = document.getElementById('backup-import-preview');
   preview.innerHTML = '<div class="import-preview">' + summary +
     '<div class="form-btn-row">' +
-    '<button class="form-btn" onclick="confirmBackupImport()">Restore Backup</button>' +
-    '<button class="form-btn cancel" onclick="cancelBackupImport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelBackupImport()">Cancel</button>' +
+    '<button class="form-btn" onclick="confirmBackupImport()">Restore Backup</button></div></div>';
 }
 
 // next: gets the opened file
@@ -7272,8 +7408,8 @@ function showImportPasswordPrompt(env, previewId, next) {
     '<input type="password" class="settings-input" id="import-pw" placeholder="Backup password" style="margin-top:8px;cursor:text" autocomplete="current-password">' +
     '<div class="lock-error" id="import-pw-error" style="margin-top:8px"></div>' +
     '<div class="form-btn-row">' +
-    '<button class="form-btn" id="import-pw-go" onclick="confirmImportDecrypt()">Unlock</button>' +
-    '<button class="form-btn cancel" onclick="cancelBackupImport();cancelImport()">Cancel</button></div></div>';
+    '<button class="form-btn cancel" onclick="cancelBackupImport();cancelImport()">Cancel</button>' +
+    '<button class="form-btn" id="import-pw-go" onclick="confirmImportDecrypt()">Unlock</button></div></div>';
 
   const input = document.getElementById('import-pw');
   input.addEventListener('keydown', e => { if (e.key === 'Enter') confirmImportDecrypt(); });
@@ -7328,7 +7464,7 @@ async function confirmImportDecrypt() {
 
 async function confirmBackupImport() {
   if (!pendingBackupData) return;
-  if (!confirm('This will replace all current data with the backup. Continue?')) return;
+  if (!await ask({ title: 'Replace your data?', text: 'The backup takes the place of everything in Cache Flow. You cannot undo this.', ok: 'Replace', danger: true }) || !pendingBackupData) return;
 
   if (tourDemoData) endTour();
   const d = pendingBackupData;
@@ -7373,8 +7509,8 @@ function cancelBackupImport() {
 // ── CLEAR ALL DATA ────────────────────────────────────────────────────────
 
 async function clearAllData() {
-  if (!confirm('Are you sure? This will permanently delete all your data.' + (appData.sync.enabled ? '\n\nYou use sync, so a locked copy stays on the servers and your other devices keep their data. To remove the copy, press Cancel and first turn sync off on all devices.' : ''))) return;
-  if (!confirm('Really? This cannot be undone.')) return;
+  if (!await ask({ title: 'Clear all data?', text: 'Everything in Cache Flow on this device is deleted.' + (appData.sync.enabled ? ' You use sync, so a locked copy stays on the servers and your other devices keep their data. To remove the copy, press Cancel and first turn sync off on all devices.' : ''), ok: 'Clear', danger: true })) return;
+  if (!await ask({ title: 'Really clear everything?', text: 'You cannot undo this.', ok: 'Clear', danger: true })) return;
   localStorage.removeItem(STORAGE_ENC);
   localStorage.removeItem(STORAGE_META);
   localStorage.removeItem(STORAGE_UNSAVED);
@@ -7418,23 +7554,39 @@ function editBalance(id, html, take) {
 
   // Safari on the iPhone keeps the field open after a tap elsewhere. A mouse that selects text may end outside
   const tapped = e => { if (e.target !== input && (e.pointerType !== 'mouse' || document.activeElement !== input)) finish(true); };
-  let done = false;
-  function finish(save) {
+  // The line gets narrower when this field closes, so a tap on the other balance opens it here
+  const cash = id === 'balanceDisplay', other = document.getElementById(cash ? 'btcBalanceDisplay' : 'balanceDisplay');
+  let done = false, toOther = false;
+  const pressed = e => { toOther = e.type === 'pointerdown' && other.contains(e.target); };
+  document.addEventListener('pointerdown', pressed, true);
+  document.addEventListener('pointercancel', pressed, true);
+  function finish(save, byKey) {
     if (done) return;
     done = true;
     document.removeEventListener('pointerup', tapped, true);
+    document.removeEventListener('pointerdown', pressed, true);
+    document.removeEventListener('pointercancel', pressed, true);
     if (!input.isConnected || isLocked) return; // drawn again or locked meanwhile
     if (save && input.value !== before) {
       take(input.value);
       encryptAndSave().catch(err => console.warn('Balance not saved:', err));
     }
     renderBalanceHeader();
+    if (byKey) el.firstChild.focus();
+    else if (toOther) {
+      const rest = e => { e.preventDefault(); e.stopPropagation(); }; // the rest of the same tap
+      for (const type of ['mousedown', 'click']) {
+        document.addEventListener(type, rest, true);
+        setTimeout(() => document.removeEventListener(type, rest, true), 350);
+      }
+      if (cash) startBtcBalanceEdit(); else startBalanceEdit();
+    }
     // The rest waits a moment, or a tapped button would be replaced before it gets the click
     setTimeout(() => { if (!isLocked && !formOpen()) renderAll(); }, 400);
   }
   input.onkeydown = e => {
-    if (e.key === 'Enter') finish(true);
-    else if (e.key === 'Escape') finish(false);
+    if (e.key === 'Enter') { e.preventDefault(); finish(true, true); }
+    else if (e.key === 'Escape') finish(false, true);
   };
   input.onblur = () => setTimeout(() => { if (document.activeElement !== input) finish(true); }); // still active: only the window lost the focus
   setTimeout(() => { if (!done) document.addEventListener('pointerup', tapped, true); });
@@ -7451,14 +7603,14 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     const rCheck = appData.recurring.find(x => x.id === recurringId);
     if (!rCheck) return;
     if (rCheck.direction === 'btc-buy' && !price) {
-      showToast('BTC price unavailable - cannot process', 'error');
+      showProblem('No Bitcoin price', 'This payment needs the Bitcoin price. Try again when it is there.');
       return;
     }
   } else if (oneoffId) {
     const oCheck = appData.oneoffs.find(x => x.id === oneoffId);
     if (!oCheck) return;
     if (oCheck.direction === 'btc-buy' && !price) {
-      showToast('BTC price unavailable - cannot process', 'error');
+      showProblem('No Bitcoin price', 'This payment needs the Bitcoin price. Try again when it is there.');
       return;
     }
   }
@@ -7537,7 +7689,7 @@ async function markPaid(recurringId, oneoffId, date, btn, originalDate) {
     entry.btcPriceAtTime = price;
     toastMsg = privOn ? ('Received: ' + entry.name) : ('Received: ' + entry.name + ' - +' + fmtSats(Math.round(entry.amount)));
   } else if (entry.direction === 'btc-buy') {
-    if (!price) { showToast('BTC price unavailable - cannot process', 'error'); return; }
+    if (!price) { showProblem('No Bitcoin price', 'This payment needs the Bitcoin price. Try again when it is there.'); return; }
     const satsReceived = Math.round((entry.amount / price) * 1e8);
     appData.balance -= entry.amount;
     appData.btcBalance += satsReceived;
@@ -7701,7 +7853,7 @@ async function submitQuickAdd() {
   const date = document.getElementById('qa-date').value;
   const category = document.getElementById('qa-cat')?.value || null;
   const envelopeId = document.getElementById('qa-env')?.value || null;
-  if (!name || !amount || !date) { showToast('Fill in all fields', 'error'); return; }
+  if (!name || !amount || !date) { showProblem('Something is missing', 'Enter a name, an amount and a date.'); return; }
 
   appData.oneoffs.push({
     id: generateId(),
@@ -7764,7 +7916,7 @@ async function fetchBtcPrice(manual) {
     }
   }
   refreshDisplayUnitToggle();
-  if (manual) showToast(fresh ? 'BTC price updated' : 'Could not fetch BTC price', fresh ? 'success' : 'error');
+  if (manual) fresh ? showToast('BTC price updated', 'success') : showProblem('No Bitcoin price', 'The Bitcoin price could not be updated. Check your connection and try again.');
 }
 
 // After every change of the Bitcoin price, the rate or the note
@@ -7875,7 +8027,7 @@ function clearDemoData() {
 function startTour() {
   injectDemoData();
   switchTab('dashboard');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   currentTourSteps = TOUR_STEPS;
   tourIndex = 0;
   document.getElementById('tour-overlay').classList.remove('hidden');
@@ -7886,7 +8038,7 @@ function startTour() {
 // (the user has their real data) and no clearDemoData on end.
 function startSyncMiniTour() {
   switchTab('dashboard');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
   currentTourSteps = SYNC_TOUR_STEPS;
   tourIndex = 0;
   document.getElementById('tour-overlay').classList.remove('hidden');
@@ -7918,6 +8070,7 @@ function showTourStep() {
     tooltip.style.top = '50%';
     tooltip.style.transform = 'translate(-50%, -50%)';
     tooltip.classList.remove('hidden');
+    nextBtn.focus({ preventScroll: true });
     return;
   }
 
@@ -7930,7 +8083,7 @@ function showTourStep() {
   const el = document.querySelector(step.target);
   if (!el) { tooltip.classList.remove('hidden'); return; }
 
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
 
   setTimeout(() => {
     const r = el.getBoundingClientRect();
@@ -7961,6 +8114,7 @@ function showTourStep() {
     tooltip.style.left = tipLeft + 'px';
     tooltip.style.top  = tipTop + 'px';
     tooltip.classList.remove('hidden');
+    nextBtn.focus({ preventScroll: true });
   }, 350);
 }
 
@@ -7975,6 +8129,8 @@ function prevTourStep() {
   tourIndex--;
   showTourStep();
 }
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tourIndex >= 0 && !document.querySelector('dialog[open]')) endTour(); });
 
 function endTour() {
   tourIndex = -1;
