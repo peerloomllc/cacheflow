@@ -461,6 +461,10 @@
   body[data-privacy="on"] #fc-chart svg,
   body[data-privacy="on"] .forecast-table tbody td:not(:first-child),
   body[data-privacy="on"] .fc-tooltip,
+  body[data-privacy="on"] .rec-inline-amount:not(:focus),
+  body[data-privacy="on"] input[id^="edit-amount-"]:not(:focus),
+  body[data-privacy="on"] #qa-amount:not(:focus):not(:placeholder-shown),
+  body[data-privacy="on"] #ar-amount:not(:focus):not(:placeholder-shown),
   body[data-privacy="on"] .privacy-amt{
     filter:blur(8px);
     transition:filter .25s ease;
@@ -1320,7 +1324,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 // ── CONSTANTS & STATE ────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════
 
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.21.1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // someone who wants less motion
 // Text follows the text size set on the phone, up to 140%
 function followTextSize() {
@@ -1338,6 +1342,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) foll
 const APP_NAME    = 'Cache Flow';
 const FILE_NAME   = 'cacheflow'; // start of the names of exported files
 const CHANGELOG = [
+  { version: '1.21.1', items: [
+    'Privacy mode also hides the amount in a row you opened for editing. You can read the field while you are in it'
+  ]},
   { version: '1.21.0', items: [
     'If you undo a payment, dates you skipped stay skipped, and an amount or name you changed only for that date comes back',
     'A balance you type during the tour stays when the tour ends',
